@@ -340,6 +340,8 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 // =====================================================================
 // ===== 독립 웹사이트용 서버 설정 (Firebase) — 설정값을 넣으면 웹사이트에서 온라인이 켜져요 =====
 const FIREBASE_CONFIG=/*FIREBASE_CONFIG*/null/*END*/;
+// ===== Render 서버 주소 — 예: 'https://mochi.onrender.com' (Render 주소로 열면 비워 둬도 자동으로 연결돼요) =====
+const SERVER_URL=/*SERVER_URL*/''/*END*/;
 const CFG={PX:2,TILE:32,SPEED:190,DASH_MUL:3.2,DASH_TIME:.16,DASH_CD:1,CHAR_SCALE:1.35,SAVE_KEY:'mochi_party_v1',
  LATEST_URL:'https://claude.ai/artifact/C7pFCTdzAfhk9dvhq3UYYK'};
 const TILE=CFG.TILE;
@@ -676,7 +678,7 @@ const netAvailable=()=>typeof window.claude==='object'&&window.claude!==null&&ty
 function netWire(room){room.onPeers(ch=>{for(const p of ch.left){const r=NET.remotes.get(p.peer);if(r)addChat('',`${r.nick}님이 나갔어요`,'sys');NET.remotes.delete(p.peer)}
   for(const p of [...ch.joined,...ch.updated]){if(p.isMe||p.kind!=='viewer')continue;netPeer(p)}updateNetBadge()},()=>{NET.on=false;updateNetBadge()});
  room.onConnection(c=>{NET.on=c;updateNetBadge();if(c)netSend(true)},()=>{NET.on=false;NET.room=null;updateNetBadge()})}
-async function netInit(){updateNetBadge();if(!netAvailable()){if(FIREBASE_CONFIG){fbInit();return}authGuest('offline');return}NET.mode='claude';
+async function netInit(){updateNetBadge();if(!netAvailable()){if(wsBase()){wsInit();return}if(FIREBASE_CONFIG){fbInit();return}authGuest('offline');return}NET.mode='claude';
  const use=n=>Promise.resolve().then(()=>claude.use(n)).catch(()=>null);
  const [room,db,user]=await Promise.all([use('room'),use('db'),use('user')]);NET.room=room;NET.db=db;NET.user=user;
  if(user){try{NET.uid=await user.id()}catch(e){}try{const me=await user.me();NET.profileName=String((me&&me.name)||'').trim().split(/\s+/)[0].slice(0,10)}catch(e){}}
@@ -695,7 +697,7 @@ function netTick(dt){for(const r of NET.remotes.values()){const d=Math.hypot(r.t
   if(r.bubble){r.bubble.t-=dt;if(r.bubble.t<=0)r.bubble=null}}
  NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.1;netSend()}
  NET.seenT=(NET.seenT||0)-dt;if(NET.seenT<=0&&G.started&&G.account){NET.seenT=120;writeAccount()}}
-function updateNetBadge(){const b=$('bOnline');b.classList.toggle('on',!!NET.on&&!G.guest);$('onTxt').textContent=NET.on&&!G.guest?`온라인 ${NET.remotes.size+1}명`:((!netAvailable()&&!FIREBASE_CONFIG)||G.guest||(NET.done&&!NET.room)?'혼자 하기':'연결 중…')}
+function updateNetBadge(){const b=$('bOnline');b.classList.toggle('on',!!NET.on&&!G.guest);$('onTxt').textContent=NET.on&&!G.guest?`온라인 ${NET.remotes.size+1}명`:((!netAvailable()&&!FIREBASE_CONFIG&&!wsBase())||G.guest||(NET.done&&!NET.room)?'혼자 하기':'연결 중…')}
 // ---- 채팅 ----
 const CHAT=[];
 function addChat(nick,text,cls){CHAT.push({nick,text,cls,t:Date.now()});if(CHAT.length>40)CHAT.shift();renderChat()}
@@ -714,7 +716,7 @@ function renderPlayers(){const el=$('plb');if(!el)return;const online=!!(NET.roo
  el.innerHTML=`<div class="info" id="plState"></div><div class="sec">내 닉네임</div><div class="seg"><input id="nickIn" class="tin" maxlength="10"><button class="pb main" id="nickOk">변경</button></div>
  <div class="sec">지금 광장에 있는 모찌</div><div id="plList"></div><div class="sec">가입한 모험가</div><div id="plAll" class="info">불러오는 중…</div><div class="sec">친구 부르기</div><div class="info" id="plInv"></div>`;
  $('plState').textContent=(G.account?`계정: ${G.account.nick} · `:G.guest?'게스트 · ':'')+(online?`온라인 · 함께 있는 친구 ${NET.remotes.size}명`:'지금은 혼자 하기 모드예요');
- $('plInv').textContent=NET.mode==='fb'?'이 게임 링크를 친구에게 보내 주세요. 친구가 아이디로 회원가입하면 광장에서 만나요.':'Claude에서 이 게임 페이지의 공유 메뉴로 친구를 초대하세요. 친구가 같은 링크를 열면 광장에서 만나요.';
+ $('plInv').textContent=NET.mode==='fb'||NET.mode==='ws'?'이 게임 링크를 친구에게 보내 주세요. 친구가 아이디로 회원가입하면 광장에서 만나요.':'Claude에서 이 게임 페이지의 공유 메뉴로 친구를 초대하세요. 친구가 같은 링크를 열면 광장에서 만나요.';
  $('nickIn').value=G.settings.nick||'';$('nickOk').onclick=async()=>{const v=$('nickIn').value.replace(/[\u0000-\u001f]/g,'').trim().slice(0,10);if(v.length<2){toast('닉네임은 2~10자예요');return}
   if(G.account&&await nickTaken(v)){toast('이미 쓰는 닉네임이에요');return}G.settings.nick=v;if(G.account){G.account.nick=v;writeAccount()}save(true);netSend(true);toast('닉네임: '+v);renderPlayers()};
  const list=$('plList');for(const r of [{nick:(G.settings.nick||'나')+' (나)',me:true},...[...NET.remotes.values()].map(r=>({nick:r.nick})) ]){const d=document.createElement('div');d.className='plrow';const i=document.createElement('i');i.style.background=r.me?'#f3c969':'#6fb6ff';const n=document.createElement('span');n.textContent=r.nick;d.append(i,n);list.appendChild(d)}
@@ -756,6 +758,46 @@ const tp=$('tparade'),tpx=tp.getContext('2d');
 function drawParade(){if(G.started)return;const keep=ctx;ctx=tpx;try{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,tp.width,tp.height);const bodies=['#fff4e2','#ffe0e6','#e8ffe0','#e3f0ff'];
  bodies.forEach((b,i)=>drawMochi(22+i*38,38,{body:b,look:{hat:'sprout'},dx:1,dy:.2,t:P.t+i*.3,walk:true,scale:.8}))}finally{ctx=keep}}
 
+// ---- 독립 웹사이트 모드 (Render 서버) ----
+function wsBase(){if(SERVER_URL)return SERVER_URL.replace(/\/+$/,'');const h=location.hostname;
+ if(/^https?:$/.test(location.protocol)&&(/\.onrender\.com$/.test(h)||window.__mochiLocal))return location.origin;return''}
+function wsNet(base){const url=base.replace(/^http/,'ws')+'/ws',TAB=Math.random().toString(36).slice(2,12),rooms=new Map(),conn=new Set();let ws=null,on=false,rid=0,wait=1000;
+ const tx=o=>{if(ws&&ws.readyState===1)try{ws.send(JSON.stringify(o))}catch(e){}};
+ function setOn(v){if(on===v)return;on=v;for(const f of conn)try{f(v)}catch(e){}}
+ function open(){try{ws=new WebSocket(url)}catch(e){setTimeout(open,wait);return}
+  ws.onopen=()=>{wait=1000;for(const r of rooms.values())r._join();setOn(true)};
+  ws.onclose=()=>{ws=null;setOn(false);setTimeout(open,wait);wait=Math.min(wait*1.6,10000)};ws.onerror=()=>{};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}const r=rooms.get(m.r);if(r)r._msg(m)}}
+ function mkRoom(name,isRoot){const id=++rid,peers=new Map(),subs=new Set();let pres={},ready=null;
+  const meP=()=>({peer:TAB,by:NET.uid,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:pres,updatedAt:Date.now()});
+  const mk=(k,by,v)=>({peer:k,by:by||k,isMe:by===NET.uid,sameTab:false,kind:'viewer',guest:false,presence:v||{},updatedAt:Date.now()});
+  const emit=(j,u,l)=>{const ch={peers:api.peers(),joined:j,updated:u,left:l};for(const f of subs)try{f(ch)}catch(e){console.error(e)}};
+  const api={name,peers:()=>[meP(),...peers.values()],
+   presence(patch){for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}pres={...pres};tx({t:'p',r:id,pres});return Promise.resolve()},
+   onPeers(f){subs.add(f);return()=>subs.delete(f)},onConnection(f){conn.add(f);setTimeout(()=>f(on),0);return()=>conn.delete(f)},
+   connected:()=>on,
+   leave(){tx({t:'l',r:id});rooms.delete(id);const l=[...peers.values()];peers.clear();subs.clear();return Promise.resolve()},
+   join(n){const r=mkRoom('c:'+String(n));return r._ready},
+   _join(){tx({t:'j',r:id,n:name,peer:TAB,by:NET.uid,pres})},
+   _msg(m){if(m.t==='s'){const seen=new Set(),j=[],u=[];for(const q of m.peers||[]){seen.add(q.peer);const p=mk(q.peer,q.by,q.pres);(peers.has(q.peer)?u:j).push(p);peers.set(q.peer,p)}
+     const l=[];for(const [k,p] of peers)if(!seen.has(k)){peers.delete(k);l.push(p)}emit(j,u,l);if(ready){ready.res(api);ready=null}}
+    else if(m.t==='p'){const had=peers.has(m.peer),p=mk(m.peer,m.by,m.pres);peers.set(m.peer,p);emit(had?[]:[p],had?[p]:[],[])}
+    else if(m.t==='x'){const p=peers.get(m.peer);if(p){peers.delete(m.peer);emit([],[],[p])}}
+    else if(m.t==='full'&&ready){ready.rej(new Error('full'));ready=null;rooms.delete(id)}}};
+  api._ready=new Promise((res,rej)=>{ready={res,rej};setTimeout(()=>{if(ready){ready.rej(new Error('timeout'));ready=null;rooms.delete(id)}},15000)});
+  if(isRoot){ready=null;api._ready=Promise.resolve(api)}
+  rooms.set(id,api);api._join();return api}
+ open();return{root:mkRoom('lobby',true)}}
+function wsDb(base){const A=base+'/api/accounts';const get=u=>withTimeout(fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),9000);
+ const docs=list=>{const d=(list||[]).map(a=>({id:a.id,exists:true,data:()=>a}));return{docs:d,empty:!d.length,size:d.length}};
+ const q=(o)=>({where:(k,op,v)=>q({...o,nick:v}),orderBy:()=>q(o),limit:n=>q({...o,limit:n}),get:async()=>docs(await get(A+'?limit='+(o.limit||30)+(o.nick!=null?'&nick='+encodeURIComponent(o.nick):'')))});
+ return{doc:p=>{const id=p.split('/')[1];return{get:async()=>{const a=await get(A+'/'+id);return{id,exists:!!a,data:()=>a}},
+   set:async d=>{const r=await withTimeout(fetch(A+'/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),9000);if(!r.ok)throw new Error(r.status)},delete:async()=>{}}},
+  collection:()=>q({})}}
+function wsInit(){NET.mode='ws';const base=wsBase();let id='';try{id=localStorage.getItem('mochi_uid')||''}catch(e){}
+ if(!/^[a-zA-Z0-9_-]{6,40}$/.test(id)){id='u'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');try{localStorage.setItem('mochi_uid',id)}catch(e){}}
+ NET.uid=id;NET.db=wsDb(base);NET.room=wsNet(base).root;netWire(NET.room);NET.done=true;updateNetBadge();
+ $('tStatus').innerHTML='서버에 연결하는 중… <small>(서버가 쉬고 있으면 깨어나는 데 최대 1분 걸려요)</small>';authCheck()}
 // ---- 독립 웹사이트 모드 (Firebase) ----
 function fbRoom(rt,uid){const ref=rt.ref('presence'),me=ref.child(uid),peers=new Map();
  const mk=(k,v)=>({peer:k,by:k,isMe:k===uid,sameTab:k===uid,kind:'viewer',guest:false,presence:v||{},updatedAt:Date.now()});const fresh=v=>!v||!v._t||Date.now()-v._t<6*3600e3;

@@ -1,0 +1,8 @@
+{
+  "name": "mochi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "모찌 미니게임 서버",
+  "scripts": { "start": "node server/server.js" },
+  "engines": { "node": ">=18" }
+}
