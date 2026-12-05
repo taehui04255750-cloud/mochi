@@ -1814,7 +1814,7 @@ function mk(o){return{x:JW/2,y:0,vx:0,vy:0,face:1,on:false,coy:0,buf:0,hold:fals
 function makeBoxes(tw){const bx=[];for(const p of tw.pl){if(p.deco||p.t==='goal'||p.t==='ground'||p.t==='spring'||p.f%4!==2)continue;bx.push({id:p.f,p})}return bx}
 const boxPos=b=>({x:platX(b.p,gt())+b.p.w/2,y:b.p.y-30});
 const hasFoes=()=>S.list.some(q=>!q.me&&q.fin==null);
-function pickItem(){if(!hasFoes())return'chute';const r=Math.random();return r<.3?'banana':r<.55?'chute':r<.8?'candy':'swap'}
+let itemBag=[];function pickItem(){if(!itemBag.length){itemBag=['banana','chute','candy','swap'];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[itemBag[i],itemBag[j]]=[itemBag[j],itemBag[i]]}}return itemBag.pop()}
 const ITEM_NAME={banana:'바나나',chute:'낙하산',candy:'이상한 사탕',swap:'교환'};
 function newState(seed,list){const tw=makeTower(seed);return{seed,tw,boxes:makeBoxes(tw),got:{},bananas:[],list,t:-3.5,st:0,res:false,banner:null,me:list.find(q=>q.me),fx:[],finCount:0,start:0}}
 const gt=()=>S.st?(Date.now()-S.st)/1000:S.t;
@@ -1992,7 +1992,7 @@ function joinWait(hostPeer){lobbyStop();LB.mode='join';lobbySet({j:hostPeer,t:Da
 function start(mp){cv=$('jtCv');cx=cv.getContext('2d');const nick=G.settings.nick||'모찌';const seed=mp?(mp.host?(Math.random()*1e9|0):0):(Math.random()*1e9|0);
  const li=mp&&Array.isArray(mp.mem)?Math.max(0,mp.mem.indexOf(mp.me))%4:0;const list=[mk({id:mp?mp.me:'me',name:nick,body:P.body||COLS[0],me:true,x:JW/2-60+li*40,y:0})];
  S=newState(seed,list);mpSetup(mp);if(mp&&mp.host)S.st=Date.now()+5000;if(mp&&!mp.host)S.t=-99;
- MPJ.bn=[];MPJ.cd=null;MPJ.sw=null;MPJ.bSeq=0;MPJ.cdSeq=0;MPJ.swSeq=0;keysJ={};jbtn=false;$('app').classList.add('injump');$('jump').style.display='block';resize();G.scene='jump';running=true;last=performance.now();raf=requestAnimationFrame(loop);
+ itemBag=[];MPJ.bn=[];MPJ.cd=null;MPJ.sw=null;MPJ.bSeq=0;MPJ.cdSeq=0;MPJ.swSeq=0;keysJ={};jbtn=false;$('app').classList.add('injump');$('jump').style.display='block';resize();G.scene='jump';running=true;last=performance.now();raf=requestAnimationFrame(loop);
  if(!mp)setTimeout(()=>{if(running)toast('점프(Space)는 길게 누르면 더 높이! 아이템은 E키 · 버튼')},200)}
 function stop(restart){if(MPJ.on){try{MPJ.unsub&&MPJ.unsub()}catch(e){}MPJ.room&&MPJ.room.leave().catch(()=>{});MPJ.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
  $('jump').style.display='none';$('app').classList.remove('injump');G.scene='plaza';const p=PLAZA.portals[2];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
