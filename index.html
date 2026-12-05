@@ -630,7 +630,8 @@ const PLAZA={w:1672,h:941,img:'plaza.webp',
   ['arc',[836,535,178,100,211,112,462,622,-1]],['arc',[836,535,178,100,211,112,462,622,1]],
   ['ell',[731,632,9,16]],['ell',[942,632,9,16]]],
  portals:[{x:497,y:200,col:'#ff5a6a',name:'슬라임 성벽 방어',label:'성벽 방어',game:'castle'},{x:657,y:200,col:'#4f8dff',name:'모찌 술래잡기',label:'술래잡기',game:'tag'},{x:835,y:200,col:'#45e07a',name:'모찌 점프 타워',label:'점프 타워',game:'jump'},
-  {x:1013,y:200,col:'#b06bff',name:'리듬 모찌',label:'리듬 모찌',game:'rhythm'},{x:1172,y:200,col:'#ffd23f',name:'모찌 레이스',label:'레이스',game:'race'},{x:1535,y:604,col:'#59c8ff',name:'특별 포탈'}],
+  {x:1013,y:200,col:'#b06bff',name:'리듬 모찌',label:'리듬 모찌',game:'rhythm'},{x:1172,y:200,col:'#ffd23f',name:'모찌 레이스',label:'레이스',game:'race'},{x:1535,y:604,col:'#59c8ff',name:'특별 포탈'},
+  {x:285,y:262,col:'#ff9a3c',name:'주황 포탈',built:1},{x:1388,y:262,col:'#ff6fc8',name:'분홍 포탈',built:1},{x:430,y:300,col:'#3ee0d0',name:'청록 포탈',built:1},{x:1243,y:300,col:'#f2f2ff',name:'하얀 포탈',built:1}],
  plaques:[[497,103],[657,103],[835,103],[1013,103],[1172,103]],sign:[835,48],shop:{x:232,y:560},board:{x:1265,y:572},spawn:{x:835,y:720}};
 function buildWalk(){const C=4,W=Math.ceil(PLAZA.w/C),H=Math.ceil(PLAZA.h/C),a=new Uint8Array(W*H);
  const inS=([k,v],x,y)=>{if(k==='rect')return x>=v[0]&&x<=v[0]+v[2]&&y>=v[1]&&y<=v[1]+v[3];if(k==='ell')return((x-v[0])/v[2])**2+((y-v[1])/v[3])**2<=1;
@@ -701,6 +702,7 @@ function render(){const m=G.map,W=m.pw,H=m.ph,PX=CFG.PX,Z=Math.max(1,VW/W,VH/H);
  // 포탈 반짝이
  for(const p of PLAZA.portals){for(let i=0;i<3;i++){const a=P.t*1.4+i*2.1,rr=(P.t*20+i*13)%34;ctx.fillStyle=hexA(p.col,.9-rr/40);ctx.fillRect(Math.round(p.x+Math.cos(a)*24),Math.round(p.y-20-rr),2,2)}}
  const ents=[];
+ for(const p of PLAZA.portals)if(p.built)ents.push({y:p.y-2,d:()=>drawArch(p)});
  for(const r of NET.remotes.values())if(r.sc==='plaza')ents.push({y:r.y,d:()=>{drawMochi(r.x,r.y,{body:r.body,look:r.look,dx:r.dx,dy:r.dy,t:P.t,walk:r.walk,scale:CFG.CHAR_SCALE});
   tag(r.nick,r.x,r.y+4,'rgba(26,58,140,.9)','#e3f0ff','700 10.5px Galmuri11,system-ui,sans-serif');if(r.bubble)G.labels.push(['bubble',r.x,r.y-62,r.bubble.text])}});
  if(G.started)ents.push({y:P.y,d:()=>{drawMochi(P.x,P.y,{body:P.body,look:P.look,dx:P.dir.x,dy:P.dir.y,t:P.t,walk:P.walk||P.dashT>0,scale:CFG.CHAR_SCALE});
@@ -710,11 +712,29 @@ function render(){const m=G.map,W=m.pw,H=m.ph,PX=CFG.PX,Z=Math.max(1,VW/W,VH/H);
   if(f.k==='ghost'){ctx.globalAlpha=(1-k)*.32;ctx.fillStyle='#bfe9ff';ell(f.x,f.y-21,20,18);ctx.fill()}
   else if(f.k==='ring'){ctx.globalAlpha=1-k;ctx.strokeStyle=f.col;ctx.lineWidth=3;ell(f.x,f.y,f.r*(.4+.6*k),f.r*(.4+.6*k)*.6);ctx.stroke()}}
  ctx.globalAlpha=1;ctx.restore();renderOverlay()}
+function drawArch(p){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.2,1.2);ctx.translate(-p.x,-p.y);drawArch0(p);ctx.restore()}
+function drawArch0(p){const x=Math.round(p.x),y=Math.round(p.y),t=P.t,R=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x+a,y+b,w,h)};
+ // 바닥 빛
+ ctx.fillStyle=hexA(p.col,.28+Math.sin(t*3)*.08);ell(x,y+6,40,11);ctx.fill();ctx.fillStyle=hexA(p.col,.5);ell(x,y+6,26,6);ctx.fill();
+ // 돌기둥 · 아치
+ R('#5d6170',-38,-78,14,84);R('#5d6170',24,-78,14,84);R('#8a8fa0',-36,-78,4,84);R('#8a8fa0',26,-78,4,84);R('#454856',-26,-78,2,84);R('#454856',36,-78,2,84);
+ R('#5d6170',-32,-92,64,16);R('#8a8fa0',-28,-96,56,6);R('#6f7384',-24,-100,48,6);R('#8a8fa0',-16,-104,32,5);R('#454856',-32,-78,64,3);
+ for(const yy of [-60,-36,-12]){R('#454856',-38,yy,14,2);R('#454856',24,yy,14,2)}
+ R('#4a4e5c',-42,2,22,8);R('#4a4e5c',20,2,22,8);R('#7a7f90',-42,2,22,2);R('#7a7f90',20,2,22,2);
+ // 보석
+ R(p.col,-4,-102,8,8);R('#ffffff',-2,-100,3,3);
+ // 소용돌이 문
+ R(hexA(p.col,.55),-24,-74,48,80);R(hexA(p.col,.35),-20,-70,40,74);
+ for(let i=0;i<26;i++){const a=t*2.2+i*.55,r=2+i*.85;R(i%3?hexA('#ffffff',.75):p.col,Math.round(Math.cos(a)*r*.9)-2,Math.round(-34+Math.sin(a)*r*1.3)-2,4,4)}
+ R(hexA('#ffffff',.18+Math.sin(t*4)*.08),-24,-74,48,80);
+ // 이름판
+ R('#6b4423',-28,-122,56,16);R('#8b5a2b',-26,-120,52,12);R('#4a2e16',-28,-108,56,2)}
 function renderOverlay(){const o=octx,dpr=G.odpr||1,Z=G.zoom||1,keep=ctx;o.setTransform(dpr,0,0,dpr,0,0);o.clearRect(0,0,VW,VH);ctx=o;
  try{ctx.save();ctx.scale(Z,Z);ctx.translate(-cam.x,-cam.y);ctx.textAlign='center';
   // 간판과 포탈 이름판
   ctx.font='700 22px Galmuri11,system-ui,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#3a1f0c';ctx.strokeText('모찌 미니게임',PLAZA.sign[0],PLAZA.sign[1]+8);ctx.fillStyle='#ffe08a';ctx.fillText('모찌 미니게임',PLAZA.sign[0],PLAZA.sign[1]+8);
   ctx.font='700 10.5px Galmuri11,system-ui,sans-serif';PLAZA.plaques.forEach(([x,y],i)=>{const p=PLAZA.portals[i];ctx.fillStyle=p.game?'#fff3c4':'#e9d2b0';ctx.fillText(p.label||'준비 중',x,y+4)});
+  ctx.font='700 9px Galmuri11,system-ui,sans-serif';for(const p of PLAZA.portals)if(p.built){ctx.fillStyle=p.game?'#fff3c4':'#f1dcb8';ctx.fillText(p.label||'준비 중',p.x,p.y-131)}
   ctx.font='700 11px Galmuri11,system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#2a1608';ctx.strokeText('게시판',PLAZA.board.x,438);ctx.fillStyle='#ffe9c2';ctx.fillText('게시판',PLAZA.board.x,438);
   if(G.started){const s=nearSpot();if(s)tagNow(s.kind==='portal'?PLAZA.portals[s.i].name+' · '+(touch?'버튼':'Space')+'로 입장':s.kind==='shop'?'모찌 상점':'게시판 · 접속한 친구 보기',s.x,s.y-92,'#2a2342','#ffe08a','700 11px Galmuri11,system-ui,sans-serif')}
   for(const L of G.labels){if(L[0]==='tag')tagNow(L[1],L[2],L[3],L[4],L[5],L[6]);else if(L[0]==='bubble')bubbleNow(L[1],L[2],L[3])}
