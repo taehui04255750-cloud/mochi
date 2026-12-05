@@ -2063,7 +2063,7 @@ const ORIG=[
  ['punk','모찌 펑크 폭주',184],['punk','빨간 운동화',176],['punk','시끄러운 차고',190],['punk','점프 점프 점프',170],['punk','새벽 스케이트',180],
  ['pop','여름 바닷가',104],['pop','별빛 라디오',112],['pop','너에게 가는 길',98],['pop','솜사탕 구름',116],['pop','반짝 하이파이브',108],
  ['kpop','말랑 하트',124],['kpop','네온 모찌',128],['kpop','판다 댄스',120],['kpop','두근두근 신호등',126],['kpop','달빛 런웨이',122]];
-ORIG.forEach(([g,name,bpm],i)=>SONGS.push({id:'o'+i,name,by:'모찌 오리지널',g,bpm,lv:g==='kpop'?3:g==='punk'?3:2,gen:i*7919+13}));
+ORIG.forEach(([g,name,bpm],i)=>g!=='pop'&&SONGS.push({id:'o'+i,name,by:'모찌 오리지널',g,bpm,lv:g==='kpop'?3:g==='punk'?3:2,gen:i*7919+13}));
 function compose(song){const G2=GEN[song.g];let sd=song.gen;const r=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const pick=a=>a[Math.floor(r()*a.length)];const prog=pick(G2.prog),key=G2.key[Math.floor(r()*G2.key.length)];
  let prev=4;const bar=(deg,lo,hi,end,rest)=>{const rh=end?[1,1,2]:pick(G2.rh),out=[];let b=0;
@@ -2193,7 +2193,7 @@ function results(){if(!running)return;const n=S.notes.length,acc=n?S.acc/n:0,rk=
   p=>{const song=S.song;p.querySelector('#rmAgain').onclick=()=>{closePanel();start(song)};p.querySelector('#rmList').onclick=()=>{closePanel();stop(true);openLobby()};p.querySelector('#rmBack').onclick=()=>{closePanel();stop()}})}
 
 // ---------------- 노래 고르기 ----------------
-const TABS=[['classic','동요·클래식'],['punk','펑크'],['pop','팝'],['kpop','K팝']];
+const TABS=[['classic','동요·클래식'],['punk','펑크'],['kpop','K팝']];
 function openLobby(){if(typeof closePanel==='function'&&panelKind)closePanel();running=false;cancelAnimationFrame(raf);
  $('app').classList.add('inrhythm');$('rhythm').style.display='block';$('rhythm').classList.add('sel');G.scene='rhythm';selOpenT=performance.now();renderSel()}
 let selOpenT=0;const selOk=()=>performance.now()-selOpenT>450;
