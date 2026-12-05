@@ -69,6 +69,7 @@ const server = http.createServer((req, res) => {
   }
   // 게임 파일
   let f = p === '/' ? 'index.html' : p.slice(1);
+  if (!f.includes('.') && /^[\w/-]{1,40}$/.test(f)) f = 'index.html'; // /1 같은 주소도 게임으로 열기
   if (!FILES.has(f)) { res.writeHead(404); res.end('not found'); return; }
   fs.readFile(path.join(ROOT, f), (err, data) => {
     if (err) { res.writeHead(404); res.end('not found'); return; }
