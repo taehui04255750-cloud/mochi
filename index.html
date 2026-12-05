@@ -258,6 +258,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 #rmCv{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:none}
 .inrhythm #hud,.inrhythm #topb,.inrhythm #netBar,.inrhythm #chatLog,.inrhythm #acts,.inrhythm #hint,.inrhythm #menuDrop,.inrhythm #bg,.inrhythm #c,.inrhythm #ov,.inrhythm #chatForm,.inrhythm #miniWrap,.inrhythm #joy{display:none!important}
 #rmExit{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));z-index:2}
+#rmPrev{position:absolute;right:calc(96px + var(--sr));top:calc(10px + var(--st));z-index:2}.sel #rmPrev{display:none}
 #rmPads{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--sb));width:min(94%,440px);height:84px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:2}
 #rmPads button{border:0;border-radius:6px;touch-action:none;box-shadow:inset 0 -8px 0 rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.25);opacity:.85;transition:transform .05s}
 #rmPads button:nth-child(1){background:#ff7ab0}#rmPads button:nth-child(2){background:#6ab8ff}#rmPads button:nth-child(3){background:#ffd23f}#rmPads button:nth-child(4){background:#5be07a}
@@ -364,7 +365,7 @@ body:not(.x) .land-only{}
   <div class="rcbtns" style="width:110px;height:110px"><button class="cb" id="jtJump"><span>점프</span></button><button class="cb" id="jtItem"><span>아이템</span></button></div>
 </div>
 <div id="rhythm"><canvas id="rmCv"></canvas>
-  <button class="nb glass" id="rmExit">나가기</button>
+  <button class="nb glass" id="rmPrev">◀ 이전</button><button class="nb glass" id="rmExit">나가기</button>
   <div id="rmSel"></div>
   <div id="rmPads"><button data-l="0"></button><button data-l="1"></button><button data-l="2"></button><button data-l="3"></button></div>
 </div>
@@ -2116,8 +2117,7 @@ function judge(n,k){n.j=k;S.judged++;if(k<3){const J=JUDGE[k];S.combo++;S.maxCom
  else{S.combo=0;S.cnt[3]++;S.flash={s:'미스',c:'#ff6a6a',t:0,l:n.l}}}
 function hit(l){if(!running||!S||S.done)return;audio();S.press[l]=.12;const t=songT();let best=null;
  for(const n of S.notes){if(n.j!=null||n.l!==l)continue;const d=Math.abs(t-n.t);if(d<=JUDGE[2][1]&&(!best||d<Math.abs(t-best.t)))best=n;if(n.t>t+.2)break}
- if(!best){const other=S.notes.some(n=>n.j==null&&n.l!==l&&Math.abs(t-n.t)<=JUDGE[2][1]);
-  if(other){S.wrong++;S.combo=0;S.flash={s:'오답!',c:'#ff4a4a',t:0,l};S.shake=.25;buzz();if(S.wrong>=S.wmax){S.over=true;S.done=true;setTimeout(results,700)}}else tick();return}
+ if(!best){if(t>-.2){S.wrong++;S.combo=0;S.flash={s:'오답!',c:'#ff4a4a',t:0,l};S.shake=.25;buzz();if(S.wrong>=S.wmax){S.over=true;S.done=true;setTimeout(results,700)}}return}
  const d=Math.abs(t-best.t),k=d<=JUDGE[0][1]?0:d<=JUDGE[1][1]?1:2;judge(best,k);tone(best.f,best.len);S.jump[l]=.3;
  S.fx.push({k:'burst',l,t:0,c:LANE_COL[l]})}
 function drums(beat,at){const g=S.song.g,on=beat%1===0,b4=((beat%4)+4)%4;
@@ -2221,6 +2221,7 @@ function start(song){cv=$('rmCv');cx=cv.getContext('2d');audio();if(running)canc
 function stop(toLobby){running=false;cancelAnimationFrame(raf);if(toLobby)return;
  $('rhythm').classList.remove('sel');$('rhythm').style.display='none';$('app').classList.remove('inrhythm');G.scene='plaza';const p=PLAZA.portals[3];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
+$('rmPrev').onclick=()=>{if(!running)return;openLobby()};
 $('rmExit').onclick=()=>showDialog('리듬 모찌 나가기','광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
 document.querySelectorAll('#rmPads button').forEach(b=>{const l=+b.dataset.l;b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');hit(l)});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>b.classList.remove('on'))});
 const KEYS={d:0,f:1,j:2,k:3,arrowleft:0,arrowdown:1,arrowup:2,arrowright:3};
