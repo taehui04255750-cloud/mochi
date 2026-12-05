@@ -23,7 +23,7 @@ const okId = s => typeof s === 'string' && /^[a-zA-Z0-9_-]{6,40}$/.test(s);
 
 // ---------------- 파일 보내기 ----------------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.js': 'text/javascript' };
-const FILES = new Set(['index.html', 'plaza.webp']);
+const FILES = new Set(['index.html', 'plaza.webp', 'race.webp']);
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
