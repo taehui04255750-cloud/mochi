@@ -32,7 +32,23 @@ const eqHex = (a, b) => typeof a === 'string' && typeof b === 'string' && a.leng
 const nickTaken = (nick, id) => Object.entries(DB.users).some(([k, u]) => k !== id && u.nick === nick);
 const pub = (id, u) => ({ id, nick: u.nick, created: u.created, salt: u.salt, hash: u.hash });
 // 게임별 기록: 1 = 높을수록 좋음, -1 = 낮을수록 좋음
-const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1 };
+const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1 };
+// 상점 물건 값 (화면의 값과 같아야 해요)
+const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500 };
+const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
+const EARN_GAMES = ['castle', 'tag', 'jump', 'rhythm', 'curl', 'balloon', 'draw', 'kart'];
+function reward(g, place, n, v) {
+  if (g === 'castle') return Math.min(60, Math.max(0, (v | 0) * 3));
+  if (g === 'rhythm') return v ? 30 : 20;
+  place = place | 0; n = n | 0;
+  if (n <= 1) return 20;
+  if (place === 1) return 50;
+  if (place === n) return 10;
+  if (place === 2) return 30;
+  if (place === 3) return 20;
+  return 10;
+}
+const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: u.eq || { k: 'basic', p: '' } });
 function setRec(id, g, v, x) {
   const dir = GAMES[g]; v = Math.round(+v * 100) / 100;
   if (!dir || !isFinite(v) || v < 0 || v > 1e7) return false;
@@ -135,6 +151,7 @@ function api(req, res, p, u) {
       if (!okId(id) || !okSalt(d.salt) || !okHash(d.hash) || !okNick(nick)) { json(res, 400, { error: 'bad' }); return; }
       DB.users[id] = { nick: nickTaken(nick, id) ? nick.slice(0, 8) + Math.floor(10 + Math.random() * 90) : nick, salt: d.salt, hash: d.hash, created: +d.created || Date.now(), lastSeen: Date.now() }; markDirty();
       if (d.rec && typeof d.rec === 'object') for (const g in GAMES) { const r = d.rec[g]; if (r && typeof r === 'object') setRec(id, g, r.v, r.x); }
+      if (d.wallet && typeof d.wallet === 'object') { const w = d.wallet, u2 = DB.users[id]; u2.coins = Math.max(0, Math.min(100000, +w.coins | 0)); u2.own = Array.isArray(w.own) ? w.own.filter(x => x in ITEMS).slice(0, 20) : ['basic']; if (!u2.own.includes('basic')) u2.own.unshift('basic'); const eq = w.eq || {}; u2.eq = { k: u2.own.includes(eq.k) ? eq.k : 'basic', p: u2.own.includes(eq.p) ? eq.p : '' }; }
       json(res, 200, pub(id, DB.users[id])); return;
     }
     const a = auth(d);
@@ -147,6 +164,25 @@ function api(req, res, p, u) {
       x.nick = nick; markDirty(); json(res, 200, { nick }); return;
     }
     if (p === '/api/rec') { const ok = setRec(id, String(d.g), d.v, d.x); x.lastSeen = Date.now(); json(res, 200, { ok, mine: (DB.rec[d.g] || {})[id] || null }); return; }
+    if (p === '/api/wallet') { json(res, 200, wallet(x)); return; }
+    if (p === '/api/earn') {
+      const g = String(d.g); if (!EARN_GAMES.includes(g)) { json(res, 400, { error: 'game' }); return; }
+      const now = Date.now(); if (now - (x.earnT || 0) < 20000) { json(res, 429, { error: 'wait', wallet: wallet(x) }); return; }
+      const add = reward(g, d.place, d.n, d.v); x.earnT = now; x.coins = Math.min(1e7, (x.coins || 0) + add); markDirty();
+      json(res, 200, { add, wallet: wallet(x) }); return;
+    }
+    if (p === '/api/buy') {
+      const it = String(d.item); if (!(it in ITEMS)) { json(res, 400, { error: 'item' }); return; }
+      x.own = x.own || ['basic']; if (x.own.includes(it)) { json(res, 200, { wallet: wallet(x) }); return; }
+      if ((x.coins || 0) < ITEMS[it]) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
+      x.coins -= ITEMS[it]; x.own.push(it); markDirty(); json(res, 200, { wallet: wallet(x) }); return;
+    }
+    if (p === '/api/equip') {
+      x.own = x.own || ['basic']; const eq = x.eq || { k: 'basic', p: '' };
+      if (d.k != null) { if (!KART_IDS.includes(d.k) || !(x.own.includes(d.k) || d.k === 'basic')) { json(res, 400, { error: 'own' }); return; } eq.k = d.k; }
+      if (d.p != null) { if (d.p !== '' && (KART_IDS.includes(d.p) || !x.own.includes(d.p))) { json(res, 400, { error: 'own' }); return; } eq.p = d.p; }
+      x.eq = eq; markDirty(); json(res, 200, { wallet: wallet(x) }); return;
+    }
     if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; json(res, 200, out); return; }
     json(res, 404, { error: 'no' });
   });
