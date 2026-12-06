@@ -272,6 +272,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 #dwBoardWrap{position:relative;flex:none}
 #dwCv{display:block;image-rendering:pixelated;border:3px solid #1a1d33;border-radius:4px;background:#fff;touch-action:none;box-sizing:content-box}
 #dwChoose{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,22,44,.88);border-radius:4px}#dwChoose .pb{min-width:150px;justify-content:center}
+.dwcustom{display:flex;gap:6px;margin-top:6px;align-items:center}#dwCustomIn{width:170px;padding:8px 10px;font:inherit;font-size:13px;background:#fff8e6;color:#2a1c04;border:2px solid #2a2342;border-radius:4px;outline:none}
 #dwSide{display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px;flex:1;min-height:0}
 #draw.land #dwSide{width:230px;flex:none}
 #dwPlayers{display:flex;flex-wrap:wrap;gap:4px}
@@ -2781,9 +2782,9 @@ const isDrawer=()=>S&&S.drawer===MP.me;
 function nextTurn(){const g=S;g.ri++;if(g.ri>=g.rounds||!g.order.length){g.ph='over';return}g.drawer=g.order[g.ri%g.order.length];
  const pool=[...WORDS];g.choices=[];for(let i=0;i<3;i++)g.choices.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);g.word='';g.ph='choose';g.t=TCHOOSE;g.guessed={};g.hint=[];
  say(`${nameOf(g.drawer)}님이 그릴 차례예요`,'sys')}
-function pickWord(i){const g=S;if(g.ph!=='choose')return;g.word=g.choices[Math.max(0,Math.min(2,i|0))];g.ph='draw';g.t=TDRAW;g.hint=[];if(isDrawer()){grid.fill(0);dirty=true}}
+function pickWord(i){const g=S;if(g.ph!=='choose')return;if(typeof i==='string'){const w=clean(i).slice(0,20);g.word=w||g.choices[0]}else g.word=g.choices[Math.max(0,Math.min(2,i|0))];g.ph='draw';g.t=TDRAW;g.hint=[];if(isDrawer()){grid.fill(0);dirty=true}}
 function guess(id,text){const g=S;if(g.ph!=='draw'||id===g.drawer||g.guessed[id]!=null)return;const tx=clean(text).slice(0,20);if(!tx)return;
- if(norm(tx)===norm(g.word)){const n=Object.keys(g.guessed).length;g.guessed[id]=g.t;const pts=Math.round(60+g.t*1.5)-n*10;g.sc[id]=(g.sc[id]||0)+Math.max(30,pts);g.sc[g.drawer]=(g.sc[g.drawer]||0)+40;say(`${nameOf(id)}님이 맞혔어요!`,'ok');
+ if(norm(tx)===norm(g.word)){const n=Object.keys(g.guessed).length;g.guessed[id]=g.t;const pts=Math.round(60+g.t*1.5)-n*10;g.sc[id]=(g.sc[id]||0)+Math.max(30,pts);say(`${nameOf(id)}님이 맞혔어요!`,'ok');
   if(Object.keys(g.guessed).length>=g.order.length-1)endDraw()}
  else say(tx,'',id)}
 function endDraw(){const g=S;if(g.ph!=='draw')return;g.ph='reveal';g.t=TREVEAL;say(`정답은 "${g.word}"`,'sys')}
@@ -2812,7 +2813,7 @@ function ui(){const g=S;const top=$('dwTop');const ph=g.ph;
  const sig=JSON.stringify([ph,g.drawer,g.choices,Object.keys(g.guessed),g.sc,g.chat,g.solo]);if(sig===lastSig)return;lastSig=sig;
  $('dwPlayers').innerHTML=[...g.order].sort((a,b)=>(g.sc[b]||0)-(g.sc[a]||0)).map(id=>`<div class="dwp${id===g.drawer?' dr':''}${g.guessed[id]!=null?' ok':''}">${id===g.drawer?'✏️ ':g.guessed[id]!=null?'✔ ':''}${esc(nameOf(id))}<b>${g.sc[id]||0}</b></div>`).join('');
  $('dwChat').innerHTML=g.chat.map(([w,t,k])=>`<div class="${k}">${w?`<b>${esc(w)}</b> `:''}${esc(t)}</div>`).join('');
- const ch=$('dwChoose');if(ph==='choose'&&isDrawer()){ch.style.display='flex';ch.innerHTML='<p>그릴 단어를 하나 골라요</p>'+g.choices.map((w,i)=>`<button class="pb main" data-w="${i}">${esc(w)}</button>`).join('');ch.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(!MP.on||MP.host)pickWord(i);else{MP.pick=[g.ri,i];MP.sendT=0}ch.style.display='none'})}else ch.style.display='none';
+ const ch=$('dwChoose');if(ph==='choose'&&isDrawer()){ch.style.display='flex';ch.innerHTML='<p>그릴 단어를 하나 골라요</p>'+g.choices.map((w,i)=>`<button class="pb main" data-w="${i}">${esc(w)}</button>`).join('');ch.insertAdjacentHTML('beforeend','<div class="dwcustom"><input id="dwCustomIn" maxlength="20" placeholder="직접 쓰기 (최대 12자)" autocomplete="off"><button class="pb" id="dwCustomGo">이 단어로</button></div>');ch.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(!MP.on||MP.host)pickWord(i);else{MP.pick=[g.ri,i];MP.sendT=0}ch.style.display='none'});const goCustom=()=>{const v=clean($('dwCustomIn').value).slice(0,20);if(!v)return;if(!MP.on||MP.host)pickWord(v);else{MP.pick=[g.ri,v];MP.sendT=0}ch.style.display='none'};$('dwCustomGo').onclick=goCustom;$('dwCustomIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();goCustom()}}}else ch.style.display='none';
  $('dwTools').style.display=canDraw()?'flex':'none';$('dwGuess').style.display=!isDrawer()&&ph==='draw'&&g.guessed[MP.me]==null?'flex':'none'}
 function layout(){const VW=G.rot?innerHeight:innerWidth,VH=G.rot?innerWidth:innerHeight,land=VW>VH*1.15,el=$('draw');el.classList.toggle('land',land);
  const sat=window.__sat||0;const tl=$('dwTools');if(land){if(tl.parentNode!==$('dwSide'))$('dwSide').appendChild(tl)}else if(tl.parentNode!==el)el.appendChild(tl);
