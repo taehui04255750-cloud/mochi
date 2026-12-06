@@ -232,6 +232,21 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 <style>
 /* 모찌 광장: 배경 그림 + 픽셀 캐릭터 */
 #title .logo{font-size:40px}
+.mcs{position:relative;aspect-ratio:1;min-width:0;background:#8b8b9c;box-shadow:inset 2px 2px 0 #5a5a6c,inset -2px -2px 0 #c6c6d4;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.mcs img{width:68%;height:68%;image-rendering:pixelated;pointer-events:none}.mcs b{position:absolute;right:3px;bottom:1px;font-size:11px;color:#fff;text-shadow:1px 1px 0 #2a2838,-1px 0 0 #2a2838;pointer-events:none}
+.mcs.pk{box-shadow:0 0 0 3px #ffe08a,inset 2px 2px 0 #5a5a6c}.mcs.sel{background:#a8a8ba}.mcs.big{width:56px;height:56px;flex:0 0 56px}
+.mcinv{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-top:8px}.mcinv.hot{margin-top:6px;padding-top:6px;border-top:2px dashed #4a5078}
+.mccraft,.mcfur{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;background:#c6c6d4;box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #77778a}
+.mcgrid{display:grid;gap:3px}.mcgrid.g2{grid-template-columns:repeat(2,46px)}.mcgrid.g3{grid-template-columns:repeat(3,42px)}
+.mcarrow{position:relative;width:38px;height:12px;background:#77778a}.mcarrow::after{content:'';position:absolute;right:-10px;top:-6px;border:12px solid transparent;border-left:12px solid #77778a;border-right:0}.mcarrow i{position:absolute;left:0;top:0;bottom:0;background:#fff}
+.mccol{display:flex;flex-direction:column;align-items:center;gap:4px}.mccol .mcs{width:46px}.mcfire{position:relative;width:16px;height:18px;background:#5a5a6c}.mcfire i{position:absolute;left:0;right:0;bottom:0;background:#ff9a2e}
+.mchelp{font-size:11.5px;opacity:.8;margin:5px 0 0;line-height:1.45}.mcbar{display:flex;gap:6px;margin-top:6px;align-items:stretch;flex-wrap:wrap}.mcbar .pb{min-height:36px;padding:4px 10px;font-size:12px}
+.mctrash{flex:1;min-width:110px;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px dashed #ff8a8a;color:#ffb0b0;padding:4px}
+.mcbook{display:grid;grid-template-columns:1fr 1fr;gap:5px}.mcr{display:flex;align-items:center;gap:6px;padding:5px 6px;background:rgba(255,255,255,.05);border:2px solid #2e3350;color:#cfd6e6;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+.mcr.ok{border-color:#5fd36a;color:#fff}.mcr img{width:24px;height:24px;image-rendering:pixelated}.mcr span{flex:1;min-width:0}.mcr small{display:block;font-size:10px;opacity:.75}
+.mcpat{display:flex;flex-direction:column;gap:1px;font-style:normal}.mcpat u{display:flex;gap:1px;text-decoration:none}.mcpat s{width:6px;height:6px;outline:1px solid rgba(255,255,255,.15)}
+#mcGhost{position:fixed;width:40px;height:40px;image-rendering:pixelated;pointer-events:none;z-index:999;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.mctip{position:sticky;top:0;z-index:3;text-align:center;font-size:12px;color:#ffe08a;opacity:0;transition:opacity .3s;height:0;overflow:visible}
 .obslots{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}.obslots.hot{padding-top:4px;border-top:2px dashed #4a5078}
 .obs{position:relative;aspect-ratio:1;min-width:0;padding:0;border:0;background:#8b8b9c;box-shadow:inset 2px 2px 0 #5a5a6c,inset -2px -2px 0 #b9b9c8;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .obs img{width:66%;height:66%;image-rendering:pixelated;pointer-events:none}.obs b{position:absolute;right:2px;bottom:0;font-size:11px;color:#fff;text-shadow:1px 1px 0 #2a2838,-1px 0 0 #2a2838;pointer-events:none}
@@ -3460,27 +3475,32 @@ const OneBlock=(()=>{
 const WX=64,WY=64,WZ=64,CS=16,CX=32,CY=32,CZ=32;
 // ---------------- 블록 ----------------
 // t/s/b: 위/옆/아래 그림 번호, h: 맨손으로 캐는 시간(초), d: 나오는 물건
-const B={AIR:0,GRASS:1,DIRT:2,STONE:3,LOG:4,LEAVES:5,PLANK:6,SAND:7,COAL:8,IRON:9,GOLD:10,CRYSTAL:11,OBSIDIAN:12,ICE:13,BRICK:14,GLASS:15,LAMP:16,LUCKY:17,RAINBOW:18,CHEST:19,MELON:20,SNOW:21,TABLE:22};
+const B={AIR:0,GRASS:1,DIRT:2,STONE:3,LOG:4,LEAVES:5,PLANK:6,SAND:7,COAL:8,IRON:9,GOLD:10,CRYSTAL:11,OBSIDIAN:12,ICE:13,BRICK:14,GLASS:15,LAMP:16,LUCKY:17,RAINBOW:18,CHEST:19,MELON:20,SNOW:21,TABLE:22,FURNACE:23};
 const BD={1:{t:0,s:1,b:2,h:.6,d:'dirt'},2:{t:2,s:2,b:2,h:.5,d:'dirt'},3:{t:3,s:3,b:3,h:1.6,d:'stone'},4:{t:5,s:4,b:5,h:1.2,d:'log'},5:{t:6,s:6,b:6,h:.3,d:'leaves'},6:{t:7,s:7,b:7,h:1,d:'plank'},
- 7:{t:8,s:8,b:8,h:.5,d:'sand'},8:{t:9,s:9,b:9,h:2,d:'coal'},9:{t:10,s:10,b:10,h:2.4,d:'iron'},10:{t:11,s:11,b:11,h:2.8,d:'gold'},11:{t:12,s:12,b:12,h:3.4,d:'crystal'},12:{t:13,s:13,b:13,h:6,d:'obsidian'},
+ 7:{t:8,s:8,b:8,h:.5,d:'sand'},8:{t:9,s:9,b:9,h:2,d:'coal'},9:{t:10,s:10,b:10,h:2.4,d:'raw_iron'},10:{t:11,s:11,b:11,h:2.8,d:'raw_gold'},11:{t:12,s:12,b:12,h:3.4,d:'crystal'},12:{t:13,s:13,b:13,h:6,d:'obsidian'},
  13:{t:14,s:14,b:14,h:.8,d:'ice'},14:{t:15,s:15,b:15,h:1.6,d:'brick'},15:{t:16,s:16,b:16,h:.4,d:'glass'},16:{t:17,s:17,b:17,h:.5,d:'lamp'},17:{t:18,s:18,b:18,h:.4,d:null},18:{t:19,s:19,b:19,h:.5,d:'rainbow'},
- 19:{t:21,s:20,b:21,h:.8,d:null},20:{t:23,s:22,b:23,h:.8,d:'melon'},21:{t:24,s:24,b:2,h:.5,d:'snow'},22:{t:25,s:26,b:7,h:1.4,d:'table'}};
+ 19:{t:21,s:20,b:21,h:.8,d:null},20:{t:23,s:22,b:23,h:.8,d:'melon'},21:{t:24,s:24,b:2,h:.5,d:'snow'},22:{t:25,s:26,b:7,h:1.4,d:'table'},23:{t:28,s:27,b:28,h:3.5,d:'furnace'}};
 const ITEM={dirt:{n:'흙',b:2},stone:{n:'돌',b:3},log:{n:'나무',b:4},leaves:{n:'나뭇잎',b:5},plank:{n:'판자',b:6},sand:{n:'모래',b:7},coal:{n:'석탄',c:'#2a2a33'},iron:{n:'철',c:'#e8d6bd'},gold:{n:'금',c:'#ffd23f'},
  crystal:{n:'수정',c:'#6ff3ff'},obsidian:{n:'흑요석',b:12},ice:{n:'얼음',b:13},brick:{n:'돌벽돌',b:14},glass:{n:'유리',b:15},lamp:{n:'등불',b:16},rainbow:{n:'무지개 블록',b:18},melon:{n:'수박',b:20},snow:{n:'눈',b:21},
  stick:{n:'막대',c:'#a0703c'},
- boots:{n:'점프 신발',c:'#ff7ab0',pass:1},wings:{n:'깃털 날개',c:'#ffffff',pass:1},lucky:{n:'럭키 블록',b:17},table:{n:'제작대',b:22}};
+ boots:{n:'점프 신발',c:'#ff7ab0',pass:1},wings:{n:'깃털 날개',c:'#ffffff',pass:1},lucky:{n:'럭키 블록',b:17},table:{n:'제작대',b:22},furnace:{n:'화로',b:23},raw_iron:{n:'철 원석',c:'#c9a882'},raw_gold:{n:'금 원석',c:'#e0b84a'}};
 // 도구: 종류(곡괭이·도끼·삽·가위)와 단계(나무·돌·철·수정), 쓸 수 있는 횟수(내구도)
 const TIERS=[['나무','#b07a45',2,60,'plank'],['돌','#9aa0ad',3,132,'stone'],['철','#e8d6bd',4.5,250,'iron'],['수정','#6ff3ff',6.5,1561,'crystal']];
 const TOOLK={pick:['곡괭이',{c:3,s:2}],axe:['도끼',{c:3,s:2}],shovel:['삽',{c:1,s:2}]};
 for(const [kind,[nm]] of Object.entries(TOOLK))TIERS.forEach(([tn,col,sp,dur],i)=>{ITEM[kind+(i+1)]={n:tn+' '+nm,c:col,tool:sp,tier:i+1,kind,dur}});
 ITEM.shears={n:'가위',c:'#e8d6bd',tool:5,tier:1,kind:'shears',dur:238};
 // 블록마다 빨리 캐지는 도구
-const KIND={};for(const b of [3,8,9,10,11,12,13,14,16])KIND[b]='pick';for(const b of [4,6,19,20,22])KIND[b]='axe';for(const b of [1,2,7,21])KIND[b]='shovel';KIND[5]='shears';
-const RECIPES=[['plank',4,{log:1}],['stick',4,{plank:2}],['table',1,{plank:4}],['shears',1,{iron:2}],
- ...Object.entries(TOOLK).flatMap(([kind,[nm,r]])=>TIERS.map(([,,,,mat],i)=>[kind+(i+1),1,{[mat]:r.c,stick:r.s},1])),
- ['brick',4,{stone:4},1],['glass',2,{sand:2,coal:1},1],['lamp',1,{glass:1,coal:1},1]];
+const KIND={};for(const b of [3,8,9,10,11,12,13,14,16,23])KIND[b]='pick';for(const b of [4,6,19,20,22])KIND[b]='axe';for(const b of [1,2,7,21])KIND[b]='shovel';KIND[5]='shears';
+// 레시피: 모양(pat)은 칸 배치, 글자는 key의 물건. 2줄·2칸 이하면 가방의 2×2 칸에서도 만들어요
+const RCP=[{o:'plank',n:4,pat:['L'],key:{L:'log'}},{o:'stick',n:4,pat:['P','P'],key:{P:'plank'}},{o:'table',n:1,pat:['PP','PP'],key:{P:'plank'}},
+ {o:'brick',n:4,pat:['SS','SS'],key:{S:'stone'}},{o:'lamp',n:1,pat:['C','G'],key:{C:'coal',G:'glass'}},{o:'shears',n:1,pat:['I.','.I'],key:{I:'iron'}},
+ {o:'furnace',n:1,pat:['SSS','S.S','SSS'],key:{S:'stone'}},
+ ...TIERS.flatMap(([,,,,mat],i)=>[{o:'pick'+(i+1),n:1,pat:['MMM','.S.','.S.'],key:{M:mat,S:'stick'}},{o:'axe'+(i+1),n:1,pat:['MM','MS','.S'],key:{M:mat,S:'stick'}},{o:'shovel'+(i+1),n:1,pat:['M','S','S'],key:{M:mat,S:'stick'}}])];
+RCP.forEach(r=>{r.h=r.pat.length;r.w=Math.max(...r.pat.map(x=>x.length));r.size=Math.max(r.h,r.w)<=2?2:3});
+// 화로: 굽는 것과 땔감
+const SMELT={raw_iron:'iron',raw_gold:'gold',sand:'glass',log:'coal'},FUEL={coal:8,plank:1.5,log:1.5,stick:.5,table:1.5},SMELT_T=3;
 // 곡괭이로 캐야 하는 블록과 필요한 곡괭이 단계 (맨손이면 아주 느리고 아무것도 안 나와요)
-const PICK_NEED={3:1,8:1,14:1,9:2,10:3,11:3,12:4,16:1};
+const PICK_NEED={3:1,8:1,14:1,9:2,10:3,11:3,12:4,16:1,23:1};
 // 원블록 단계: 캔 횟수에 따라 나오는 블록이 바뀌어요
 const PHASES=[{n:'초원',at:0,p:[['GRASS',30],['DIRT',22],['LOG',16],['LEAVES',12],['MELON',3]]},
  {n:'숲',at:40,p:[['LOG',30],['LEAVES',18],['DIRT',12],['GRASS',10],['STONE',12],['COAL',8]]},
@@ -3517,6 +3537,8 @@ function makeAtlas(){const c=document.createElement('canvas');c.width=c.height=2
  const RB=['#ff5a5a','#ff9a3c','#ffe14a','#5fd36a','#4fb2ff','#9a6bff'];tile(19,(px,py)=>RB[Math.floor(((px+py)/32)*6)%6]);
  tile(20,(px,py)=>py===7||py===8?(px>=6&&px<=9?'#ffd23f':'#3a2410'):px===0||px===15?'#5e3d20':pick(['#a06a34','#93602e']));tile(21,(px,py)=>px===0||py===0||px===15||py===15?'#5e3d20':pick(['#a06a34','#93602e']));
  tile(22,(px)=>px%4<2?'#3f8f2e':'#2c6a20');tile(23,(px,py)=>Math.hypot(px-7.5,py-7.5)<6?'#4fa83a':'#3f8f2e');tile(24,()=>pick(['#f4fbff','#e6f2fb','#ffffff']));
+ tile(27,(px,py)=>{if(px===0||py===0||px===15||py===15)return'#4a4e5c';if(py>=8&&py<=12&&px>=4&&px<=11)return py>=10?'#ff9a2e':'#1d1b22';if(py===3||py===4)return'#5e6270';return pick(['#7f8594','#888e9c','#767c8a'])});
+ tile(28,(px,py)=>px===0||py===0||px===15||py===15?'#4a4e5c':pick(['#8d93a0','#7f8594','#979dab']));
  tile(25,(px,py)=>px===0||py===0||px===15||py===15?'#5e3d20':(px===5||px===10||py===5||py===10)?'#6b4423':pick(['#c08a50','#b47e46']));
  tile(26,(px,py)=>{if(py<3)return pick(['#c08a50','#b47e46']);if(px>=3&&px<=5&&py>=5&&py<=12)return py<7?'#9aa0ad':'#7a4a24';if(px>=10&&px<=12&&py>=4&&py<=12)return py<6?'#d0d4dc':'#7a4a24';return py%5===4?'#5e3d20':pick(['#8a5a2b','#7b4f25'])});
  // 블록 금 가는 모양 8단계 (투명 바탕)
@@ -3559,7 +3581,7 @@ function freshWorld(set){world=new Uint8Array(WX*WY*WZ);world[idx(CX,CY,CZ)]=B.G
 function packWorld(){const out=[];let i=0;const n=world.length;while(i<n){const v=world[i];let k=1;while(i+k<n&&world[i+k]===v&&k<65535)k++;out.push(v,k&255,k>>8);i+=k}
  let s='';for(let j=0;j<out.length;j+=8192)s+=String.fromCharCode.apply(null,out.slice(j,j+8192));return btoa(s)}
 function unpackWorld(b64){const s=atob(b64),w=new Uint8Array(WX*WY*WZ);let p=0;for(let j=0;j+2<s.length&&p<w.length;j+=3){const v=s.charCodeAt(j),k=s.charCodeAt(j+1)|(s.charCodeAt(j+2)<<8);w.fill(v,p,Math.min(w.length,p+k));p+=k}return w}
-function snapshot(){return{v:2,w:packWorld(),set:S.set,slots:packSlots(),mined:S.mined,t:Math.round(S.t),pos:[+PL.x.toFixed(2),+PL.y.toFixed(2),+PL.z.toFixed(2)],seq:MP.seq,boots:S.boots|0,wings:S.wings|0}}
+function snapshot(){return{v:2,w:packWorld(),set:S.set,slots:packSlots(),furn:S.furn||{},mined:S.mined,t:Math.round(S.t),pos:[+PL.x.toFixed(2),+PL.y.toFixed(2),+PL.z.toFixed(2)],seq:MP.seq,boots:S.boots|0,wings:S.wings|0}}
 const LOCAL_KEY='mochi_ob_local';
 const loggedIn=()=>NET.mode==='ws'&&G.account&&G.account.key&&!G.guest;
 function localWorlds(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')||{}}catch(e){return{}}}
@@ -3611,20 +3633,21 @@ function edit(x,y,z,b,fromHost){setB(x,y,z,b);if(MP.on&&MP.host){MP.log.push([++
 function canEdit(){return!MP.on||MP.host||S.set.perm==='build'}
 function mineDone(x,y,z){const b=getB(x,y,z),d=BD[b];if(!d)return;const center=x===CX&&y===CY&&z===CZ;
  if(MP.on&&!MP.host)req(x,y,z,0);edit(x,y,z,0);burst(x+.5,y+.5,z+.5,b);wearTool();
+ if(b===B.FURNACE&&S.furn){const fk=x+','+y+','+z,F=S.furn[fk];if(F){for(const q of [F.i,F.f,F.o])if(q)addInv(q.k,q.n);delete S.furn[fk]}}
  if(b===B.CHEST){const t=chestLoot();floatT(x+.5,y+1,z+.5,'상자: '+t,'#ffe08a');toast('상자에서 '+t+' 얻었어요')}
  else if(b===B.LUCKY){const t=luckyLoot();floatT(x+.5,y+1,z+.5,'럭키! '+t,'#ffd23f');showDialog('럭키 블록!',`${t}이(가) 나왔어요!\n(럭키 블록에서 나오는 물건은 나중에 더 생길 거예요)`,[{label:'좋아요',main:true}])}
  else if(d.d&&!canDrop(b)){const need=PICK_NEED[b];floatT(x+.5,y+1,z+.5,need>1?`${['','나무','돌','철','수정'][need]} 곡괭이 이상이 필요해요`:'곡괭이를 들고 캐야 나와요','#ff9a9a')}
  else if(b===B.LEAVES&&held()!=='shears'&&S.set.mode!=='creative'){if(Math.random()<.25){addInv('stick',1);floatT(x+.5,y+1,z+.5,'+1 막대','#ffffff')}else floatT(x+.5,y+1,z+.5,'나뭇잎은 가위로 캐야 나와요','#cfe3ff')}
  else if(d.d){addInv(d.d,1);floatT(x+.5,y+1,z+.5,`+1 ${ITEM[d.d].n}`,'#ffffff')}
  if(center){S.mined++;const ph=phaseOf(S.mined);if(ph!==S.ph){S.ph=ph;banner(`새 단계: ${PHASES[ph].n}`,'원블록에서 새로운 블록이 나와요!')}}}
-function placeAt(tg){if(!tg||!tg.block)return;if(getB(tg.block.x,tg.block.y,tg.block.z)===B.TABLE){openBag(true);return}const k=held();if(!k||!ITEM[k]||!ITEM[k].b){if(k&&ITEM[k]&&!ITEM[k].kind)toast(`${ITEM[k].n}은(는) 놓을 수 없어요`);return}
+function placeAt(tg){if(!tg||!tg.block)return;{const tb=getB(tg.block.x,tg.block.y,tg.block.z);if(tb===B.TABLE){openInv('table');return}if(tb===B.FURNACE){openInv('furnace',tg.block.x+','+tg.block.y+','+tg.block.z);return}}const k=held();if(!k||!ITEM[k]||!ITEM[k].b){if(k&&ITEM[k]&&!ITEM[k].kind)toast(`${ITEM[k].n}은(는) 놓을 수 없어요`);return}
  const b=tg.block,x=b.x+b.n[0],y=b.y+b.n[1],z=b.z+b.n[2];if(!inW(x,y,z)||getB(x,y,z))return;
  if(x+1>PL.x-HW&&x<PL.x+HW&&z+1>PL.z-HW&&z<PL.z+HW&&y+1>PL.y&&y<PL.y+PH)return;
  if(!canEdit()){toast('이 서버는 구경만 할 수 있어요');return}
  if(!takeInv(k,1,S.sel))return;
  if(MP.on&&!MP.host)req(x,y,z,ITEM[k].b);edit(x,y,z,ITEM[k].b)}
 function moveSlot(a,b){const sl=S.slots,A=sl[a],Bt=sl[b];if(!A)return;if(Bt&&Bt.k===A.k&&stackable(A.k)){const m=Math.min(A.n,STACK-Bt.n);Bt.n+=m;A.n-=m;if(A.n<=0)sl[a]=null}else{sl[a]=Bt;sl[b]=A}S.invV++}
-function craft(i){const [k,n,cost,tb]=RECIPES[i];if(tb&&!nearTable()){toast('제작대 가까이에서 만들 수 있어요');return false}for(const [c,m] of Object.entries(cost))if(cnt(c)<m){toast('재료가 모자라요');return false}for(const [c,m] of Object.entries(cost))takeInv(c,m);addInv(k,n);toast(`${ITEM[k].n} ${n}개를 만들었어요`);return true}
+function craft(){return false}
 function banner(a,b){S.banner={a,b,t:2.8}}
 function floatT(x,y,z,text,col){S.fl.push({x,y,z,text,col,t:0})}
 function burst(x,y,z,b){const d=BD[b],t=d?d.s:3,c=atlasCv.getContext('2d').getImageData((t%16)*16+7,Math.floor(t/16)*16+7,1,1).data;for(let i=0;i<8;i++)S.parts.push({x,y,z,vx:(Math.random()-.5)*4,vy:2+Math.random()*3,vz:(Math.random()-.5)*4,t:0,c:`rgb(${c[0]},${c[1]},${c[2]})`})}
@@ -3658,6 +3681,7 @@ function respawn(){let y=CY+1;while(getB(CX,y,CZ)&&y<WY-2)y++;Object.assign(PL,{
 function step(dt){if(!MP.on||MP.host){S.t+=dt}else S.t+=dt;
  const d=dayNo();if(d!==S.day){if(S.day&&d>S.day){banner(`${d}일째`,'하루가 지났어요!');if(S.set.mode==='survival'&&G.rec)G.rec('oneblock',d,S.set.name);if(S.owner)save(true)}S.day=d}
  if(S.regen>0){S.regen-=dt;if(S.regen<=0&&!getB(CX,CY,CZ)){const insideP=Math.abs(PL.x-(CX+.5))<.8&&PL.y>CY-.9&&PL.y<CY+1&&Math.abs(PL.z-(CZ+.5))<.8;if(insideP)PL.y=CY+1.01;edit(CX,CY,CZ,nextBlock())}}
+ furnStep(dt);if(panelKind==='obinv'&&S.ui&&S.ui.kind==='furnace'&&!DR&&(furnRT-=dt)<=0){furnRT=.25;renderInv()}if(panelKind!=='obinv'&&S.grid.some(Boolean))returnGrid();
  for(const p of S.parts){p.t+=dt;p.vy-=14*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}S.parts=S.parts.filter(p=>p.t<.8);
  for(const f of S.fl)f.t+=dt;S.fl=S.fl.filter(f=>f.t<1.4);if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
  if(S.owner&&Date.now()-(S.lastSave||0)>(MP.on?15000:45000))save(true)}
@@ -3713,22 +3737,63 @@ function hud(){const sl=S.slots,cnt1=s=>!s?'':S.set.mode==='creative'&&ITEM[s.k]
  $('obWho').textContent=`${S.set.name}${S.set.mode==='creative'?' · 크리에이티브':''}${MP.on?` · 함께 ${MP.peers.size+1}명`:''}`}
 
 // ---------------- 가방 · 제작 ----------------
-function openBag(tbl){if(S)S.pick=-1;openPanel('obbag',tbl||nearTable()?'제작대':'가방 · 제작','<div id="obbb"></div>',renderBag)}
-function renderBag(){const el=$('obbb');if(!el)return;const sl=S.slots,lk=(G.wallet&&G.wallet.lucky)||0;
- const cell=i=>{const t=sl[i];return`<button class="obs${S.pick===i?' pk':''}${i===S.sel?' sel':''}" data-i="${i}">${t?`<img src="${icon(t.k)}" alt=""><b>${S.set.mode==='creative'&&ITEM[t.k].b?'∞':t.n>1?t.n:''}</b>${t.d!=null?`<i class="dur" style="width:${Math.round(t.d/ITEM[t.k].dur*80)}%;background:${t.d/ITEM[t.k].dur>.5?'#5fd36a':t.d/ITEM[t.k].dur>.2?'#ffd23f':'#ff5a5a'}"></i>`:''}`:''}</button>`};
- const pk=S.pick>=0&&sl[S.pick];
- el.innerHTML=`<div class="sec">가방 <small style="opacity:.75">· 칸을 누르고 다른 칸을 누르면 옮겨져요 (같은 물건은 합쳐지고, 다르면 바뀌어요)</small></div>
- <div class="obslots">${[...Array(27).keys()].map(i=>cell(i+9)).join('')}</div><div class="sec" style="margin-top:6px">손에 드는 칸 (아래 줄)</div><div class="obslots hot">${[...Array(9).keys()].map(cell).join('')}</div>
- <div class="obpick">${pk?`<b>${ITEM[pk.k].n}${pk.n>1?' '+pk.n+'개':''}${pk.d!=null?` · 남은 내구도 ${pk.d}/${ITEM[pk.k].dur}`:''}</b><button class="pb" id="obHalf"${pk.n>1?'':' disabled'}>반 나누기</button><button class="pb" id="obDrop">버리기</button><button class="pb" id="obUn">취소</button>`:'<small>옮길 칸을 먼저 눌러 주세요</small>'}</div>
- ${lk?`<button class="pb main" id="obLucky" style="width:100%;margin-top:6px">럭키 블록 꺼내기 (상점에서 산 것 ${lk}개)</button>`:''}
- <p class="txt" style="font-size:12px;opacity:.8">곡괭이는 돌·광석, 도끼는 나무·판자·제작대, 삽은 흙·모래·눈, 가위는 나뭇잎을 빨리 캐요. 도구는 쓸 때마다 닳아서 내구도가 0이 되면 부서져요. 철은 돌 곡괭이, 금·수정은 철 곡괭이, 흑요석은 수정 곡괭이가 있어야 나와요.${S.boots?' · 점프 신발 착용 중':''}${S.wings?' · 깃털 날개 착용 중':''}</p>
- <div class="sec">만들기 ${nearTable()?'· 제작대 사용 중':'· 제작대가 없으면 간단한 것만 만들어요'}</div><div class="obrec">${RECIPES.map(([k,n,c,tb],i)=>{const ok=Object.entries(c).every(([a,b])=>cnt(a)>=b)&&(!tb||nearTable());return`<button class="pb${ok?' main':''}" data-r="${i}"><img src="${icon(k)}" alt=""><span>${ITEM[k].n} ${n}개<small>${Object.entries(c).map(([a,b])=>ITEM[a].n+' '+b).join(' + ')}${tb&&!nearTable()?' · 제작대 필요':''}</small></span></button>`}).join('')}</div>`;
- el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(S.pick<0){if(sl[i])S.pick=i}else if(S.pick===i)S.pick=-1;else{moveSlot(S.pick,i);S.pick=-1}renderBag()});
- const hf=$('obHalf');if(hf)hf.onclick=()=>{const t=sl[S.pick],e=sl.findIndex(x=>!x);if(!t||t.n<2||e<0){toast('빈 칸이 없어요');return}const h=Math.floor(t.n/2);t.n-=h;sl[e]={k:t.k,n:h};S.invV++;S.pick=-1;renderBag()};
- const dr=$('obDrop');if(dr)dr.onclick=()=>{showDialog('버리기',`${ITEM[sl[S.pick].k].n}을(를) 버릴까요?`,[{label:'취소',fn:openBag},{label:'버리기',red:true,fn:()=>{sl[S.pick]=null;S.pick=-1;S.invV++;openBag()}}])};
- const un=$('obUn');if(un)un.onclick=()=>{S.pick=-1;renderBag()};
- const lb=$('obLucky');if(lb)lb.onclick=()=>{if(!sl.some(x=>!x)&&!sl.some(x=>x&&x.k==='lucky'&&x.n<STACK)){toast('가방에 빈 칸이 없어요');return}if(G.useLucky&&G.useLucky()){addInv('lucky',1);toast('럭키 블록을 꺼냈어요! 섬에 놓고 캐 보세요')}renderBag()};
- el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{craft(+b.dataset.r);renderBag()})}
+// ================= 인벤토리 (마크처럼: 끌어서 옮기기 · 2×2 / 3×3 제작 · 화로) =================
+const openBag=()=>openInv('inv');
+function openInv(kind,fk){if(!S)return;returnGrid();S.ui={kind,fk,half:false,pick:null};openPanel('obinv',kind==='table'?'제작대':kind==='furnace'?'화로':'인벤토리','<div id="obiv"></div>',renderInv)}
+const gw=()=>S.ui&&S.ui.kind==='table'?3:2;
+function furnOf(){if(!S.ui||S.ui.kind!=='furnace')return null;return S.furn[S.ui.fk]||(S.furn[S.ui.fk]={i:null,f:null,o:null,burn:0,bmax:0,prog:0})}
+function getS(id){if(id[0]==='i')return S.slots[+id.slice(1)];if(id[0]==='c')return S.grid[+id.slice(1)];if(id==='r')return result();const F=furnOf();if(!F)return null;return id==='fi'?F.i:id==='ff'?F.f:id==='fo'?F.o:null}
+function setS(id,v){if(v&&v.n<=0)v=null;if(id[0]==='i')S.slots[+id.slice(1)]=v;else if(id[0]==='c')S.grid[+id.slice(1)]=v;else{const F=furnOf();if(!F)return;if(id==='fi')F.i=v;else if(id==='ff')F.f=v;else if(id==='fo')F.o=v}S.invV++}
+function result(){const g=gw(),cells=[];for(let y=0;y<g;y++){const row=[];for(let x=0;x<g;x++){const q=S.grid[y*3+x];row.push(q?q.k:null)}cells.push(row)}
+ let x0=9,y0=9,x1=-1,y1=-1;for(let y=0;y<g;y++)for(let x=0;x<g;x++)if(cells[y][x]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}if(x1<0)return null;
+ const H=y1-y0+1,W=x1-x0+1;for(const r of RCP){if(r.h!==H||r.w!==W||r.size>g)continue;for(const mir of [false,true]){let ok=true;
+   for(let y=0;y<H&&ok;y++)for(let x=0;x<W&&ok;x++){const ch=(r.pat[y][mir?W-1-x:x])||'.',want=ch==='.'?null:r.key[ch];if(cells[y0+y][x0+x]!==want)ok=false}
+   if(ok)return{k:r.o,n:r.n,...(ITEM[r.o].dur?{d:ITEM[r.o].dur}:{})}}}return null}
+function useGrid(){for(let i=0;i<9;i++){const q=S.grid[i];if(q){q.n--;if(q.n<=0)S.grid[i]=null}}S.invV++}
+function returnGrid(){if(!S||!S.grid)return;for(let i=0;i<9;i++){const q=S.grid[i];if(q){S.grid[i]=null;addInv(q.k,q.n)}}}
+const canPut=(id,k)=>id!=='r'&&id!=='fo'&&!(id==='fi'&&!SMELT[k])&&!(id==='ff'&&!FUEL[k]);
+function moveTo(a,b){if(a===b)return;if(!canPut(b,(getS(a)||{}).k)){if(b==='fi')toast('화로에 구울 수 있는 것만 넣어요 (원석, 모래, 나무)');else if(b==='ff')toast('땔감은 석탄, 나무, 판자, 막대예요');return}
+ if(a==='r'){const R=result();if(!R)return;const B2=getS(b);if(!B2){setS(b,{...R})}else if(B2.k===R.k&&stackable(R.k)&&B2.n+R.n<=STACK)B2.n+=R.n;else return;useGrid();return}
+ const A=getS(a);if(!A)return;const B2=getS(b),amt=S.ui.half?Math.ceil(A.n/2):A.n;
+ if(!B2){setS(b,{...A,n:amt});A.n-=amt;if(A.n<=0)setS(a,null)}
+ else if(B2.k===A.k&&stackable(A.k)){const m=Math.min(amt,STACK-B2.n);B2.n+=m;A.n-=m;if(A.n<=0)setS(a,null)}
+ else if(!S.ui.half&&canPut(a,B2.k)){setS(a,B2);setS(b,A)}S.invV++}
+function takeResultToBag(id){if(id==='r'){const R=result();if(!R)return;if(!S.slots.some(x=>!x)&&!S.slots.some(x=>x&&x.k===R.k&&stackable(R.k)&&x.n+R.n<=STACK)){toast('가방이 가득 찼어요');return}addInv(R.k,R.n);useGrid();floatTip(`${ITEM[R.k].n} ${R.n}개를 만들었어요`)}
+ else if(id==='fo'){const F=furnOf();if(F&&F.o){addInv(F.o.k,F.o.n);F.o=null;S.invV++}}}
+function floatTip(t){const e=$('obTip');if(e){e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{if($('obTip'))e.style.opacity=0},1400)}}
+function furnStep(dt){for(const [k,F] of Object.entries(S.furn||{})){const out=F.i&&SMELT[F.i.k],room=out&&(!F.o||(F.o.k===out&&F.o.n<STACK));
+  if(F.burn<=0&&room&&F.f){F.bmax=F.burn=FUEL[F.f.k]*SMELT_T;F.f.n--;if(F.f.n<=0)F.f=null;S.invV++}
+  if(F.burn>0){F.burn-=dt;if(room){F.prog+=dt;if(F.prog>=SMELT_T){F.prog=0;F.i.n--;if(F.i.n<=0)F.i=null;if(F.o)F.o.n++;else F.o={k:out,n:1};S.invV++}}else F.prog=0}else F.prog=Math.max(0,F.prog-dt*2)}}
+function slotHTML(id,cls){const q=getS(id),pk=S.ui.pick===id;return`<div class="mcs${cls?' '+cls:''}${pk?' pk':''}${id==='i'+S.sel?' sel':''}" data-sl="${id}">${q?`<img src="${icon(q.k)}" alt=""><b>${S.set.mode==='creative'&&ITEM[q.k].b&&id[0]==='i'?'∞':q.n>1?q.n:''}</b>${q.d!=null?`<i class="dur" style="width:${Math.round(q.d/ITEM[q.k].dur*80)}%;background:${q.d/ITEM[q.k].dur>.5?'#5fd36a':q.d/ITEM[q.k].dur>.2?'#ffd23f':'#ff5a5a'}"></i>`:''}`:''}</div>`}
+function renderInv(){const el=$('obiv');if(!el||!S.ui)return;const U=S.ui,g=gw(),lk=(G.wallet&&G.wallet.lucky)||0,F=furnOf();let top='';
+ if(U.kind==='furnace'){const pr=F.prog/SMELT_T,br=F.bmax?F.burn/F.bmax:0;top=`<div class="mcfur"><div class="mccol">${slotHTML('fi')}<div class="mcfire"><i style="height:${Math.round(br*100)}%"></i></div>${slotHTML('ff')}</div><div class="mcarrow"><i style="width:${Math.round(pr*100)}%"></i></div>${slotHTML('fo','big')}</div>
+  <p class="mchelp">위 칸에 구울 것(철·금 원석, 모래, 나무), 아래 칸에 땔감(석탄·나무·판자·막대)을 넣으면 구워져요.</p>`}
+ else top=`<div class="mccraft"><div class="mcgrid g${g}">${[...Array(g*g).keys()].map(i=>slotHTML('c'+(Math.floor(i/g)*3+i%g))).join('')}</div><div class="mcarrow on"></div>${slotHTML('r','big res')}</div>
+  <p class="mchelp">${g===2?'2×2 칸: 판자·막대·제작대·돌벽돌·등불·가위를 만들어요. 곡괭이·도끼·삽·화로는 제작대(3×3)에서 만들어요.':'3×3 칸: 모양대로 놓으면 만들어져요. 아래 레시피를 누르면 재료가 저절로 놓여요.'}</p>`;
+ el.innerHTML=`<div id="obTip" class="mctip"></div>${top}
+ <div class="mcinv">${[...Array(27).keys()].map(i=>slotHTML('i'+(i+9))).join('')}</div><div class="mcinv hot">${[...Array(9).keys()].map(i=>slotHTML('i'+i)).join('')}</div>
+ <div class="mcbar"><button class="pb${U.half?' main':''}" id="mcHalf">반만 옮기기 ${U.half?'켜짐':'꺼짐'}</button><div class="mctrash" data-trash="1">버리기 (여기로 끌기)</div>${lk?`<button class="pb main" id="obLucky">럭키 블록 꺼내기 (${lk})</button>`:''}</div>
+ <p class="mchelp">물건을 끌어서 다른 칸에 놓으면 옮겨져요 (다른 물건이면 자리가 바뀌고, 같은 물건이면 합쳐져요). 톡 눌러 고른 뒤 다른 칸을 눌러도 돼요. 맨 아래 9칸에 있는 것만 손에 들고 쓸 수 있어요.</p>
+ ${U.kind==='furnace'?'':`<div class="sec">레시피 책 ${g===2?'(2×2)':'(3×3)'}</div><div class="mcbook">${RCP.filter(r=>r.size<=g||g===2).map(r=>{const need={};for(const row of r.pat)for(const ch of row)if(ch!=='.')need[r.key[ch]]=(need[r.key[ch]]||0)+1;const have=Object.entries(need).every(([k,n])=>cnt(k)+S.grid.reduce((a,q)=>a+(q&&q.k===k?q.n:0),0)>=n);const big=r.size>g;
+  return`<button class="mcr${have&&!big?' ok':''}" data-rc="${RCP.indexOf(r)}"><img src="${icon(r.o)}" alt=""><span>${ITEM[r.o].n}${r.n>1?' '+r.n+'개':''}<small>${big?'제작대 필요':Object.entries(need).map(([k,n])=>ITEM[k].n+' '+n).join(' + ')}</small></span><i class="mcpat">${r.pat.map(row=>`<u>${[...row.padEnd(r.w,'.')].map(ch=>`<s style="background:${ch==='.'?'transparent':(ITEM[r.key[ch]].c||'#8a5a34')}"></s>`).join('')}</u>`).join('')}</i></button>`}).join('')}</div>`}`;
+ const hb=$('mcHalf');hb.onclick=()=>{U.half=!U.half;renderInv()};
+ const lb=$('obLucky');if(lb)lb.onclick=()=>{if(!S.slots.some(x=>!x)&&!S.slots.some(x=>x&&x.k==='lucky'&&x.n<STACK)){toast('가방에 빈 칸이 없어요');return}if(G.useLucky&&G.useLucky()){addInv('lucky',1);floatTip('럭키 블록을 꺼냈어요! 맨 아래 칸으로 옮겨서 놓아 보세요')}renderInv()};
+ el.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>fillRecipe(RCP[+b.dataset.rc]));
+ wireDrag(el)}
+function fillRecipe(r){if(r.size>gw()){toast('이건 제작대(3×3)에서 만들어요');return}returnGrid();const need={};for(const row of r.pat)for(const ch of row)if(ch!=='.')need[r.key[ch]]=(need[r.key[ch]]||0)+1;
+ for(const [k,n] of Object.entries(need))if(cnt(k)<n){toast(`${ITEM[k].n}이(가) 모자라요`);renderInv();return}
+ r.pat.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;const k=r.key[ch];takeInv(k,1);S.grid[y*3+x]={k,n:1}}));S.invV++;renderInv()}
+let DR=null;
+function wireDrag(el){el.querySelectorAll('[data-sl]').forEach(c=>c.addEventListener('pointerdown',e=>{e.preventDefault();const id=c.dataset.sl,q=getS(id);DR={id,x:e.clientX,y:e.clientY,on:false,q,pid:e.pointerId};
+  const mv=ev=>{if(!DR||ev.pointerId!==DR.pid)return;if(!DR.on&&Math.hypot(ev.clientX-DR.x,ev.clientY-DR.y)>8&&DR.q){DR.on=true;const g=document.createElement('img');g.src=icon(DR.q.k);g.id='mcGhost';document.body.appendChild(g)}
+   const g=$('mcGhost');if(g){g.style.left=ev.clientX-20+'px';g.style.top=ev.clientY-20+'px'}};
+  const upf=ev=>{if(!DR||ev.pointerId!==DR.pid)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',upf);removeEventListener('pointercancel',upf);const g=$('mcGhost');if(g)g.remove();
+   const d=DR;DR=null;const t=document.elementFromPoint(ev.clientX,ev.clientY),ts=t&&t.closest('[data-sl]'),tr=t&&t.closest('[data-trash]');
+   if(d.on){if(tr&&d.id!=='r'){setS(d.id,null)}else if(ts)moveTo(d.id,ts.dataset.sl);S.ui.pick=null}
+   else{const id=d.id;if(S.ui.pick){if(S.ui.pick!==id)moveTo(S.ui.pick,id);S.ui.pick=null}else if(id==='r'||id==='fo')takeResultToBag(id);else if(getS(id))S.ui.pick=id}
+   renderInv()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',upf);addEventListener('pointercancel',upf)}))}
+let furnRT=0;
 
 // ---------------- 친구와 같이 (서버) ----------------
 const MP={on:false,host:false,room:null,hostPeer:'',seq:0,log:[],rq:[],rseq:0,peers:new Map(),unsub:null,sendT:0,ap:{},code:''};
@@ -3797,7 +3862,7 @@ async function joinServer(code,hostPeer){if(!canOnline()){toast('로그인해야
  try{const room=await NET.room.join('ob-'+code);const r=await loadWorld(code);const mine=(()=>{try{return JSON.parse(localStorage.getItem('mochi_ob_inv_'+code)||'null')}catch(e){return null}})();const d2={...r.data,slots:mine&&mine.slots?mine.slots:[['dirt',5]],inv:mine&&!mine.slots?mine.inv:null,order:mine&&mine.order,boots:mine?mine.boots:0,wings:mine?mine.wings:0,pos:null};begin(d2,{code,owner:false});mpOpen(room,false,hostPeer,code);MP.seq=r.data.seq||0;S.snapSeq=MP.seq;
   toast(`${r.ownerNick||'친구'}님의 "${r.name||r.data.set.name}"에 들어왔어요`)}catch(e){toast('서버에 들어가지 못했어요');stop()}}
 function begin(data,opt){S={set:{...DEF_SET,...(data.set||{})},slots:null,invV:0,pick:-1,mined:data.mined|0,t:+data.t||0,code:opt.code,owner:opt.owner,
-  parts:[],fl:[],banner:null,sel:0,day:0,ph:0,regen:0,boots:data.boots|0,wings:data.wings|0,lastSave:Date.now()};S.slots=slotsFrom(data);S.ph=phaseOf(S.mined);
+  parts:[],fl:[],banner:null,sel:0,day:0,ph:0,regen:0,boots:data.boots|0,wings:data.wings|0,lastSave:Date.now()};S.slots=slotsFrom(data);S.furn=data.furn&&typeof data.furn==='object'?data.furn:{};S.grid=new Array(9).fill(null);S.ui=null;S.ph=phaseOf(S.mined);
  world=data.w?unpackWorld(data.w):(()=>{const w=new Uint8Array(WX*WY*WZ);w[idx(CX,CY,CZ)]=B.GRASS;return w})();MP.seq=data.seq|0;
  if(!getB(CX,CY,CZ))world[idx(CX,CY,CZ)]=nextBlock();const p=data.pos||[CX+.5,CY+1,CZ+.5];Object.assign(PL,{x:p[0],y:p[1],z:p[2],vy:0,yaw:0,pitch:-.35,face:0});if(PL.y<0||boxHit(PL.x,PL.y,PL.z))respawnQuiet();
  ov=$('obOv');o2=ov.getContext('2d');$('app').classList.add('inob');$('ob').style.display='block';try{initGL()}catch(e){toast('이 기기에서는 3D 화면을 열 수 없어요');$('ob').style.display='none';$('app').classList.remove('inob');return}
@@ -3832,7 +3897,7 @@ function wire(){if(wired)return;wired=true;
  addEventListener('keydown',e=>{if(!running||G.paused)return;const k=e.key.toLowerCase();if(k>='1'&&k<='9')S.sel=+k-1;if(k==='v')$('obView').click();if(k==='e')openBag();if(k==='escape'){e.stopImmediatePropagation();$('obExit').click()}},true);
  addEventListener('resize',()=>{if(running)resize()})}
 G.on('enterGame',id=>{if(id==='oneblock')openLobby()});
-return{get slots(){return S&&S.slots},moveSlot,cnt,mineTime,heldTier,nearTable,proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,RECIPES,save,craft,openServer,get running(){return running},mineDone}})();
+return{get slots(){return S&&S.slots},get grid(){return S&&S.grid},moveTo,openInv,result:()=>S&&result(),fillRecipe:i=>fillRecipe(RCP[i]),RCP,takeResultToBag,moveSlot,cnt,mineTime,heldTier,nearTable,proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,save,openServer,get running(){return running},mineDone}})();
 G.OneBlock=OneBlock;
 
 document.querySelectorAll('#topb svg,#bDash svg,#netBar svg').forEach(e=>{e.outerHTML=pxIcon(e.outerHTML,e.closest('#bDash')?18:16)});
