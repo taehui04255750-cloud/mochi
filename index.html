@@ -2582,6 +2582,7 @@ const COLS=['#fff4e2','#ffb3c4','#a9d4ff','#b8f0a6','#fff1cc','#efe3ff'];
 const clean=v=>String(v==null?'':v).replace(/[\u0000-\u001f<>&"']/g,'').slice(0,12);
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let cv,cx,VW=0,VH=0,dpr=1,running=false,raf=0,last=0,S=null,resShown=false,keys={},thBtn=false;
+const AIM={on:false,dx:0,dy:0,len:0,id:null,mouse:null};const CAM={sc:1,ox:0,oy:0};
 const MP={on:false,host:false,room:null,me:'me',hostPeer:'',unsub:null,sendT:0,peers:new Map(),myB:[],bn:0};
 
 // ---------------- 맵 ----------------
@@ -2595,10 +2596,10 @@ function moveQ(q,ix,iy,dt){const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}q.walk=
  const nx=q.x+ix*SPD*dt,ny=q.y+iy*SPD*dt;if(!blocked(nx,q.y,PR))q.x=nx;if(!blocked(q.x,ny,PR))q.y=ny}
 
 // ---------------- 물풍선 ----------------
-function spawnB(id,o,x,y,dx,dy){const n=Math.hypot(dx,dy)||1;S.bs.push({id,o,x,y,sx:x,sy:y,vx:dx/n*BSPD,vy:dy/n*BSPD,d:0})}
-function throwB(q){if(q.cd>0||q.hp<=0||gt()<0||S.over)return;q.cd=CD;const x=q.x+q.dx*14,y=q.y-8+q.dy*14;
- if(q.me){const n=++MP.bn;MP.myB.push([n,Math.round(x),Math.round(y),Math.round(q.dx*100),Math.round(q.dy*100)]);MP.myB=MP.myB.slice(-5);spawnB(q.id+':'+n,q.id,x,y,q.dx,q.dy)}
- else spawnB(q.id+':'+Math.random().toString(36).slice(2,7),q.id,x,y,q.dx,q.dy);plop(500)}
+function spawnB(id,o,x,y,dx,dy,rg){const n=Math.hypot(dx,dy)||1;S.bs.push({id,o,x,y,sx:x,sy:y,vx:dx/n*BSPD,vy:dy/n*BSPD,d:0,rg:Math.max(50,Math.min(BRANGE,rg||BRANGE))})}
+function throwB(q,dir,rg){if(q.cd>0||q.hp<=0||gt()<0||S.over)return;if(dir){const n=Math.hypot(dir[0],dir[1])||1;q.dx=dir[0]/n;q.dy=dir[1]/n}rg=Math.round(Math.max(50,Math.min(BRANGE,rg||BRANGE)));q.cd=CD;const x=q.x+q.dx*14,y=q.y-8+q.dy*14;
+ if(q.me){const n=++MP.bn;MP.myB.push([n,Math.round(x),Math.round(y),Math.round(q.dx*100),Math.round(q.dy*100),rg]);MP.myB=MP.myB.slice(-5);spawnB(q.id+':'+n,q.id,x,y,q.dx,q.dy,rg)}
+ else spawnB(q.id+':'+Math.random().toString(36).slice(2,7),q.id,x,y,q.dx,q.dy,rg);plop(500)}
 // 내가(또는 혼자 모드의 컴퓨터가) 맞았는지 판정 — 각자 자기 몸만
 const judgeable=q=>q.me||q.bot;
 function hitQ(q,b){if(q.hp<=0||q.inv>0)return;q.hp--;q.inv=.9;S.fx.push({k:'txt',x:q.x,y:q.y-40,s:q.hp>0?'철썩!':'탈락!',t:0});if(q.hp<=0)q.outT=gt();if(q.me)S.shake=.3}
@@ -2607,7 +2608,7 @@ function splash(b){S.fx.push({k:'splash',x:b.x,y:b.y,t:0});S.pud.push({x:b.x,y:b
 function stepB(dt){for(const b of S.bs){if(b.dead)continue;const st=Math.max(1,Math.ceil(BSPD*dt/6));for(let i=0;i<st&&!b.dead;i++){const h=dt/st;b.x+=b.vx*h;b.y+=b.vy*h;b.d+=BSPD*h;
   if(b.x<0||b.y<0||b.x>AW||b.y>AH||blocked(b.x,b.y,0)){b.dead=1;splash(b);break}
   for(const q of S.list){if(q.id===b.o||q.hp<=0)continue;if(Math.hypot(q.x-b.x,q.y-10-b.y)<PR+5){b.dead=1;if(judgeable(q))hitQ(q,b);S.fx.push({k:'splash',x:b.x,y:b.y,t:0});plop(260);break}}
-  if(!b.dead&&b.d>=BRANGE){b.dead=1;splash(b)}}}S.bs=S.bs.filter(b=>!b.dead)}
+  if(!b.dead&&b.d>=b.rg){b.dead=1;splash(b)}}}S.bs=S.bs.filter(b=>!b.dead)}
 
 // ---------------- 컴퓨터 ----------------
 function botAI(q,dt){if(q.hp<=0)return;q.ai=q.ai||{t:0,sx:0,sy:0};const a=q.ai;a.t-=dt;
@@ -2617,13 +2618,13 @@ function botAI(q,dt){if(q.hp<=0)return;q.ai=q.ai||{t:0,sx:0,sy:0};const a=q.ai;a
  if(a.t<=0){a.t=.8+Math.random()*1.2;a.sx=Math.random()<.5?-1:1;a.want=110+Math.random()*90}
  const dx=f.x-q.x,dy=f.y-q.y,dn=Math.hypot(dx,dy)||1;const k=(dn-a.want)/60;ix+=dx/dn*Math.max(-1,Math.min(1,k))+(-dy/dn)*a.sx*.6;iy+=dy/dn*Math.max(-1,Math.min(1,k))+(dx/dn)*a.sx*.6;
  moveQ(q,ix,iy,dt);
- if(q.cd<=0&&gt()>1.5&&dn<BRANGE+20&&Math.random()<dt*1.1){const lead=dn/BSPD;let tx=f.x+(f.walk?f.dx*SPD*lead*.6:0)-q.x,ty=f.y+(f.walk?f.dy*SPD*lead*.6:0)-q.y;const an=Math.atan2(ty,tx)+(Math.random()-.5)*.4;q.dx=Math.cos(an);q.dy=Math.sin(an);throwB(q)}}
+ if(q.cd<=0&&gt()>1.5&&dn<BRANGE+20&&Math.random()<dt*1.1){const lead=dn/BSPD;let tx=f.x+(f.walk?f.dx*SPD*lead*.6:0)-q.x,ty=f.y+(f.walk?f.dy*SPD*lead*.6:0)-q.y;const an=Math.atan2(ty,tx)+(Math.random()-.5)*.4;throwB(q,[Math.cos(an),Math.sin(an)],Math.hypot(tx,ty)+15)}}
 
 // ---------------- 진행 ----------------
 const gt=()=>S.st?(Date.now()-S.st)/1000:S.t;
 function step(dt){const g=S;if(!g.st)g.t+=dt;const t=gt();g.shake=Math.max(0,(g.shake||0)-dt);
  for(const q of g.list){q.cd=Math.max(0,q.cd-dt);q.inv=Math.max(0,q.inv-dt);
-  if(q.me){if(t>=0&&!g.over&&q.hp>0){const ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;moveQ(q,ix,iy,dt);if(thBtn||keys[' ']||keys.j)throwB(q)}else q.walk=false}
+  if(q.me){if(t>=0&&!g.over&&q.hp>0){const ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;moveQ(q,ix,iy,dt);if(keys[' ']||keys.j)throwB(q)}else q.walk=false}
   else if(q.bot){if(t>=0&&!g.over)botAI(q,dt);else q.walk=false}
   else if(q.tx!=null){q.x+=(q.tx-q.x)*Math.min(1,dt*10);q.y+=(q.ty-q.y)*Math.min(1,dt*10)}}
  stepB(dt);for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.t<(f.k==='splash'?.45:1.1));for(const p of g.pud)p.t+=dt;g.pud=g.pud.filter(p=>p.t<4);
@@ -2640,7 +2641,7 @@ function txt(s,x,y,size,c,al){cx.textAlign=al||'center';cx.font=`700 ${size}px G
 function heart(x,y,c){px(c,x+1,y,3,2);px(c,x+5,y,3,2);px(c,x,y+1,9,3);px(c,x+1,y+4,7,2);px(c,x+3,y+6,3,2)}
 function draw(dt){const g=S,t=gt(),me=g.me;const fit=Math.min(VW/(AW+20),(VH-50)/(AH+20)),sc=Math.max(fit,Math.min(1.25,Math.min(VW,VH*1.6)/430));
  const vw=VW/sc,vh=VH/sc;let camX=AW/2,camY=AH/2;if(vw<AW+20){camX=Math.max(vw/2-10,Math.min(AW-vw/2+10,me.x))}if(vh<AH+60){camY=Math.max(vh/2-40,Math.min(AH-vh/2+10,me.y))}
- const sh=g.shake?(Math.random()-.5)*8*g.shake/.3:0;cx.setTransform(dpr*sc,0,0,dpr*sc,dpr*(VW/2-camX*sc+sh),dpr*(VH/2-camY*sc+10));cx.imageSmoothingEnabled=false;
+ const sh=g.shake?(Math.random()-.5)*8*g.shake/.3:0;CAM.sc=sc;CAM.ox=VW/2-camX*sc;CAM.oy=VH/2-camY*sc+10;cx.setTransform(dpr*sc,0,0,dpr*sc,dpr*(VW/2-camX*sc+sh),dpr*(VH/2-camY*sc+10));cx.imageSmoothingEnabled=false;
  px('#2c5a26',-400,-400,AW+800,AH+800);
  for(let y=0;y<AH;y+=20)for(let x=0;x<AW;x+=20)px(((x+y)/20)%2?'#7cc95a':'#74c052',x,y,20,20);
  for(const [x,y,k] of g.map.flowers)px(['#fff36b','#ffffff','#ff9ad5','#9ad8ff'][k],x,y,3,3);
@@ -2650,15 +2651,19 @@ function draw(dt){const g=S,t=gt(),me=g.me;const fit=Math.min(VW/(AW+20),(VH-50)
  const keep=ctx;ctx=cx;try{for(const q of [...g.list].sort((a,b)=>a.y-b.y)){if(q.hp<=0){cx.globalAlpha=.35}else if(q.inv>0&&Math.floor(t*12)%2)cx.globalAlpha=.5;
    px('rgba(0,0,0,.18)',q.x-10,q.y-2,20,5);drawMochi(q.x,q.y,{body:q.body,look:q.me?(P.look||{}):{},dx:q.dx*.8,dy:q.dy*.5,t:t,walk:q.walk,scale:.85});cx.globalAlpha=1;
    if(q.hp>0)for(let i=0;i<HEARTS;i++)heart(q.x-15+i*10,q.y-46,i<q.hp?'#ff5a7a':'#4a3a5a');txt(q.name,q.x,q.y+14,8,q.me?'#ffe08a':'#ffffff');
-   if(q.me&&q.hp>0&&t>=0){px('rgba(255,255,255,.7)',q.x+q.dx*26-2,q.y-10+q.dy*26-2,4,4);px('rgba(255,255,255,.4)',q.x+q.dx*36-1.5,q.y-10+q.dy*36-1.5,3,3)}}}finally{ctx=keep}
- for(const b of g.bs){const k=b.d/BRANGE,z=Math.sin(Math.min(1,k)*Math.PI)*18;px('rgba(0,0,0,.2)',b.x-5,b.y+4,10,4);const y=b.y-z;px('#2f7fd8',b.x-6,y-6,12,12);px('#5aaaff',b.x-5,y-5,10,10);px('#bfe3ff',b.x-3,y-3,3,3);px('#2f7fd8',b.x-1,y-9,2,3)}
+   if(q.me&&q.hp>0&&t>=0){const a=aimNow();if(a){const [dx,dy,rg]=a,sx=q.x+dx*14,sy=q.y-8+dy*14,tx=sx+dx*rg,ty=sy+dy*rg;for(let d=10;d<rg;d+=12)px('rgba(255,255,255,.85)',sx+dx*d-2,sy+dy*d-2,4,4);
+     cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=2;cx.setLineDash([4,3]);cx.beginPath();cx.ellipse(tx,ty,SPLASH,SPLASH*.6,0,0,6.283);cx.stroke();cx.setLineDash([]);px('#ff5a7a',tx-3,ty-3,6,6)}
+    else{px('rgba(255,255,255,.7)',q.x+q.dx*26-2,q.y-10+q.dy*26-2,4,4);px('rgba(255,255,255,.4)',q.x+q.dx*36-1.5,q.y-10+q.dy*36-1.5,3,3)}}}}finally{ctx=keep}
+ for(const b of g.bs){const k=b.d/b.rg,z=Math.sin(Math.min(1,k)*Math.PI)*18;px('rgba(0,0,0,.2)',b.x-5,b.y+4,10,4);const y=b.y-z;px('#2f7fd8',b.x-6,y-6,12,12);px('#5aaaff',b.x-5,y-5,10,10);px('#bfe3ff',b.x-3,y-3,3,3);px('#2f7fd8',b.x-1,y-9,2,3)}
  for(const f of g.fx){if(f.k==='splash'){const r=6+f.t*70;cx.globalAlpha=Math.max(0,1-f.t/.45);for(let i=0;i<10;i++){const an=i/10*6.28;px('#7cc4ff',f.x+Math.cos(an)*r-2,f.y+Math.sin(an)*r*.6-2,4,4)}cx.globalAlpha=1}
   else if(f.k==='txt'){cx.globalAlpha=Math.max(0,1-f.t);txt(f.s,f.x,f.y-f.t*20,10,'#ffffff');cx.globalAlpha=1}}
  cx.setTransform(dpr,0,0,dpr,0,0);hud(t)}
+function aimNow(){if(AIM.on&&AIM.len>=14)return[AIM.dx,AIM.dy,70+Math.min(1,(AIM.len-14)/70)*(BRANGE-70)];
+ if(AIM.mouse){const me=S.me,dx=AIM.mouse[0]-me.x,dy=AIM.mouse[1]-(me.y-8),d=Math.hypot(dx,dy);if(d>8)return[dx/d,dy/d,Math.min(BRANGE,d)]}return null}
 function hud(t){const g=S,me=g.me,sat=window.__sat||0;px('rgba(14,20,40,.8)',8,8+sat,210,40);
  for(let i=0;i<HEARTS;i++){cx.save();cx.translate(16+i*24,16+sat);cx.scale(2,2);heart(0,0,i<me.hp?'#ff5a7a':'#4a3a5a');cx.restore()}
  const alive=g.list.filter(q=>q.hp>0).length;txt(`남은 모찌 ${alive}/${g.list.length}`,150,26+sat,11,'#ffffff');txt(`${Math.max(0,Math.ceil(TLIM-Math.max(0,t)))}초`,150,42+sat,11,'#ffe08a');
- if(t<0){const n=Math.ceil(-t);txt(n<=3?String(n):'준비',VW/2,VH*.42,60,'#ffe08a');txt('조이스틱으로 움직이고 던지기 버튼으로 물풍선!',VW/2,VH*.42+34,13,'#ffffff')}
+ if(t<0){const n=Math.ceil(-t);txt(n<=3?String(n):'준비',VW/2,VH*.42,60,'#ffe08a');txt('던지기 버튼을 누른 채 끌어서 조준하고 떼면 발사!',VW/2,VH*.42+34,13,'#ffffff')}
  else if(t<1)txt('시작!',VW/2,VH*.42,50,'#7dff8a');
  if(me.hp<=0&&!g.over)txt('탈락했어요 · 끝까지 구경해요',VW/2,VH*.3,15,'#ffffff');
  if(g.over)txt('경기 끝!',VW/2,VH*.42,40,'#ffe08a');
@@ -2682,7 +2687,7 @@ function peer(p){const s=p.presence||{},a=s.bl;if(!a)return;let q=MP.peers.get(p
  if(!q){const i=Array.isArray(MP.mem)?Math.max(0,MP.mem.indexOf(p.peer)):MP.peers.size+1;q=mk({id:p.peer,name:clean(s.n)||'모찌',body:COLS[i%COLS.length],remote:true,seen:new Set(),bInit:false});MP.peers.set(p.peer,q);S.list.push(q)}
  q.name=clean(s.n)||'모찌';if(Array.isArray(a.p)){q.tx=+a.p[0];q.ty=+a.p[1];if(!q.x&&!q.y){q.x=q.tx;q.y=q.ty}q.dx=(+a.p[2]||0)/100;q.dy=(+a.p[3]||100)/100;q.walk=!!a.w}
  const hp=Math.max(0,Math.min(HEARTS,a.h|0));if(hp<q.hp&&hp<=0&&q.outT==null)q.outT=gt();if(hp<q.hp)q.inv=.9;q.hp=hp;
- if(Array.isArray(a.b))for(const b of a.b){if(!Array.isArray(b)||q.seen.has(b[0]))continue;q.seen.add(b[0]);if(q.bInit)spawnB(q.id+':'+b[0],q.id,+b[1],+b[2],+b[3]/100,+b[4]/100)}
+ if(Array.isArray(a.b))for(const b of a.b){if(!Array.isArray(b)||q.seen.has(b[0]))continue;q.seen.add(b[0]);if(q.bInit)spawnB(q.id+':'+b[0],q.id,+b[1],+b[2],+b[3]/100,+b[4]/100,+b[5]||BRANGE)}
  q.bInit=true;
  if(!MP.host&&p.peer===MP.hostPeer&&a.st&&!S.st){S.st=+a.st}}
 function mpTick(dt){if(!MP.on)return;MP.sendT-=dt;if(MP.sendT>0)return;MP.sendT=.1;const q=S.me;
@@ -2697,7 +2702,7 @@ const lobbyPeers=()=>NET.room.peers().filter(p=>p.kind==='viewer'&&!(p.isMe&&p.s
 const lobbySet=v=>{if(NET.room)NET.room.presence({bq:v}).catch(()=>{})};
 function lobbyStop(){clearInterval(LB.timer);LB.timer=0;if(LB.mode)lobbySet(null);LB.mode=null}
 function openLobby(){lobbyStop();const on=lobbyOn();
- openPanel('blparty','물풍선 전쟁',`<p class="txt">물풍선을 던져서 친구를 맞혀요! 하트 ${HEARTS}개를 다 잃으면 탈락, <b>마지막까지 남은 모찌</b>가 이겨요.<br>나무 상자 뒤에 숨으면 물풍선을 막을 수 있어요. 물풍선은 멀리 가면 터져서 주변까지 적셔요.</p>
+ openPanel('blparty','물풍선 전쟁',`<p class="txt">물풍선을 던져서 친구를 맞혀요! 하트 ${HEARTS}개를 다 잃으면 탈락, <b>마지막까지 남은 모찌</b>가 이겨요.<br>나무 상자 뒤에 숨으면 물풍선을 막을 수 있어요. 물풍선은 멀리 가면 터져서 주변까지 적셔요.<br><b>조준</b>: 던지기 버튼을 누른 채 끌면 방향과 거리를 정할 수 있어요. 떼면 날아가요! (그냥 톡 누르면 보는 방향으로 던져요 · 컴퓨터는 마우스로 가리키고 클릭)</p>
  <div class="c3pp"><button class="pb main" data-n="1">혼자 (컴퓨터 3명)</button>${[2,3,4,5,6].map(n=>`<button class="pb" data-n="${n}" ${on?'':'disabled'}>${n}명 방</button>`).join('')}</div>
  ${on?'<div id="blrooms"></div>':'<p class="txt" style="opacity:.75;font-size:12px">친구와 같이 하기는 온라인으로 접속했을 때만 돼요.</p>'}`,
  p=>{p.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n===1){closePanel();setTimeout(()=>start(null),50)}else hostWait(n)})});
@@ -2731,7 +2736,17 @@ function stop(restart){if(MP.on){try{MP.unsub&&MP.unsub()}catch(e){}MP.room&&MP.
  $('balloon').style.display='none';$('app').classList.remove('inballoon');G.scene='plaza';const p=PLAZA.portals[7];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
 $('blExit').onclick=()=>showDialog('물풍선 전쟁 나가기','광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
-const tb=$('blThrow');tb.addEventListener('pointerdown',e=>{e.preventDefault();thBtn=true});for(const ev of ['pointerup','pointercancel','pointerleave'])tb.addEventListener(ev,()=>{thBtn=false});
+const tb=$('blThrow');
+const aimMove=e=>{const r=tb.getBoundingClientRect(),sx=e.clientX-(r.left+r.width/2),sy=e.clientY-(r.top+r.height/2),dx=G.rot?sy:sx,dy=G.rot?-sx:sy,l=Math.hypot(dx,dy);AIM.len=l;if(l>0){AIM.dx=dx/l;AIM.dy=dy/l}};
+tb.addEventListener('pointerdown',e=>{e.preventDefault();if(AIM.id!=null)return;AIM.id=e.pointerId;AIM.on=true;AIM.len=0;try{tb.setPointerCapture(e.pointerId)}catch(_){}});
+tb.addEventListener('pointermove',e=>{if(e.pointerId===AIM.id)aimMove(e)});
+const aimEnd=(e,fire)=>{if(e.pointerId!==AIM.id)return;AIM.id=null;if(fire&&running&&S){const a=aimNow();if(a)throwB(S.me,[a[0],a[1]],a[2]);else throwB(S.me)}AIM.on=false;AIM.len=0};
+tb.addEventListener('pointerup',e=>aimEnd(e,true));tb.addEventListener('pointercancel',e=>aimEnd(e,false));
+// 컴퓨터(마우스): 화면을 가리키면 조준, 클릭하면 던지기
+const toWorld=e=>{const r=cv.getBoundingClientRect();let lx,ly;if(G.rot){lx=e.clientY-r.top;ly=r.right-e.clientX}else{lx=e.clientX-r.left;ly=e.clientY-r.top}return[(lx-CAM.ox)/CAM.sc,(ly-CAM.oy)/CAM.sc]};
+$('blCv').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&running)AIM.mouse=toWorld(e)});
+$('blCv').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')AIM.mouse=null});
+$('blCv').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||!running||!S)return;AIM.mouse=toWorld(e);const a=aimNow();if(a)throwB(S.me,[a[0],a[1]],a[2])});
 addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();keys[k]=true;if(k===' '||k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 return{start,stop,openLobby,step,throwB,get state(){return S},get running(){return running},get MP(){return MP},AW,AH}})();
