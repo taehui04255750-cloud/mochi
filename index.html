@@ -2885,7 +2885,7 @@ function start(mp){cv=$('dwCv');cx=cv.getContext('2d');resShown=false;lastSig=''
  $('app').classList.add('indraw');$('draw').style.display='flex';layout();syncTools();G.scene='draw';running=true;last=performance.now();timer=requestAnimationFrame(tick);
  if(!mp)setTimeout(()=>toast('혼자서는 그림 연습이에요 · 친구와 하면 맞히기 게임!'),300)}
 function stop(restart){if(MP.on){try{MP.unsub&&MP.unsub()}catch(e){}MP.room&&MP.room.leave().catch(()=>{});MP.on=false}running=false;cancelAnimationFrame(timer);if(restart)return;
- $('draw').style.display='none';$('app').classList.remove('indraw');G.scene='plaza';const p=PLAZA.portals[9];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('draw').style.display='none';$('app').classList.remove('indraw');G.scene='plaza';const p=PLAZA.portals[9];P.x=p.x;P.y=p.y+40;for(const dy of [40,30,20,10,0]){if(!blocked(p.x,p.y+dy,P.r)){P.y=p.y+dy;break}}P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 function syncTools(){document.querySelectorAll('#dwTools [data-c]').forEach(b=>b.classList.toggle('on',tool!=='erase'&&+b.dataset.c===color));document.querySelectorAll('#dwTools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool||(b.dataset.t==='size'&&size>1)))}
 // 팔레트
 $('dwTools').innerHTML=PAL.slice(1).map((c,i)=>`<button class="dwc" data-c="${i+1}" style="background:${c}"></button>`).join('')+'<button class="dwb" data-t="pen">✏️</button><button class="dwb" data-t="fill">🪣</button><button class="dwb" data-t="erase">지우개</button><button class="dwb" data-t="size">굵게</button><button class="dwb" data-t="clear">전체 지우기</button><button class="dwb dwdone" data-t="done">✔ 완료</button>';
