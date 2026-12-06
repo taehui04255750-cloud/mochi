@@ -239,6 +239,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 #ktL,#ktR{display:none!important}.inkart #joy{z-index:18}
 .inkart #hud,.inkart #topb,.inkart #netBar,.inkart #chatLog,.inkart #acts,.inkart #hint,.inkart #menuDrop,.inkart #bg,.inkart #c,.inkart #ov,.inkart #chatForm,.inkart #miniWrap,.inkart #bTalk{display:none!important}
 #ktExit{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));z-index:2}
+#ktSel{position:absolute;right:calc(82px + var(--sr));top:calc(10px + var(--st));z-index:2}
 .kb{position:absolute;z-index:3;border:3px solid #14162c;background:linear-gradient(#4a5078 0 50%,#363b5c 50%);color:#fff;font:700 15px Galmuri11,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #14162c;touch-action:none;-webkit-tap-highlight-color:transparent;padding:0}
 .kb:active,.kb.on{transform:translateY(3px);box-shadow:0 1px 0 #14162c;filter:brightness(1.25)}
 .kb span{pointer-events:none}.kb b{pointer-events:none;font-size:12px;color:#ffe08a}
@@ -422,7 +423,7 @@ body:not(.x) .land-only{}
   <div class="c3btns"><button class="cb" id="c3Jump"><span>점프</span></button></div>
 </div>
 <div id="kart"><canvas id="ktGl"></canvas><canvas id="ktCv"></canvas>
-  <button class="nb glass" id="ktExit">나가기</button>
+  <button class="nb glass" id="ktExit">나가기</button><button class="nb glass" id="ktSel">◀ 코스 선택</button>
   <button class="kb" id="ktL"><span>◀</span></button><button class="kb" id="ktR"><span>▶</span></button>
   <button class="kb" id="ktBrake"><span>브레이크</span></button><button class="kb" id="ktDrift"><span>드리프트</span></button><button class="kb" id="ktBoost"><span>부스터</span><b>0</b></button>
 </div>
@@ -1914,7 +1915,7 @@ function results(){if(!running)return;const list=rankList(),me=S.me,n=list.lengt
  const rows=list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)}${q.me?' (나)':''} <span style="float:right">${q.fin!=null?fmt(q.fin):'리타이어'}</span></div>`).join('');
  openPanel('ktres',`${TRACKS[S.tk].nm} 결과`,`<p class="txt" style="font-size:22px;text-align:center;color:#ffe08a;margin:4px 0">${me.fin==null?'리타이어':pl===1?'우승!':pl+'등'}</p><div class="rcres">${rows}</div>
  <div class="btns">${MP.on?'':'<button class="pb main" id="ktAgain">다시 달리기</button><button class="pb" id="ktOther">다른 코스</button>'}<button class="pb${MP.on?' main':''}" id="ktBack">광장으로</button></div>`,
-  p=>{const a=p.querySelector('#ktAgain');if(a)a.onclick=()=>{closePanel();stop(true);start(S.tk,null)};const o=p.querySelector('#ktOther');if(o)o.onclick=()=>{closePanel();stop();openLobby()};p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}})}
+  p=>{const a=p.querySelector('#ktAgain');if(a)a.onclick=()=>{closePanel();stop(true);start(S.tk,null)};const o=p.querySelector('#ktOther');if(o)o.onclick=()=>{closePanel();backToLobby()};p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}})}
 function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;try{if(!G.paused||MP.on){const n=window.__ktSpeed||1;for(let i=0;i<n;i++)step(dt)}mpTick(dt);draw()}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
 
 // ---------------- 온라인 ----------------
@@ -2008,6 +2009,8 @@ function start(tk,mp){cv=$('ktCv');cx=cv.getContext('2d');if(!glInit()){toast('�
 function stop(restart){if(MP.on){try{MP.unsub&&MP.unsub()}catch(e){}MP.room&&MP.room.leave().catch(()=>{});MP.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
  $('kart').style.display='none';$('app').classList.remove('inkart');G.scene='plaza';const p=PLAZA.portals[4];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
+function backToLobby(){stop(true);$('kart').style.display='none';$('app').classList.remove('inkart');G.scene='plaza';G.fade=1;setTimeout(openLobby,60)}
+$('ktSel').onclick=()=>showDialog('코스 선택으로','지금 경주를 그만두고 코스와 인원을 다시 고를까요?',[{label:'계속 달리기'},{label:'코스 다시 고르기',main:true,fn:backToLobby}]);
 $('ktExit').onclick=()=>showDialog('카트 나가기','광장으로 돌아갈까요?',[{label:'계속 달리기'},{label:'나가기',main:true,fn:()=>stop()}]);
 const hold=(id,key)=>{const b=$(id);const on=e=>{e.preventDefault();K[key]=true;try{b.setPointerCapture(e.pointerId)}catch(x){}},off=e=>{K[key]=false};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)};
