@@ -1725,7 +1725,7 @@ const gt=()=>S.st?(Date.now()-S.st)/1000:S.t;
 const isAuth=()=>!MPT.on||MPT.host;
 function moveQ(q,ix,iy,dt,t){q.dashT=Math.max(0,q.dashT-dt);q.dashCd=Math.max(0,q.dashCd-dt);q.swCd=Math.max(0,(q.swCd||0)-dt);q.trCd=Math.max(0,(q.trCd||0)-dt);
  let l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l;l=1}if((S.frz[q.id]||0)>t){ix=iy=0}
- const mul=(q.skill||1)*(S.it===q.id?1.08:1)*(q.dashT>0?1.7:1),k=Math.min(1,dt*(S.it===q.id?3.5:12));q.vx+=(ix*MAXV*mul-q.vx)*k;q.vy+=(iy*MAXV*mul-q.vy)*k;
+ const mul=(q.skill||1)*(S.it===q.id?1.08*1.1:1)*(q.dashT>0?1.7:1),k=Math.min(1,dt*(S.it===q.id?3.5:12));q.vx+=(ix*MAXV*mul-q.vx)*k;q.vy+=(iy*MAXV*mul-q.vy)*k;
  if(l>.15){q.dx=ix;q.dy=iy}q.walk=Math.hypot(q.vx,q.vy)>25;
  const nx=q.x+q.vx*dt;if(!blockedAt(nx,q.y))q.x=nx;else q.vx=0;const ny=q.y+q.vy*dt;if(!blockedAt(q.x,ny))q.y=ny;else q.vy=0;
  q.x=clamp(q.x,R,WW-R);q.y=clamp(q.y,R,WH-R)}
