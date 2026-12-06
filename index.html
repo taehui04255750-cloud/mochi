@@ -280,6 +280,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 #dwChat .ok{color:#7dff8a}#dwChat .sys{color:#c9b8ff}
 #dwGuess{display:none;gap:6px}#dwIn{flex:1;min-width:0;font-size:16px;padding:8px;border-radius:6px;border:0}
 #dwTools{display:none;flex-wrap:wrap;gap:4px;justify-content:center;max-width:470px}
+#draw.land #dwTools{max-width:none;justify-content:flex-start}#draw.land .dwc{width:26px;height:26px}#draw.land .dwb{height:28px;padding:0 6px}
 .dwc{width:30px;height:30px;border:2px solid #1a1d33;border-radius:4px}.dwc.on{outline:3px solid #ffe08a;outline-offset:1px}
 .dwb{height:30px;padding:0 8px;border:0;border-radius:4px;background:#3a3f66;color:#fff;font:700 12px Galmuri11,system-ui,sans-serif}.dwb.on{background:#c69cff;color:#24113f}
 /* 모찌 컬링 */
@@ -2798,7 +2799,8 @@ function ui(){const g=S;const top=$('dwTop');const ph=g.ph;
  const ch=$('dwChoose');if(ph==='choose'&&isDrawer()){ch.style.display='flex';ch.innerHTML='<p>그릴 단어를 하나 골라요</p>'+g.choices.map((w,i)=>`<button class="pb main" data-w="${i}">${esc(w)}</button>`).join('');ch.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(!MP.on||MP.host)pickWord(i);else{MP.pick=[g.ri,i];MP.sendT=0}ch.style.display='none'})}else ch.style.display='none';
  $('dwTools').style.display=canDraw()?'flex':'none';$('dwGuess').style.display=!isDrawer()&&ph==='draw'&&g.guessed[MP.me]==null?'flex':'none'}
 function layout(){const VW=G.rot?innerHeight:innerWidth,VH=G.rot?innerWidth:innerHeight,land=VW>VH*1.15,el=$('draw');el.classList.toggle('land',land);
- const sat=window.__sat||0;let bw;if(land)bw=Math.min((VH-90-sat)*4/3,VW-250);else bw=Math.min(VW-16,(VH-330)*4/3);bw=Math.max(160,Math.floor(bw/GW)*GW);
+ const sat=window.__sat||0;const tl=$('dwTools');if(land){if(tl.parentNode!==$('dwSide'))$('dwSide').appendChild(tl)}else if(tl.parentNode!==el)el.appendChild(tl);
+ let bw;if(land)bw=Math.min((VH-70-sat)*4/3,VW-262);else bw=Math.min(VW-16,(VH-330)*4/3);bw=Math.max(160,Math.floor(bw/GW)*GW);
  cv.style.width=bw+'px';cv.style.height=bw*3/4+'px';cv.width=GW*12;cv.height=GH*12;$('dwBoardWrap').style.width=bw+'px'}
 
 // ---------------- 결과 ----------------
