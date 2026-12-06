@@ -2391,9 +2391,9 @@ function drawStone(s,sx,sy,r,a){const T=TEAM[s.team];cx.globalAlpha=a==null?1:a;
 function drawHouse(f){for(const [r,c] of [[60,'#4f8dff'],[42,'#f6fbff'],[24,'#ff5a6a'],[8,'#f6fbff']])f(0,0,r,c)}
 function draw(dt){V=view();const g=S,t=performance.now()/1000;
  // 던질 때는 호그라인까지 보이게 넓게
- const span=HACK+50-(HOG-40),aimSc=Math.min(V.sc,V.h?(VW-200)/span:(VH-240)/span),zt=g.ph==='aim'?aimSc:V.sc;if(!g.zoom)g.zoom=zt;g.zoom+=(zt-g.zoom)*Math.min(1,dt*4);V.sc=g.zoom;V.L=(V.h?VW:VH)/V.sc;cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingEnabled=false;
+ const span=HACK+50-(BACK-20),aimSc=Math.min(V.sc,V.h?(VW-160)/span:(VH-280)/span),zt=g.ph==='aim'?aimSc:V.sc;if(!g.zoom)g.zoom=zt;g.zoom+=(zt-g.zoom)*Math.min(1,dt*4);V.sc=g.zoom;V.L=(V.h?VW:VH)/V.sc;cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingEnabled=false;
  // 카메라
- const cur=g.st[g.cur];let ty;if(g.ph==='move'&&cur&&!cur.out)ty=cur.y-V.L*.08;else if(g.ph==='aim')ty=(HACK+50+HOG-40)/2+(V.h?-70/V.sc:55/V.sc);else ty=V.L*.18;
+ const cur=g.st[g.cur];let ty;if(g.ph==='move'&&cur&&!cur.out)ty=cur.y-V.L*.08;else if(g.ph==='aim')ty=V.h?(VW/2-130)/V.sc+(BACK-20):(BACK-20)-(130-VH/2)/V.sc;else ty=V.L*.18;
  const lo=TOP+V.L/2,hi=BOT-V.L/2;if(g.ph!=='aim')ty=lo>hi?(TOP+BOT)/2:Math.max(lo,Math.min(hi,ty));g.camY+=(ty-g.camY)*Math.min(1,dt*3.5);
  px('#1d2a44',0,0,VW,VH);for(let i=0;i<40;i++)px('rgba(255,255,255,.08)',(i*97)%VW,(i*61)%VH,2,2);
  // 얼음판
@@ -2411,7 +2411,7 @@ function draw(dt){V=view();const g=S,t=performance.now()/1000;
  for(const s of g.st){if(s.out)continue;const p=w2s(s.x,s.y);drawStone(s,p[0],p[1],R*V.sc)}
  // 모찌 (던지는 사람 · 쓸기)
  const keep=ctx;ctx=cx;try{const sc=Math.max(.55,Math.min(1.1,V.sc*.55));
-  if(g.ph==='aim'){const p=w2s(0,HACK+30);drawMochi(p[0],p[1]+(V.h?10:0),{body:g.th==='cpu'?'#d8d8e8':TEAM[g.thTeam].l,look:g.th===MP.me?(P.look||{}):{},dx:V.h?1:0,dy:V.h?0:-1,t,walk:false,scale:sc})}
+  if(g.ph==='aim'){const p=w2s(0,HACK+R+(V.h?18:30)/V.sc);drawMochi(p[0],p[1]+(V.h?10:0),{body:g.th==='cpu'?'#d8d8e8':TEAM[g.thTeam].l,look:g.th===MP.me?(P.look||{}):{},dx:V.h?1:0,dy:V.h?0:-1,t,walk:false,scale:sc})}
   if(g.ph==='move'&&cur&&!cur.out&&g.sw){const p=w2s(cur.x+(V.h?0:20),cur.y-(V.h?-24:26));const j=Math.sin(t*30)*3;drawMochi(p[0]+j,p[1],{body:TEAM[cur.team].l,look:{},dx:0,dy:0,t,walk:true,scale:sc*.8});
    const q=w2s(cur.x,cur.y-24);px('#a0703a',q[0]-10+j,q[1]-1,20,3);px('#f0d060',q[0]-12+j,q[1]+1,24,4)}}finally{ctx=keep}
  // 효과
