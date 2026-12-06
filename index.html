@@ -1638,17 +1638,17 @@ function statOf(kid,pid){const k=kartOf(kid).st;return{sp:k.sp,ac:k.ac,hd:k.hd,c
 
 // ---------------- 코스 ----------------
 const TRACKS=[
- {id:'kart1',nm:'모찌 마을 서킷',lv:'쉬움',laps:3,W:260,th:'grass',P:[[400,800],[480,420],[900,260],[1400,320],[1900,250],[2220,520],[2150,920],[1800,1060],[1500,1320],[1000,1360],[600,1250]]},
- {id:'kart2',nm:'사막 협곡 S자길',lv:'보통',laps:3,W:240,th:'sand',P:[[300,1300],[300,700],[480,360],[820,300],[960,560],[1160,760],[1400,620],[1500,320],[1900,260],[2220,460],[2150,820],[1800,900],[1720,1150],[2020,1350],[1820,1580],[1200,1520],[900,1260],[640,1520]]},
- {id:'kart3',nm:'얼음 수정 고개',lv:'어려움',laps:2,W:230,th:'ice',P:[[320,300],[1020,260],[1120,480],[560,620],[480,860],[1200,920],[1680,720],[1640,360],[2100,260],[2320,700],[2020,1120],[1520,1260],[1320,1520],[620,1560],[260,1200]]},
- {id:'kart4',nm:'용암 성 탈출',lv:'어려움',laps:2,W:240,th:'lava',P:[[420,320],[1200,300],[1320,600],[920,720],[900,1020],[1500,1120],[1720,700],[2220,520],[2320,1000],[2020,1500],[1300,1520],[700,1420],[300,1100]]}];
+ {id:'kart1',nm:'모찌 마을 서킷',lv:'쉬움',laps:3,W:340,th:'grass',P:[[400,800],[480,420],[900,260],[1400,320],[1900,250],[2220,520],[2150,920],[1800,1060],[1500,1320],[1000,1360],[600,1250]]},
+ {id:'kart2',nm:'사막 협곡 S자길',lv:'보통',laps:3,W:300,th:'sand',P:[[300,1300],[300,700],[480,360],[820,300],[960,560],[1160,760],[1400,620],[1500,320],[1900,260],[2220,460],[2150,820],[1800,900],[1720,1150],[2020,1350],[1820,1580],[1200,1520],[900,1260],[640,1520]]},
+ {id:'kart3',nm:'얼음 수정 고개',lv:'어려움',laps:2,W:280,sc:2.5,th:'ice',P:[[320,300],[1020,260],[1120,480],[560,620],[480,860],[1200,920],[1680,720],[1640,360],[2100,260],[2320,700],[2020,1120],[1520,1260],[1320,1520],[620,1560],[260,1200]]},
+ {id:'kart4',nm:'용암 성 탈출',lv:'어려움',laps:2,W:280,th:'lava',P:[[420,320],[1200,300],[1320,600],[920,720],[900,1020],[1500,1120],[1720,700],[2220,520],[2320,1000],[2020,1500],[1300,1520],[700,1420],[300,1100]]}];
 const THEME={
  grass:{bg:'#4f9a3a',bg2:'#5cab45',off:'#7cc25a',off2:'#6db34c',wall:'#8a5a2b',road:'#5b5e6e',road2:'#646879',grip:1,offSlow:.55,deco:'tree'},
  sand:{bg:'#d8ae62',bg2:'#e3bd74',off:'#ecd39a',off2:'#e2c588',wall:'#9b6a3a',road:'#6b5f58',road2:'#756961',grip:.92,offSlow:.5,deco:'cactus'},
  ice:{bg:'#cfe4f5',bg2:'#e2f0fb',off:'#f4faff',off2:'#e6f2fb',wall:'#6f8fb5',road:'#8fb4d8',road2:'#9dc0e2',grip:.42,offSlow:.6,deco:'pine'},
  lava:{bg:'#2a1a26',bg2:'#3a2030',off:'#e2521c',off2:'#ff8a2a',wall:'#4a3040',road:'#4b4352',road2:'#564d5e',grip:.95,offSlow:.35,deco:'rock'}};
 const STEP=10,OFFW=70;
-function build(tr){if(tr.X)return tr;const P=tr.P.map(([x,y])=>[x*2,y*2]),L=P.length,raw=[];
+function build(tr){if(tr.X)return tr;const P=tr.P.map(([x,y])=>[x*(tr.sc||2),y*(tr.sc||2)]),L=P.length,raw=[];
  for(let i=0;i<L;i++){const p0=P[(i-1+L)%L],p1=P[i],p2=P[(i+1)%L],p3=P[(i+2)%L];
   for(let k=0;k<24;k++){const t=k/24,t2=t*t,t3=t2*t,f=j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3);raw.push([f(0),f(1)])}}
  raw.push(raw[0]);const X=[],Y=[];let acc=0,want=0;X.push(raw[0][0]);Y.push(raw[0][1]);want=STEP;
@@ -1729,8 +1729,8 @@ function stepKart(q,inp,dt,t){const tr=S.tr,T=THEME[tr.th],st=q.stat;
  else fwd+=(vmax-fwd)*Math.min(1,dt*(off?3:1.4));
  // 핸들 · 드리프트
  const sp=Math.abs(fwd),turnK=Math.min(1,sp/150);
- if(inp.drift&&!q.drift&&Math.abs(inp.steer)>.12&&sp>150){q.drift=true;q.driftT=0;q.dDir=Math.sign(inp.steer)}
- if(q.drift){q.driftT+=dt;if((!inp.drift&&q.driftT>.45)||sp<110)q.drift=false}
+ if(inp.drift&&!q.drift&&sp>25){q.drift=true;q.driftT=0;q.dDir=Math.abs(inp.steer)>.08?Math.sign(inp.steer):(Math.sign(tr.K[(q.i+14)%tr.n])||1);q.ang+=q.dDir*.1;if(q.me)sfx('drift')}
+ if(q.drift){q.driftT+=dt;if(Math.abs(inp.steer)>.3)q.dDir=Math.sign(inp.steer);if((!inp.drift&&q.driftT>.35)||sp<20)q.drift=false}
  let stv=inp.steer;if(q.drift&&Math.abs(stv)<.15)stv=q.dDir*.55;
  q.lastSteer=q.drift?q.dDir:stv;const rate=(q.drift?3.7:2.35)*st.hd*(off?.9:1);q.ang+=stv*rate*turnK*dt*(fwd<0?-1:1);
  const nfx=Math.cos(q.ang),nfy=Math.sin(q.ang);
@@ -1764,7 +1764,7 @@ function useBoost(){if(!S||!S.me)return;const t=raceT();if(t<0&&t>-.35){S.me.sta
 
 // ---------------- 소리 ----------------
 let AC=null;function sfx(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.connect(g);g.connect(AC.destination);
- const f={boost:[220,660,.25,'sawtooth'],get:[660,990,.12,'square'],bump:[120,60,.12,'square'],fin:[523,1046,.4,'triangle'],go:[440,880,.2,'square'],beep:[440,440,.12,'square']}[k]||[440,440,.1,'square'];
+ const f={boost:[220,660,.25,'sawtooth'],get:[660,990,.12,'square'],bump:[120,60,.12,'square'],fin:[523,1046,.4,'triangle'],go:[440,880,.2,'square'],drift:[180,120,.18,'sawtooth'],beep:[440,440,.12,'square']}[k]||[440,440,.1,'square'];
  o.type=f[3];o.frequency.setValueAtTime(f[0],n);o.frequency.exponentialRampToValueAtTime(f[1],n+f[2]);g.gain.setValueAtTime(.06,n);g.gain.exponentialRampToValueAtTime(.001,n+f[2]);o.start(n);o.stop(n+f[2]+.02)}catch(e){}}
 
 // ---------------- 그리기 ----------------
@@ -1928,13 +1928,14 @@ function mpPeer(p){const s=p.presence||{},a=s.kt;if(!a)return;let q=MP.peers.get
  if(Array.isArray(a.p)){q.tx=+a.p[0];q.ty=+a.p[1];q.ta=(+a.p[2]||0)/100;if(Math.hypot(q.tx-q.x,q.ty-q.y)>300){q.x=q.tx;q.y=q.ty;q.ang=q.ta}}
  q.prog=+a.g||0;q.boostT=a.b?.2:0;q.drift=!!a.d;q.lap=+a.l||0;
  if(a.f!=null&&q.fin==null){q.fin=+a.f;S.finN++;q.place=S.finN;if(S.finN===1&&!S.retire)S.retire=q.fin+15}
- if(!MP.host&&p.peer===MP.hostPeer&&a.st&&!S.st){S.st=+a.st}}
+ if(!MP.host&&p.peer===MP.hostPeer&&a.st&&!S.st){S.st=+a.st}
+ if(!MP.host&&p.peer===MP.hostPeer&&Array.isArray(a.bt))a.bt.forEach((v,i)=>{const b=S.bots[i];if(!b||!Array.isArray(v))return;b.tx=+v[0];b.ty=+v[1];b.ta=(+v[2]||0)/100;b.prog=+v[3]||0;b.boostT=v[5]?.2:0;b.drift=!!v[6];if(+v[4]>=0&&b.fin==null){b.fin=v[4]/100;S.finN++;b.place=S.finN;if(S.finN===1&&!S.retire)S.retire=b.fin+15}})}
 function mpTick(dt){if(!MP.on)return;MP.sendT-=dt;if(MP.sendT>0)return;MP.sendT=.08;const q=S.me;
  const kt={p:[Math.round(q.x),Math.round(q.y),Math.round(q.ang*100)],g:Math.round(q.prog),l:q.lap,b:q.boostT>0?1:0,d:q.drift?1:0,k:q.kart,pt:q.pet||''};if(q.fin!=null)kt.f=Math.round(q.fin*100)/100;
- if(MP.host){kt.st=S.st;kt.tk=S.tk}MP.room.presence({n:G.settings.nick||'모찌',kt}).catch(()=>{})}
+ if(MP.host){kt.st=S.st;kt.tk=S.tk;if(S.bots.length)kt.bt=S.bots.map(b=>[Math.round(b.x),Math.round(b.y),Math.round(b.ang*100),Math.round(b.prog),b.fin!=null?Math.round(b.fin*100):-1,b.boostT>0?1:0,b.drift?1:0])}MP.room.presence({n:G.settings.nick||'모찌',kt}).catch(()=>{})}
 
 // ---------------- 입장 · 코스 고르기 · 방 ----------------
-const LB={mode:null,n:0,code:'',hostPeer:'',timer:0};let pickTk=0;
+const LB={mode:null,n:0,code:'',hostPeer:'',timer:0};let pickTk=0,fillBots=true;
 const lobbyOn=()=>!!(NET.room&&NET.on&&!G.guest&&typeof NET.room.join==='function'&&typeof NET.room.peers==='function');
 const lobbyMe=()=>{const m=NET.room.peers().find(p=>p.isMe&&p.sameTab);return m?m.peer:''};
 const lobbyPeers=()=>NET.room.peers().filter(p=>p.kind==='viewer'&&!(p.isMe&&p.sameTab));
@@ -1945,29 +1946,31 @@ function openLobby(){lobbyStop();const on=lobbyOn();
  openPanel('ktparty','모찌 카트',`<p class="txt">코스를 정해진 바퀴만큼 돌아서 먼저 들어오면 1등!<br><b>드리프트</b>를 누른 채 커브를 돌면 게이지가 차고, 가득 차면 <b>부스터</b>가 생겨요.</p>
  <div class="sec">코스 고르기</div><div class="kttracks">${TRACKS.map((tr,i)=>`<button class="pb${i===pickTk?' main':''}" data-tk="${i}"><b>${tr.nm}</b><small>${tr.lv} · ${tr.laps}바퀴</small></button>`).join('')}</div>
  <div class="sec">내 카트</div><div class="info" style="display:flex;align-items:center;gap:8px"><span id="ktGear" style="flex:1">${esc(myGear())}</span><button class="pb" id="ktShop">상점 · 차고</button></div>
+ <div class="sec">친구 방에서</div><div class="rktabs"><button class="pb${fillBots?' main':''}" data-fill="1">컴퓨터 채워서 8명</button><button class="pb${fillBots?'':' main'}" data-fill="0">친구끼리만</button></div>
  <div class="c3pp" style="margin-top:8px"><button class="pb main" data-n="1">혼자 (컴퓨터 7대와)</button>${[2,3,4,6,8].map(n=>`<button class="pb" data-n="${n}" ${on?'':'disabled'}>${n}명 방</button>`).join('')}</div>
  ${on?'<div id="ktrooms"></div>':'<p class="txt" style="opacity:.75;font-size:12px">친구와 같이 하기는 온라인으로 접속했을 때만 돼요.</p>'}`,
  p=>{p.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{pickTk=+b.dataset.tk;p.querySelectorAll('[data-tk]').forEach(x=>x.classList.toggle('main',+x.dataset.tk===pickTk))});
   p.querySelector('#ktShop').onclick=()=>openShop(()=>openLobby());
+  p.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{fillBots=b.dataset.fill==='1';p.querySelectorAll('[data-fill]').forEach(x=>x.classList.toggle('main',(x.dataset.fill==='1')===fillBots))});
   p.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n===1){closePanel();setTimeout(()=>start(pickTk,null),50)}else hostWait(n)})});
  if(on){renderRooms();LB.timer=setInterval(()=>{if(panelKind!=='ktparty'){clearInterval(LB.timer);LB.timer=0;return}renderRooms()},500)}}
 function renderRooms(){const el=$('ktrooms');if(!el)return;const ps=lobbyPeers(),rooms=ps.filter(p=>p.presence&&p.presence.kq&&p.presence.kq.h&&!p.presence.kq.go);
  const cnt=r=>1+ps.filter(q=>q.presence&&q.presence.kq&&q.presence.kq.j===r.peer).length;
  const sig=rooms.map(r=>r.peer+':'+cnt(r)).join('|');if(el.dataset.sig===sig)return;el.dataset.sig=sig;
- el.innerHTML=rooms.length?'<p class="txt" style="margin-top:12px">기다리는 방</p>'+rooms.map(r=>`<div class="q"><b>${esc(clean(r.presence.n)||'모찌')}님의 방</b> · ${(TRACKS[+r.presence.kq.tk]||TRACKS[0]).nm} · ${cnt(r)}/${+r.presence.kq.n||2}명<button class="pb main" data-j="${esc(r.peer)}">참가하기</button></div>`).join(''):'<p class="txt" style="opacity:.7;font-size:12px;margin-top:10px">지금 기다리는 방이 없어요.</p>';
+ el.innerHTML=rooms.length?'<p class="txt" style="margin-top:12px">기다리는 방</p>'+rooms.map(r=>`<div class="q"><b>${esc(clean(r.presence.n)||'모찌')}님의 방</b> · ${(TRACKS[+r.presence.kq.tk]||TRACKS[0]).nm} · ${cnt(r)}/${+r.presence.kq.n||2}명${r.presence.kq.fb?' + 컴퓨터':''}<button class="pb main" data-j="${esc(r.peer)}">참가하기</button></div>`).join(''):'<p class="txt" style="opacity:.7;font-size:12px;margin-top:10px">지금 기다리는 방이 없어요.</p>';
  el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>joinWait(b.dataset.j))}
 function waitPanel(title,host){openPanel('ktwait',title,`<p class="txt" id="ktwt" style="white-space:pre-line"></p><div class="btns">${host?'<button class="pb main" id="ktgo">지금 모인 사람끼리 출발</button>':''}<button class="pb" id="ktwc">취소</button></div>`,p=>{p.querySelector('#ktwc').onclick=()=>{lobbyStop();closePanel()};const g=p.querySelector('#ktgo');if(g)g.onclick=()=>{LB.force=true}})}
-function hostWait(n){lobbyStop();LB.mode='host';LB.n=n;LB.force=false;LB.code=Math.random().toString(36).slice(2,8);const tk=pickTk;lobbySet({h:1,n,c:LB.code,tk});waitPanel(`${n}명 카트 · ${TRACKS[tk].nm}`,true);
+function hostWait(n){lobbyStop();LB.mode='host';LB.n=n;LB.force=false;LB.code=Math.random().toString(36).slice(2,8);const tk=pickTk,fb=fillBots?1:0;lobbySet({h:1,n,c:LB.code,tk,fb});waitPanel(`${n}명 카트 · ${TRACKS[tk].nm}${fb?' · 컴퓨터 채움':''}`,true);
  LB.timer=setInterval(()=>{if(panelKind!=='ktwait'){lobbyStop();return}const me=lobbyMe(),js=lobbyPeers().filter(p=>p.presence&&p.presence.kq&&p.presence.kq.j===me).sort((a,b)=>(a.presence.kq.t||0)-(b.presence.kq.t||0));
   $('ktwt').textContent=`모인 사람 ${Math.min(1+js.length,n)} / ${n}명\n친구가 노란 포탈 → 참가하기를 누르면 들어와요.\n${['나 (방장)',...js.map(p=>clean(p.presence.n)||'모찌')].slice(0,n).join(' · ')}`;
-  if(1+js.length>=n||(LB.force&&js.length)){clearInterval(LB.timer);LB.timer=0;const m=js.slice(0,n-1).map(p=>p.peer),name='kart-'+LB.code;lobbySet({h:1,n,c:LB.code,tk,go:name,m});LB.mode='going';$('ktwt').textContent='모두 모였어요! 출발선으로…';
-   NET.room.join(name).then(room=>{setTimeout(()=>lobbySet(null),8000);LB.mode=null;closePanel();start(tk,{host:true,room,hostPeer:me,me,mem:[me,...m]})}).catch(()=>{toast('방을 열지 못했어요');lobbyStop();closePanel()})}
+  if(1+js.length>=n||(LB.force&&js.length)){clearInterval(LB.timer);LB.timer=0;const m=js.slice(0,n-1).map(p=>p.peer),name='kart-'+LB.code;lobbySet({h:1,n,c:LB.code,tk,fb,go:name,m});LB.mode='going';$('ktwt').textContent='모두 모였어요! 출발선으로…';
+   NET.room.join(name).then(room=>{setTimeout(()=>lobbySet(null),8000);LB.mode=null;closePanel();start(tk,{host:true,room,hostPeer:me,me,mem:[me,...m],fill:fb})}).catch(()=>{toast('방을 열지 못했어요');lobbyStop();closePanel()})}
   else if(LB.force&&!js.length){LB.force=false;toast('아직 들어온 친구가 없어요')}},400)}
 function joinWait(hostPeer){lobbyStop();LB.mode='join';LB.hostPeer=hostPeer;lobbySet({j:hostPeer,t:Date.now()});waitPanel('방장 기다리는 중');
  LB.timer=setInterval(()=>{if(panelKind!=='ktwait'){lobbyStop();return}const me=lobbyMe(),h=lobbyPeers().find(p=>p.peer===hostPeer),c=h&&h.presence&&h.presence.kq;
-  if(!c||!c.h){$('ktwt').textContent='방이 없어졌어요.';lobbyStop();return}$('ktwt').textContent=`${clean(h.presence.n)||'모찌'}님의 방 · ${(TRACKS[+c.tk]||TRACKS[0]).nm}\n모두 모이면 자동으로 출발해요.`;
+  if(!c||!c.h){$('ktwt').textContent='방이 없어졌어요.';lobbyStop();return}$('ktwt').textContent=`${clean(h.presence.n)||'모찌'}님의 방 · ${(TRACKS[+c.tk]||TRACKS[0]).nm}${c.fb?' · 컴퓨터 채움':''}\n모두 모이면 자동으로 출발해요.`;
   if(c.go){clearInterval(LB.timer);LB.timer=0;if(!Array.isArray(c.m)||!c.m.includes(me)){$('ktwt').textContent='방이 가득 차서 들어가지 못했어요.';lobbyStop();return}
-   LB.mode='going';NET.room.join(String(c.go)).then(room=>{lobbyStop();closePanel();start(clamp(+c.tk||0,0,TRACKS.length-1),{host:false,room,hostPeer,me,mem:[hostPeer,...c.m]})}).catch(()=>{toast('방에 들어가지 못했어요');lobbyStop();closePanel()})}},400)}
+   LB.mode='going';NET.room.join(String(c.go)).then(room=>{lobbyStop();closePanel();start(clamp(+c.tk||0,0,TRACKS.length-1),{host:false,room,hostPeer,me,mem:[hostPeer,...c.m],fill:c.fb?1:0})}).catch(()=>{toast('방에 들어가지 못했어요');lobbyStop();closePanel()})}},400)}
 
 // ---------------- 상점 · 차고 ----------------
 function itemPrev(id,isPet){const c=document.createElement('canvas');c.width=64;c.height=44;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
@@ -1995,7 +1998,9 @@ function start(tk,mp){cv=$('ktCv');cx=cv.getContext('2d');if(!glInit()){toast('�
  if(!mp){const BODY=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7','#ffd9c2'];for(let i=0;i<7;i++){const k=BOTK[i];list.push(newKart({name:BOTN[i],bot:true,kart:k,body:BODY[i],stat:statOf('basic',''),skill:.86+Math.random()*.1-(i>4?.03:0),lane:[-1,0,1][i%3],err:.15+Math.random()*.25}))}
   list=[list[7],list[5],list[3],list[1],meK,list[2],list[4],list[6]].filter(Boolean)}
  else{MP.mem=mp.mem;const idx=Math.max(0,mp.mem.indexOf(mp.me));list=[meK];meK._k=idx}
+ const nb=mp&&mp.fill?Math.max(0,8-mp.mem.length):0;
  S=setup(tk,list);if(mp){const g=grid(S.tr,meK._k);Object.assign(meK,{x:g.x,y:g.y,ang:g.ang,i:g.i,px:g.x,py:g.y});locate(S.tr,meK,true);meK.prog=meK.s-S.tr.len}
+ S.bots=[];if(nb){const BODY=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7','#ffd9c2'];for(let i=0;i<nb;i++){const g=grid(S.tr,mp.mem.length+i);const b=newKart({...g,px:g.x,py:g.y,name:BOTN[i],bot:!!mp.host,remote:!mp.host,kart:BOTK[i],body:BODY[i],stat:statOf('basic',''),skill:.86+Math.random()*.1,lane:[-1,0,1][i%3],err:.15+Math.random()*.25});locate(S.tr,b,true);b.prog=b.s-S.tr.len;S.bots.push(b);S.list.push(b)}}
  mpSetup(mp);if(mp){MP.mem=mp.mem;if(mp.host)S.st=Date.now()+5500;else{S.st=0;S.t=-99}}
  camA=S.me.ang;boostTap=false;Object.keys(K).forEach(k=>K[k]=false);
  $('app').classList.add('inkart');$('kart').style.display='block';resize();G.scene='kart';running=true;last=performance.now();raf=requestAnimationFrame(loop);
