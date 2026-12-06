@@ -2309,7 +2309,7 @@ G.on('enterGame',id=>{if(id==='rhythm')Rhythm.openLobby()});
 //  1~6명 · 혼자면 컴퓨터와 1:1 · 방장이 계산하고 다른 사람은 따라 그려요
 // =====================================================================
 const Curl=(()=>{
-const W2=110,R=12,HACK=860,HOG=260,BACK=-82,TOP=-150,BOT=930,DEC=125,DEC_SW=84,CURL=11,ENDS=3,PER=4,VMIN=330,VMAX=640,AMAX=.12;
+const W2=110,R=12,HACK=860,HOG=260,BACK=-82,TOP=-150,BOT=930,DEC=125,DEC_SW=84,CURL=11,ENDS=3,PER=4,VMIN=330,VMAX=485,AMAX=.12;
 const TEAM=[{n:'빨강팀',c:'#ff6b81',d:'#b93a52',l:'#ffc2cc'},{n:'파랑팀',c:'#5aa9ff',d:'#2a64b0',l:'#c4e2ff'}];
 const clean=v=>String(v==null?'':v).replace(/[\u0000-\u001f<>&"']/g,'').slice(0,12);
 let cv,cx,VW=0,VH=0,dpr=1,running=false,raf=0,last=0,S=null,resShown=false;
@@ -2332,7 +2332,7 @@ function phys(h){const g=S,cur=g.st[g.cur];
   s.x+=s.vx*h;s.y+=s.vy*h;s.rot=(s.rot||0)+(s.spin||0)*h*3;
   if(Math.abs(s.x)>W2-R+3||s.y<BACK-R){s.out=true;s.vx=s.vy=0;g.fx.push({k:'txt',x:s.x,y:s.y,s:'아웃!',t:0})}}
  const L=g.st;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.out||b.out)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*R||d===0)continue;
-  const nx=dx/d,ny=dy/d,rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel>0){const im=rel*.95;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny;a.hit=b.hit=true;if(rel>40)g.fx.push({k:'bang',x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0});knock(rel)}
+  const nx=dx/d,ny=dy/d,rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel>0){const im=rel*.665;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny;a.hit=b.hit=true;if(rel>40)g.fx.push({k:'bang',x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0});knock(rel)}
   const o=(2*R-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o}}
 const moving=()=>S.st.some(s=>!s.out&&(s.vx||s.vy));
 function launch(team,vx,vy,spin){S.st.push({x:0,y:HACK,vx,vy,spin,team,hit:false,rot:0});S.cur=S.st.length-1;S.ph='move';S.settleT=0}
@@ -2345,7 +2345,7 @@ function cpuShot(team){const d=s=>Math.hypot(s.x,s.y),ls=live(),inH=ls.filter(s=
  if(inH.length&&inH[0].team!==team&&Math.random()<.75){const t=inH[0];tx=t.x;ty=t.y;v=Math.sqrt(2*DEC*(HACK-ty))+150+Math.random()*60}
  else{const guard=ls.find(s=>s.team!==team&&s.y>40&&s.y<HOG&&Math.abs(s.x)<20);if(guard&&Math.random()<.5){tx=guard.x;ty=guard.y;v=Math.sqrt(2*DEC*(HACK-ty))+160}
   else v=Math.sqrt(2*DEC*Math.hypot(tx,HACK-ty))}
- const a=Math.atan2(tx,HACK-ty)+noise()*.012;v*=1+noise()*.05;return[Math.sin(a)*v,-Math.cos(a)*v,0]}
+ const a=Math.atan2(tx,HACK-ty)+noise()*.012;v=Math.min(VMAX,v*(1+noise()*.05));return[Math.sin(a)*v,-Math.cos(a)*v,0]}
 
 // ---------------- 방장(또는 혼자) 진행 ----------------
 function beginThrow(){const {team,id}=thrower(S);S.th=id;S.thTeam=team;S.ph='aim';S.aimT=30;S.cur=-1;S.sw=0;S.am=[0,0];S.cpuT=1.4+Math.random()*.8;
