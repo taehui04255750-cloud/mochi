@@ -232,6 +232,8 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 <style>
 /* 모찌 광장: 배경 그림 + 픽셀 캐릭터 */
 #title .logo{font-size:40px}
+.snr{padding:7px 8px;margin:5px 0;background:rgba(255,255,255,.04);border:2px solid #2e3350}.snr.on{border-color:#4a5078}.snh{display:flex;align-items:center;gap:8px}.snh b{flex:1;font-size:13px}.snh .pb{min-height:30px;padding:3px 9px;font-size:11.5px}
+.sns{display:flex;align-items:center;gap:8px;margin-top:5px}.sns input{flex:1;accent-color:#f3c969}.sns input:disabled{opacity:.35}.sns span{width:44px;text-align:right;color:#ffe08a;font-weight:700;font-size:13px}
 #obInv{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--sb));display:flex;gap:0;padding:3px;background:#1c1a2e;box-shadow:0 0 0 2px #0d0b18,inset 0 0 0 2px #4a4766;z-index:2}
 #obInv .hs{position:relative;width:46px;height:46px;padding:0;border:0;margin:0;background:#8b8b9c;box-shadow:inset 2px 2px 0 #5a5a6c,inset -2px -2px 0 #b9b9c8;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none}
 #obInv .hs+.hs{margin-left:2px}
@@ -798,7 +800,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const touch=matchMedia('(pointer:coarse)').matches;
 if(!touch){$('joy').style.display='none';$('hint').style.display='block'}else document.body.classList.add('touch');
 {const jEl=$('joy'),kn=$('knob');let jId=null;
- const jMove=e=>{const r=jEl.getBoundingClientRect();let sx=e.clientX-(r.left+r.width/2),sy=e.clientY-(r.top+r.height/2);let dx=G.rot?sy:sx,dy=G.rot?-sx:sy;const d=Math.hypot(dx,dy),mx=44;if(d>mx){dx=dx/d*mx;dy=dy/d*mx}kn.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/mx;joy.y=dy/mx};
+ const jMove=e=>{const r=jEl.getBoundingClientRect();let sx=e.clientX-(r.left+r.width/2),sy=e.clientY-(r.top+r.height/2);let dx=G.rot?sy:sx,dy=G.rot?-sx:sy;const d=Math.hypot(dx,dy),mx=44;if(d>mx){dx=dx/d*mx;dy=dy/d*mx}kn.style.transform=`translate(${dx}px,${dy}px)`;const k=G.sens(G.scene);let jx=dx/mx*k,jy=dy/mx*k;const jl=Math.hypot(jx,jy);if(jl>1){jx/=jl;jy/=jl}joy.x=jx;joy.y=jy};
  jEl.addEventListener('pointerdown',e=>{jId=e.pointerId;try{jEl.setPointerCapture(jId)}catch(_){}jMove(e)});
  jEl.addEventListener('pointermove',e=>{if(e.pointerId===jId)jMove(e)});
  const jEnd=e=>{if(e.pointerId!==jId)return;jId=null;joy.x=joy.y=0;kn.style.transform=''};jEl.addEventListener('pointerup',jEnd);jEl.addEventListener('pointercancel',jEnd)}
@@ -890,7 +892,7 @@ function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;$('hNick').textContent=G.sett
 const ORIENT_NAME={auto:'자동',land:'가로',port:'세로'};
 function openMenu(){const d=$('menuDrop');if(d.classList.contains('on')){closeMenu();return}if(G.paused)closePanel();
  const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);
- const items=[['새로고침',()=>location.reload()],[G.Music&&G.Music.on?'배경 음악 끄기':'배경 음악 켜기',()=>G.Music&&G.Music.toggle()],['친구·온라인',openPlayers],['채팅',openChat],[fs?'전체 화면 끄기':'전체 화면',toggleFull],['화면 '+ORIENT_NAME[G.settings.orient],()=>{const o=['auto','land','port'];setOrient(o[(o.indexOf(G.settings.orient)+1)%3]);toast('화면 모드: '+ORIENT_NAME[G.settings.orient])}],
+ const items=[['새로고침',()=>location.reload()],[G.Music&&G.Music.on?'배경 음악 끄기':'배경 음악 켜기',()=>G.Music&&G.Music.toggle()],['터치 감도',()=>openSens(null)],['친구·온라인',openPlayers],['채팅',openChat],[fs?'전체 화면 끄기':'전체 화면',toggleFull],['화면 '+ORIENT_NAME[G.settings.orient],()=>{const o=['auto','land','port'];setOrient(o[(o.indexOf(G.settings.orient)+1)%3]);toast('화면 모드: '+ORIENT_NAME[G.settings.orient])}],
   ['조작법',showHelp],...(NET.mode==='fb'&&G.account?[['로그아웃',fbSignOut]]:[])];
  d.innerHTML=items.map((it,i)=>`<button class="mi" data-i="${i}" style="animation-delay:${i*16}ms">${esc(it[0])}</button>`).join('')+(location.protocol==='file:'?`<a class="mi" href="${CFG.LATEST_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">최신 버전 열기</a>`:'');
  d.querySelectorAll('button.mi').forEach(b=>b.onclick=()=>{closeMenu();items[+b.dataset.i][1]()});d.classList.add('on');$('bMenu').classList.add('on')}
@@ -1135,9 +1137,27 @@ $('tJoin').onclick=()=>{if(NET.mode==='ws'){if(G.auth==='join')showWsLogin();els
 $('tOut').onclick=()=>{if(NET.mode==='ws'){accSave(null);location.reload();return}fbSignOut()};
 $('tPw').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(NET.mode==='ws')startGame();else fbSignIn(false)}});
 
+// ---- 터치 감도: 전체 감도 + 게임마다 따로 ----
+const SENS_GAMES=[['plaza','모찌 광장'],['oneblock','모찌 원블록'],['castle','성벽 방어'],['kart','모찌 카트'],['tag','술래잡기'],['jump','점프 타워'],['balloon','물풍선 전쟁'],['curl','모찌 컬링']];
+G.sens=g=>{const o=G.settings.sensG||{};const v=o[g]!=null?o[g]:G.settings.sens;return clamp(+v||1,.3,3)};
+function openSens(only){openPanel('sens','터치 감도','<div id="snb"></div>',()=>renderSens(only))}
+function renderSens(only){const el=$('snb');if(!el)return;const o=G.settings.sensG||(G.settings.sensG={}),g0=G.settings.sens||1;const pct=v=>Math.round(v*100)+'%';
+ const row=(k,n)=>{const own=o[k]!=null;return`<div class="snr${own?' on':''}"><div class="snh"><b>${n}</b><button class="pb${own?' main':''}" data-own="${k}">${own?'따로 설정 중':'전체 감도 사용'}</button></div>
+  <div class="sns"><input type="range" min="30" max="300" step="10" value="${Math.round((own?o[k]:g0)*100)}" data-g="${k}" ${own?'':'disabled'}><span>${pct(own?o[k]:g0)}</span></div></div>`};
+ const list=only?SENS_GAMES.filter(([k])=>k===only):SENS_GAMES;
+ el.innerHTML=`<p class="txt" style="font-size:12px">조이스틱이 얼마나 예민하게 움직이는지, 화면을 끌어서 시점을 돌릴 때 얼마나 빨리 돌아가는지 정해요. (100%가 보통)</p>
+ <div class="snr on"><div class="snh"><b>전체 감도 (모든 게임)</b></div><div class="sns"><input type="range" min="30" max="300" step="10" value="${Math.round(g0*100)}" id="snAll"><span>${pct(g0)}</span></div></div>
+ <div class="sec">${only?'이 게임만 따로':'게임마다 따로 (켜면 전체 감도 대신 써요)'}</div>${list.map(([k,n])=>row(k,n)).join('')}
+ <div class="btns">${only?'<button class="pb" id="snMore">모든 게임 보기</button>':''}<button class="pb" id="snReset">처음대로</button><button class="pb main" id="snOk">확인</button></div>`;
+ const sv=()=>save(true);
+ $('snAll').oninput=e=>{G.settings.sens=+e.target.value/100;e.target.nextElementSibling.textContent=pct(G.settings.sens);el.querySelectorAll('[data-g]').forEach(r=>{if(o[r.dataset.g]==null){r.value=e.target.value;r.nextElementSibling.textContent=pct(G.settings.sens)}})};$('snAll').onchange=sv;
+ el.querySelectorAll('[data-g]').forEach(r=>{r.oninput=()=>{o[r.dataset.g]=+r.value/100;r.nextElementSibling.textContent=pct(o[r.dataset.g])};r.onchange=sv});
+ el.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{const k=b.dataset.own;if(o[k]!=null)delete o[k];else o[k]=G.settings.sens||1;sv();renderSens(only)});
+ $('snReset').onclick=()=>{G.settings.sens=1;G.settings.sensG={};sv();renderSens(only)};$('snOk').onclick=()=>closePanel();const m=$('snMore');if(m)m.onclick=()=>renderSens(null)}
+G.openSens=openSens;
 // ---- 게임 안 메뉴: 새로고침 · 화면 전환 ----
 function orientNext(){const o=['auto','land','port'];setOrient(o[(o.indexOf(G.settings.orient)+1)%3]);setTimeout(()=>dispatchEvent(new Event('resize')),30);toast('화면: '+ORIENT_NAME[G.settings.orient])}
-function gameMenu(){showDialog('게임 메뉴','새로고침하면 지금 게임에서 나가고 처음 화면부터 다시 시작해요.',[{label:'새로고침',main:true,fn:()=>location.reload()},{label:'화면 전환 · 지금 '+ORIENT_NAME[G.settings.orient],sub:'자동 → 가로 → 세로 순서로 바뀌어요',fn:orientNext},{label:G.Music&&G.Music.on?'배경 음악 끄기':'배경 음악 켜기',fn:()=>G.Music&&G.Music.toggle()},{label:'닫기'}])}
+function gameMenu(){showDialog('게임 메뉴','새로고침하면 지금 게임에서 나가고 처음 화면부터 다시 시작해요.',[{label:'새로고침',main:true,fn:()=>location.reload()},{label:'화면 전환 · 지금 '+ORIENT_NAME[G.settings.orient],sub:'자동 → 가로 → 세로 순서로 바뀌어요',fn:orientNext},{label:G.Music&&G.Music.on?'배경 음악 끄기':'배경 음악 켜기',fn:()=>G.Music&&G.Music.toggle()},{label:'터치 감도',sub:'전체 감도 · 이 게임만 따로',fn:()=>openSens(SENS_GAMES.some(([k])=>k===G.scene)?G.scene:null)},{label:'닫기'}])}
 {const gt=$('gTools'),chk=()=>{gt.style.display=/\bin(3d|ob|race|kart|tag|jump|rhythm|curl|balloon|draw)\b/.test($('app').className)?'flex':'none'};new MutationObserver(chk).observe($('app'),{attributes:true,attributeFilter:['class']});chk();gt.onclick=gameMenu}
 // ---------------- 저장 (닉네임·설정만 이 기기에) ----------------
 function save(){try{localStorage.setItem(CFG.SAVE_KEY,JSON.stringify({settings:G.settings}))}catch(e){}}
@@ -1653,8 +1673,8 @@ $('c3Jump').addEventListener('pointerdown',e=>{e.preventDefault();input.jump=tru
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,p};try{cv3.setPointerCapture(e.pointerId)}catch(_){}
   drag.timer=setTimeout(()=>{if(drag&&!drag.moved){drag.mining=true;input.aim=drag.p;if(selSlot().block){toast('캐려면 아래 칸에서 빈손을 고르세요')}else input.mine=true}},230)});
  cv3.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(G.rot){const t=dx;dx=dy;dy=-t}
-  if(drag.mining){drag.p=loc(e);input.aim=drag.p;drag.x=e.clientX;drag.y=e.clientY;P3.yaw-=dx*.006;P3.pitch=clamp(P3.pitch-dy*.005,-1.35,1.1);return}
-  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<7)return;drag.moved=true;clearTimeout(drag.timer);drag.x=e.clientX;drag.y=e.clientY;P3.yaw-=dx*.006;P3.pitch=clamp(P3.pitch-dy*.005,-1.35,1.1)});
+  if(drag.mining){drag.p=loc(e);input.aim=drag.p;drag.x=e.clientX;drag.y=e.clientY;P3.yaw-=dx*.006*G.sens('castle');P3.pitch=clamp(P3.pitch-dy*.005*G.sens('castle'),-1.35,1.1);return}
+  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<7)return;drag.moved=true;clearTimeout(drag.timer);drag.x=e.clientX;drag.y=e.clientY;P3.yaw-=dx*.006*G.sens('castle');P3.pitch=clamp(P3.pitch-dy*.005*G.sens('castle'),-1.35,1.1)});
  const up=e=>{if(!drag||e.pointerId!==drag.id)return;clearTimeout(drag.timer);
   if(drag.mining){input.mine=false;input.aim=null}else if(!drag.moved){input.aim=drag.p;input.tap=true;setTimeout(()=>{if(!drag&&!input.mine)input.aim=null},80)}drag=null};
  cv3.addEventListener('pointerup',up);cv3.addEventListener('pointercancel',up);
@@ -3721,8 +3741,8 @@ function wire(){if(wired)return;wired=true;
  cv.addEventListener('pointerdown',e=>{if(drag)return;const p=loc(e);if(e.button===2){input.aim=p;input.tap=true;setTimeout(()=>{if(!drag)input.aim=null},60);return}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,p};try{cv.setPointerCapture(e.pointerId)}catch(_){}drag.timer=setTimeout(()=>{if(drag&&!drag.moved){drag.mining=true;input.aim=drag.p;input.mine=true}},230)});
  cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(G.rot){const t=dx;dx=dy;dy=-t}
-  if(drag.mining){drag.p=loc(e);input.aim=drag.p;drag.x=e.clientX;drag.y=e.clientY;PL.yaw-=dx*.006;PL.pitch=clamp(PL.pitch-dy*.005,-1.4,1.3);return}
-  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<7)return;drag.moved=true;clearTimeout(drag.timer);drag.x=e.clientX;drag.y=e.clientY;PL.yaw-=dx*.006;PL.pitch=clamp(PL.pitch-dy*.005,-1.4,1.3)});
+  if(drag.mining){drag.p=loc(e);input.aim=drag.p;drag.x=e.clientX;drag.y=e.clientY;PL.yaw-=dx*.006*G.sens('oneblock');PL.pitch=clamp(PL.pitch-dy*.005*G.sens('oneblock'),-1.4,1.3);return}
+  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<7)return;drag.moved=true;clearTimeout(drag.timer);drag.x=e.clientX;drag.y=e.clientY;PL.yaw-=dx*.006*G.sens('oneblock');PL.pitch=clamp(PL.pitch-dy*.005*G.sens('oneblock'),-1.4,1.3)});
  const up=e=>{if(!drag||e.pointerId!==drag.id)return;clearTimeout(drag.timer);if(drag.mining){input.mine=false;input.aim=null}else if(!drag.moved){input.aim=drag.p;input.tap=true;setTimeout(()=>{if(!drag&&!input.mine)input.aim=null},80)}drag=null};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
  addEventListener('keydown',e=>{if(!running||G.paused)return;const k=e.key.toLowerCase();if(k>='1'&&k<='9')S.sel=+k-1;if(k==='v')$('obView').click();if(k==='e')openBag();if(k==='escape'){e.stopImmediatePropagation();$('obExit').click()}},true);
