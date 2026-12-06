@@ -16,8 +16,8 @@ const MAX_ROOM = 40;            // 방 하나 최대 인원
 // 기본은 server/data.json 파일에 저장해요. Render 무료 서버는 쉬었다 깨어나면 파일이 지워지므로
 // 환경 변수 GH_TOKEN(+GH_REPO)을 넣으면 GitHub 저장소의 data 브랜치에 암호화해서 함께 보관해요.
 const DATA_FILE = path.join(__dirname, 'data.json');
-let DB = { users: {}, rec: {} };
-try { const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (d && d.users) DB = { users: d.users, rec: d.rec || {} }; } catch (e) {}
+let DB = { users: {}, rec: {}, worlds: {} };
+try { const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (d && d.users) DB = { users: d.users, rec: d.rec || {}, worlds: d.worlds || {} }; } catch (e) {}
 let dbDirty = false, ghDirty = false;
 const markDirty = () => { dbDirty = true; ghDirty = true; };
 setInterval(() => { if (!dbDirty) return; dbDirty = false; fs.writeFile(DATA_FILE, JSON.stringify(DB), () => {}); }, 5000);
@@ -32,7 +32,7 @@ const eqHex = (a, b) => typeof a === 'string' && typeof b === 'string' && a.leng
 const nickTaken = (nick, id) => Object.entries(DB.users).some(([k, u]) => k !== id && u.nick === nick);
 const pub = (id, u) => ({ id, nick: u.nick, created: u.created, salt: u.salt, hash: u.hash });
 // 게임별 기록: 1 = 높을수록 좋음, -1 = 낮을수록 좋음
-const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1 };
+const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, oneblock: 1 };
 // 상점 물건 값 (화면의 값과 같아야 해요)
 const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500 };
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
@@ -48,7 +48,8 @@ function reward(g, place, n, v) {
   if (place === 3) return 20;
   return 10;
 }
-const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: u.eq || { k: 'basic', p: '' } });
+const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: u.eq || { k: 'basic', p: '' }, lucky: u.lucky || 0 });
+const LUCKY_PRICE = 20;
 function setRec(id, g, v, x) {
   const dir = GAMES[g]; v = Math.round(+v * 100) / 100;
   if (!dir || !isFinite(v) || v < 0 || v > 1e7) return false;
@@ -89,6 +90,7 @@ async function ghLoad() {
     const d = ghDec(Buffer.from(r.d.content, 'base64').toString('utf8'));
     for (const [id, u] of Object.entries(d.users || {})) if (!DB.users[id]) DB.users[id] = u;
     for (const [g, R] of Object.entries(d.rec || {})) for (const [id, x] of Object.entries(R)) { const cur = (DB.rec[g] || {})[id]; if (!cur) { (DB.rec[g] || (DB.rec[g] = {}))[id] = x; } else setRec(id, g, x.v, x.x); }
+    for (const [c, w] of Object.entries(d.worlds || {})) if (!DB.worlds[c]) DB.worlds[c] = w;
     GH.ready = true; dbDirty = true; console.log('GitHub 보관: 계정 ' + Object.keys(DB.users).length + '개 불러옴');
   } catch (e) { console.log('GitHub 보관 오류', e.message); setTimeout(ghLoad, 60000); }
 }
@@ -103,9 +105,9 @@ async function ghSave() {
 ghLoad(); setInterval(ghSave, 20000);
 process.on('SIGTERM', async () => { try { await ghSave(); } catch (e) {} fs.writeFileSync(DATA_FILE, JSON.stringify(DB)); process.exit(0); });
 
-function readBody(req, res, cb) {
+function readBody(req, res, cb, max) {
   let body = '';
-  req.on('data', c => { body += c; if (body.length > 4000) req.destroy(); });
+  req.on('data', c => { body += c; if (body.length > (max || 4000)) req.destroy(); });
   req.on('end', () => { let d; try { d = JSON.parse(body || '{}'); } catch (e) { json(res, 400, { error: 'json' }); return; } if (!d || typeof d !== 'object') d = {}; cb(d); });
 }
 function auth(d) { const id = normId(d.id), u = DB.users[id]; return u && eqHex(String(d.key || ''), u.hash) ? [id, u] : null; }
@@ -117,6 +119,11 @@ function api(req, res, p, u) {
       if (g && GAMES[g]) { json(res, 200, top(g, 10)); return; }
       const all = {}; for (const k in GAMES) all[k] = top(k, 10); json(res, 200, all); return;
     }
+    if (p === '/api/world/load') {
+      const w = DB.worlds[String(u.searchParams.get('code') || '')];
+      if (!w) { json(res, 404, { error: 'none' }); return; }
+      json(res, 200, { name: w.name, data: w.data, o: w.o, on: (DB.users[w.o] || {}).nick || '모찌', t: w.t }); return;
+    }
     if (p === '/api/users') {
       const list = Object.values(DB.users).map(x => ({ nick: x.nick, lastSeen: x.lastSeen || 0 })).sort((a, b) => b.lastSeen - a.lastSeen);
       json(res, 200, list.slice(0, Math.min(50, +u.searchParams.get('limit') || 30))); return;
@@ -125,6 +132,7 @@ function api(req, res, p, u) {
   }
   if (req.method !== 'POST') { json(res, 405, { error: 'method' }); return; }
   readBody(req, res, d => {
+    if (p.startsWith('/api/world/')) { worldApi(p, d, res); return; }
     if (p === '/api/signup') {
       const id = normId(d.id), pw = String(d.pw || ''), nick = cleanStr(d.nick, 10).trim();
       if (!okId(id)) { json(res, 400, { error: 'id' }); return; }
@@ -151,7 +159,7 @@ function api(req, res, p, u) {
       if (!okId(id) || !okSalt(d.salt) || !okHash(d.hash) || !okNick(nick)) { json(res, 400, { error: 'bad' }); return; }
       DB.users[id] = { nick: nickTaken(nick, id) ? nick.slice(0, 8) + Math.floor(10 + Math.random() * 90) : nick, salt: d.salt, hash: d.hash, created: +d.created || Date.now(), lastSeen: Date.now() }; markDirty();
       if (d.rec && typeof d.rec === 'object') for (const g in GAMES) { const r = d.rec[g]; if (r && typeof r === 'object') setRec(id, g, r.v, r.x); }
-      if (d.wallet && typeof d.wallet === 'object') { const w = d.wallet, u2 = DB.users[id]; u2.coins = Math.max(0, Math.min(100000, +w.coins | 0)); u2.own = Array.isArray(w.own) ? w.own.filter(x => x in ITEMS).slice(0, 20) : ['basic']; if (!u2.own.includes('basic')) u2.own.unshift('basic'); const eq = w.eq || {}; u2.eq = { k: u2.own.includes(eq.k) ? eq.k : 'basic', p: u2.own.includes(eq.p) ? eq.p : '' }; }
+      if (d.wallet && typeof d.wallet === 'object') { const w = d.wallet, u2 = DB.users[id]; u2.coins = Math.max(0, Math.min(100000, +w.coins | 0)); u2.own = Array.isArray(w.own) ? w.own.filter(x => x in ITEMS).slice(0, 20) : ['basic']; if (!u2.own.includes('basic')) u2.own.unshift('basic'); const eq = w.eq || {}; u2.eq = { k: u2.own.includes(eq.k) ? eq.k : 'basic', p: u2.own.includes(eq.p) ? eq.p : '' }; u2.lucky = Math.max(0, Math.min(999, +w.lucky | 0)); }
       json(res, 200, pub(id, DB.users[id])); return;
     }
     const a = auth(d);
@@ -171,6 +179,12 @@ function api(req, res, p, u) {
       const add = reward(g, d.place, d.n, d.v); x.earnT = now; x.coins = Math.min(1e7, (x.coins || 0) + add); markDirty();
       json(res, 200, { add, wallet: wallet(x) }); return;
     }
+    if (p === '/api/buy' && d.item === 'lucky') {
+      const n = Math.max(1, Math.min(10, d.n | 0 || 1)), cost = LUCKY_PRICE * n;
+      if ((x.coins || 0) < cost) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
+      x.coins -= cost; x.lucky = (x.lucky || 0) + n; markDirty(); json(res, 200, { wallet: wallet(x) }); return;
+    }
+    if (p === '/api/uselucky') { if ((x.lucky || 0) <= 0) { json(res, 400, { error: 'none', wallet: wallet(x) }); return; } x.lucky--; markDirty(); json(res, 200, { wallet: wallet(x) }); return; }
     if (p === '/api/buy') {
       const it = String(d.item); if (!(it in ITEMS)) { json(res, 400, { error: 'item' }); return; }
       x.own = x.own || ['basic']; if (x.own.includes(it)) { json(res, 200, { wallet: wallet(x) }); return; }
@@ -185,7 +199,21 @@ function api(req, res, p, u) {
     }
     if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; json(res, 200, out); return; }
     json(res, 404, { error: 'no' });
-  });
+  }, p === '/api/world/save' ? 600000 : 4000);
+}
+function worldApi(p, d, res) {
+  const a = auth(d); if (!a) { json(res, 401, { error: 'auth' }); return; }
+  const [id, x] = a; x.worlds = (x.worlds || []).filter(c => DB.worlds[c]);
+  if (p === '/api/world/list') { json(res, 200, x.worlds.map(c => { const w = DB.worlds[c]; return { code: c, name: w.name, t: w.t, day: w.day || 1 }; })); return; }
+  if (p === '/api/world/save') {
+    const data = String(d.data || ''); if (data.length > 550000) { json(res, 413, { error: 'big' }); return; }
+    let code = String(d.code || '');
+    if (!code) { if (x.worlds.length >= 3) { json(res, 400, { error: 'max' }); return; } do { code = crypto.randomBytes(4).toString('hex'); } while (DB.worlds[code]); x.worlds.push(code); }
+    const w = DB.worlds[code]; if (w && w.o !== id) { json(res, 403, { error: 'owner' }); return; } if (!w && !x.worlds.includes(code)) { json(res, 403, { error: 'owner' }); return; }
+    DB.worlds[code] = { o: id, name: cleanStr(d.name, 12) || '모찌의 섬', data, day: Math.max(1, +d.day | 0), t: Date.now() }; markDirty(); json(res, 200, { code }); return;
+  }
+  if (p === '/api/world/delete') { const c = String(d.code || ''); const w = DB.worlds[c]; if (!w || w.o !== id) { json(res, 403, { error: 'owner' }); return; } delete DB.worlds[c]; x.worlds = x.worlds.filter(k => k !== c); markDirty(); json(res, 200, { ok: true }); return; }
+  json(res, 404, { error: 'no' });
 }
 
 // ---------------- 파일 보내기 ----------------

@@ -232,6 +232,29 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 <style>
 /* 모찌 광장: 배경 그림 + 픽셀 캐릭터 */
 #title .logo{font-size:40px}
+#obInv{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--sb));display:flex;gap:0;padding:3px;background:#1c1a2e;box-shadow:0 0 0 2px #0d0b18,inset 0 0 0 2px #4a4766;z-index:2}
+#obInv .hs{position:relative;width:46px;height:46px;padding:0;border:0;margin:0;background:#8b8b9c;box-shadow:inset 2px 2px 0 #5a5a6c,inset -2px -2px 0 #b9b9c8;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none}
+#obInv .hs+.hs{margin-left:2px}
+#obInv .hs img{width:30px;height:30px;image-rendering:pixelated;pointer-events:none}
+#obInv .hs b{position:absolute;right:3px;bottom:1px;font-size:12px;color:#fff;text-shadow:1px 1px 0 #2a2838,-1px 0 0 #2a2838,0 -1px 0 #2a2838;pointer-events:none}
+#obInv .hs.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #2a2838,inset 2px 2px 0 #5a5a6c;z-index:1;background:#a3a3b4}
+#obInv .hn{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:8px;font-size:12.5px;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #2a2838,-1px 0 0 #2a2838,0 -1px 0 #2a2838,1px 0 0 #2a2838;pointer-events:none}
+.port #obInv{bottom:calc(192px + var(--sb))}
+.port #obInv .hs{width:42px;height:42px}
+#ob{position:absolute;inset:0;z-index:15;display:none;background:#8fcdf5;touch-action:none}
+#obGl,#obOv{position:absolute;left:0;top:0}#obGl{image-rendering:pixelated;touch-action:none}#obOv{pointer-events:none}
+.inob #hud,.inob #topb,.inob #netBar,.inob #chatLog,.inob #acts,.inob #hint,.inob #menuDrop,.inob #bg,.inob #c,.inob #ov,.inob #chatForm,.inob #miniWrap,.inob #bTalk{display:none!important}
+.inob #joy{z-index:18}.port.inob #gTools{top:calc(204px + var(--st))}
+#obCard{position:absolute;left:calc(10px + var(--sl));top:calc(10px + var(--st));padding:8px 11px;z-index:2;display:flex;flex-direction:column;gap:2px;max-width:220px}
+#obCard b{color:#ffe08a;font-size:16px}#obCard span{font-size:11.5px;color:#cfe3ff}#obCard small{font-size:10.5px;color:#fff;opacity:.85}
+#obJump{right:0;bottom:0;width:88px;height:88px;--fill:linear-gradient(#5fd16a 0 50%,#3a9a44 50%)}
+.obgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.obit{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.05);padding:4px 6px;font-size:12px}
+.obit img,.obrec img{width:22px;height:22px;image-rendering:pixelated}.obit b{margin-left:auto;color:#ffe08a}
+.obrec{display:grid;grid-template-columns:1fr 1fr;gap:6px}.obrec .pb{justify-content:flex-start;gap:6px;min-height:44px;padding:4px 8px;text-align:left}.obrec small{display:block;font-size:10.5px;opacity:.8}
+.obw{display:flex;align-items:center;gap:8px;padding:7px;margin:5px 0;background:rgba(255,255,255,.05);border:2px solid #2e3350}.obw>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column}.obw small{font-size:11px;opacity:.8}
+.obwb{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.obw .pb{min-height:34px;padding:4px 9px;font-size:12px}
+.obopt{display:flex;gap:6px;flex-wrap:wrap}.obopt .pb{flex:1;flex-direction:column;min-height:44px}.obopt small{font-size:10.5px;opacity:.85}
+
 .hcoin{font-size:11px;color:#ffe08a;margin-top:3px;font-weight:700}
 #kart{position:absolute;inset:0;z-index:15;display:none;background:#4f9a3a;touch-action:none;user-select:none;-webkit-user-select:none}
 #ktGl{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
@@ -421,6 +444,12 @@ body:not(.x) .land-only{}
   <div class="c3tr"><button class="nb glass" id="c3View">1인칭</button><button class="nb glass" id="c3Shop">상점</button><button class="nb glass" id="c3Exit">나가기</button></div>
   <div id="c3Inv"></div>
   <div class="c3btns"><button class="cb" id="c3Jump"><span>점프</span></button></div>
+</div>
+<div id="ob"><canvas id="obGl"></canvas><canvas id="obOv"></canvas>
+  <div id="obCard" class="glass"><b id="obDay">1일째</b><span id="obPh"></span><small id="obWho"></small></div>
+  <div class="c3tr obtr"><button class="nb glass" id="obView">1인칭</button><button class="nb glass" id="obBag">가방</button><button class="nb glass" id="obSrv">서버 열기</button><button class="nb glass" id="obExit">나가기</button></div>
+  <div id="obInv"></div>
+  <div class="c3btns obbtns"><button class="cb" id="obJump"><span>점프</span></button></div>
 </div>
 <div id="kart"><canvas id="ktGl"></canvas><canvas id="ktCv"></canvas>
   <button class="nb glass" id="ktExit">나가기</button><button class="nb glass" id="ktSel">◀ 코스 선택</button>
@@ -717,7 +746,7 @@ const PLAZA={w:1672,h:941,img:'plaza.webp',
   ['ell',[731,632,9,16]],['ell',[942,632,9,16]]],
  portals:[{x:497,y:200,col:'#ff5a6a',name:'슬라임 성벽 방어',label:'성벽 방어',game:'castle'},{x:657,y:200,col:'#4f8dff',name:'모찌 술래잡기',label:'술래잡기',game:'tag'},{x:835,y:200,col:'#45e07a',name:'모찌 점프 타워',label:'점프 타워',game:'jump'},
   {x:1013,y:200,col:'#b06bff',name:'리듬 모찌',label:'리듬 모찌',game:'rhythm'},{x:1172,y:200,col:'#ffd23f',name:'모찌 카트',label:'모찌 카트',game:'race'},{x:1535,y:604,col:'#59c8ff',name:'특별 포탈 · 수정 동굴',go:'cave'},
-  {x:285,y:262,col:'#ff9a3c',name:'모찌 컬링',label:'모찌 컬링',game:'curl',built:1},{x:1388,y:262,col:'#ff6fc8',name:'물풍선 전쟁',label:'물풍선 전쟁',game:'balloon',built:1},{x:430,y:300,col:'#3ee0d0',name:'청록 포탈',built:1},{x:1243,y:300,col:'#f2f2ff',name:'모찌 그림 맞히기',label:'그림 맞히기',game:'draw',built:1}],
+  {x:285,y:262,col:'#ff9a3c',name:'모찌 컬링',label:'모찌 컬링',game:'curl',built:1},{x:1388,y:262,col:'#ff6fc8',name:'물풍선 전쟁',label:'물풍선 전쟁',game:'balloon',built:1},{x:430,y:300,col:'#3ee0d0',name:'청록 포탈',built:1},{x:1243,y:300,col:'#f2f2ff',name:'모찌 그림 맞히기',label:'그림 맞히기',game:'draw',built:1},{x:836,y:912,col:'#7cff6b',name:'모찌 원블록',label:'원블록',game:'oneblock',built:1}],
  plaques:[[497,103],[657,103],[835,103],[1013,103],[1172,103]],sign:[835,48],shop:{x:232,y:560},board:{x:1265,y:572},spawn:{x:835,y:720}};
 // 특별 포탈 너머: 수정 동굴 (배경 그림 1672×941)
 const CAVE={id:'cave',title:'수정 동굴',w:1672,h:941,img:'cave.webp',
@@ -813,10 +842,10 @@ function render(){const m=G.map,W=m.pw,H=m.ph,PX=CFG.PX,Z=Math.max(1,VW/W,VH/H);
   if(f.k==='ghost'){ctx.globalAlpha=(1-k)*.32;ctx.fillStyle='#bfe9ff';ell(f.x,f.y-21,20,18);ctx.fill()}
   else if(f.k==='ring'){ctx.globalAlpha=1-k;ctx.strokeStyle=f.col;ctx.lineWidth=3;ell(f.x,f.y,f.r*(.4+.6*k),f.r*(.4+.6*k)*.6);ctx.stroke()}}
  ctx.globalAlpha=1;ctx.restore();renderOverlay()}
-const ICONS={"castle": ["....rr....", "....r.....", "....k.....", "g.g.k.g.g.", "gggggggggg", "gGgggggGgg", "gggggggggg", "ggg.kk.ggg", "ggg.kk.ggg", "gggggggggg"], "tag": ["...y.y.y..", "...y.y.y.y", "...y.y.y.y", ".y.yyyyyyy", ".yyyyyyyyy", "..yyyyyyyy", "..yyyyyyy.", "...yyyyyy.", "...yyyyy..", ".........."], "jump": ["....ww....", "...wwww...", "..wwwwww..", ".wwwwwwww.", "...wwww...", "...wwww...", "...wwww...", "..........", "gggggggggg", "bbbbbbbbbb"], "rhythm": ["...wwwwww.", "...wwwwww.", "...w....w.", "...w....w.", "...w....w.", ".www..www.", "wwww.wwww.", "www...ww..", "..........", ".........."], "race": ["kwkwkwkw..", "wkwkwkwk..", "kwkwkwkw..", "wkwkwkwk..", "n.........", "n.........", "n.........", "n.........", "n.........", ".........."], "curl": ["....kkk...", "....k.....", "..rrrrrr..", ".rrrrrrrr.", ".rwwwwwwr.", ".rrrrrrrr.", "..gggggg..", ".........."], "draw": ["..nnnnnn..", ".nnrnnnnn.", "nnnnnnbnnn", "nynnnnnnnn", "nnnnn..nnn", "nngnn..nnn", ".nnnnnnnn.", "..nnnnnn..", "........kk", "......kkk."], "balloon": ["....b.....", "...bbb....", "..bbbbb...", ".bbwbbbb..", ".bwbbbbbb.", ".bbbbbbbb.", ".bbbbbbbb.", "..bbbbbb..", "...bbbb...", "....c....."], "soon": ["..wwwwww..", ".ww....ww.", ".ww....ww.", "......ww..", ".....ww...", "....ww....", "....ww....", "..........", "....ww....", "....ww...."], "star": ["....yy....", "....yy....", "...yyyy...", "yyyyyyyyyy", ".yyyyyyyy.", "..yyyyyy..", "..yyyyyy..", ".yyy..yyy.", ".yy....yy.", ".........."]};
+const ICONS={"castle": ["....rr....", "....r.....", "....k.....", "g.g.k.g.g.", "gggggggggg", "gGgggggGgg", "gggggggggg", "ggg.kk.ggg", "ggg.kk.ggg", "gggggggggg"], "tag": ["...y.y.y..", "...y.y.y.y", "...y.y.y.y", ".y.yyyyyyy", ".yyyyyyyyy", "..yyyyyyyy", "..yyyyyyy.", "...yyyyyy.", "...yyyyy..", ".........."], "jump": ["....ww....", "...wwww...", "..wwwwww..", ".wwwwwwww.", "...wwww...", "...wwww...", "...wwww...", "..........", "gggggggggg", "bbbbbbbbbb"], "rhythm": ["...wwwwww.", "...wwwwww.", "...w....w.", "...w....w.", "...w....w.", ".www..www.", "wwww.wwww.", "www...ww..", "..........", ".........."], "race": ["kwkwkwkw..", "wkwkwkwk..", "kwkwkwkw..", "wkwkwkwk..", "n.........", "n.........", "n.........", "n.........", "n.........", ".........."], "curl": ["....kkk...", "....k.....", "..rrrrrr..", ".rrrrrrrr.", ".rwwwwwwr.", ".rrrrrrrr.", "..gggggg..", ".........."], "oneblock": ["gggggggggg", "gggggggggg", "gngggnggng", "nnnnnnnnnn", "nnknnnnknn", "nnnnnnnnnn", "nnnnknnnnn", "nknnnnnnkn", "nnnnnnnnnn", "nnnnnnnnnn"], "draw": ["..nnnnnn..", ".nnrnnnnn.", "nnnnnnbnnn", "nynnnnnnnn", "nnnnn..nnn", "nngnn..nnn", ".nnnnnnnn.", "..nnnnnn..", "........kk", "......kkk."], "balloon": ["....b.....", "...bbb....", "..bbbbb...", ".bbwbbbb..", ".bwbbbbbb.", ".bbbbbbbb.", ".bbbbbbbb.", "..bbbbbb..", "...bbbb...", "....c....."], "soon": ["..wwwwww..", ".ww....ww.", ".ww....ww.", "......ww..", ".....ww...", "....ww....", "....ww....", "..........", "....ww....", "....ww...."], "star": ["....yy....", "....yy....", "...yyyy...", "yyyyyyyyyy", ".yyyyyyyy.", "..yyyyyy..", "..yyyyyy..", ".yyy..yyy.", ".yy....yy.", ".........."]};
 const ICOL={r:'#ff4d5e',k:'#3a2a1a',g:'#b8bccb',G:'#6f7384',y:'#ffd7a8',w:'#ffffff',b:'#3d8bff',n:'#e8c48a',c:'#ffffff'};
 function portalIcon(p){const id=p.game||(p.name==='특별 포탈'?'star':'soon'),rows=ICONS[id];if(!rows)return;const cx0=p.x,cy0=p.name==='특별 포탈'?p.y-46:p.y-41,r=17,t=P.t||0,bob=Math.round(Math.sin(t*2.5+p.x)*1.5);
- const pal={...ICOL};if(id==='tag')pal.y='#ffd7a8';if(id==='race')pal.w='#ffffff';if(id==='jump')pal.b='#8b5a2b',pal.g='#4cc96a';if(id==='balloon')pal.b='#3d8bff',pal.w='#bfe3ff',pal.c='#ffffff';if(id==='star')pal.y='#ffd23f';if(id==='rhythm')pal.w='#ffe08a';
+ const pal={...ICOL};if(id==='tag')pal.y='#ffd7a8';if(id==='race')pal.w='#ffffff';if(id==='jump')pal.b='#8b5a2b',pal.g='#4cc96a';if(id==='balloon')pal.b='#3d8bff',pal.w='#bfe3ff',pal.c='#ffffff';if(id==='star')pal.y='#ffd23f';if(id==='rhythm')pal.w='#ffe08a';if(id==='oneblock'){pal.g='#5fd16a';pal.n='#8a5a34';pal.k='#5e3d20'}
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(cx0+1,cy0+2+bob,r+2,0,6.283);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(cx0,cy0+bob,r+2,0,6.283);ctx.fill();ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(cx0,cy0+bob,r,0,6.283);ctx.fill();ctx.fillStyle='#20243a';ctx.beginPath();ctx.arc(cx0,cy0+bob,r-3,0,6.283);ctx.fill();
  const s=2.4,w=rows[0].length*s,h=rows.length*s;for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){const ch=rows[j][i];if(ch==='.')continue;ctx.fillStyle=pal[ch]||'#fff';ctx.fillRect(Math.round(cx0-w/2+i*s),Math.round(cy0+bob-h/2+j*s),Math.ceil(s),Math.ceil(s))}}
 function drawArch(p){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.2,1.2);ctx.translate(-p.x,-p.y);drawArch0(p);ctx.restore()}
@@ -891,6 +920,8 @@ function netPeer(p){const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!
  r.dx=clamp(+s.dx||0,-1,1);r.dy=clamp(+s.dy||0,-1,1);r.walk=!!s.wk;r.look={hat:'sprout'};
  r.body=FRIEND_BODY[[...r.nick].reduce((a,c)=>a+c.charCodeAt(0),0)%FRIEND_BODY.length];
  if(isNew)addChat('',`${r.nick}님이 광장에 왔어요`,'sys');
+ if(s.obi&&s.obi.c&&+s.obi.t!==r.inv&&Date.now()-(+s.obi.t||0)<120000&&!G.guest){r.inv=+s.obi.t;const c=String(s.obi.c).slice(0,16),wn=String(s.obi.n||'월드').slice(0,12),hn=String(s.obi.h||r.nick).slice(0,12);
+  if(G.scene==='plaza'&&!G.paused)showDialog('원블록 초대장',`${hn}님이 "${wn}" 원블록 서버에 초대했어요!`,[{label:'나중에'},{label:'참가하기',main:true,fn:()=>G.OneBlock&&G.OneBlock.joinServer(c,p.peer)}]);else addChat('',`${hn}님이 원블록 서버 "${wn}"에 초대했어요 (원블록 포탈 → 친구 서버)`,'sys')}
  if(Array.isArray(s.say)&&s.say[0]!==r.saySeq){const fresh=r.saySeq!==null||Math.abs(Date.now()-(+s.say[2]||0))<15000;r.saySeq=s.say[0];const text=String(s.say[1]||'').replace(/[\u0000-\u001f]/g,'').slice(0,80);
   if(fresh&&text){addChat(r.nick,text,'');r.bubble={text,t:5}}}}
 function netSend(force){if(!NET.room||!NET.on||!G.started||G.guest)return;const o={n:G.settings.nick||'모찌',sc:G.scene==='plaza'?G.mapId:'castle',x:Math.round(P.x),y:Math.round(P.y),dx:+P.dir.x.toFixed(2),dy:+P.dir.y.toFixed(2),wk:(P.walk||P.dashT>0)?1:0};
@@ -1039,7 +1070,7 @@ async function wsSignup(){const {id,pw}=wsFields(),nick=$('tNick').value.replace
  await wsBusy(async()=>{try{const d=await api('/api/signup',{id,pw,nick},70000);$('tPw').value='';wsUse(d);toast('회원가입 완료! 반가워요, '+nick+'님');begin()}catch(e){toast(authMsg(e))}},'가입하는 중…')}
 // ---- 게임 기록 (명예의 전당 TOP 10) ----
 const fmtSec=t=>{t=Math.max(0,+t||0);return`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}.${Math.floor(t*10%10)}`};
-const RANK={jump:['점프 타워',-1,v=>fmtSec(v)],kart1:['카트 · 마을 서킷',-1,v=>fmtSec(v)],kart2:['카트 · 사막 협곡',-1,v=>fmtSec(v)],kart3:['카트 · 얼음 고개',-1,v=>fmtSec(v)],kart4:['카트 · 용암 성',-1,v=>fmtSec(v)],castle:['성벽 방어',1,v=>`웨이브 ${v}`],tag:['술래잡기',-1,v=>`술래 ${v}초`],rhythm:['리듬 모찌',1,v=>`${v}점`],curl:['모찌 컬링',1,v=>`${v}승`],balloon:['물풍선 전쟁',1,v=>`우승 ${v}번`],draw:['그림 맞히기',1,v=>`${v}점`]};
+const RANK={jump:['점프 타워',-1,v=>fmtSec(v)],kart1:['카트 · 마을 서킷',-1,v=>fmtSec(v)],kart2:['카트 · 사막 협곡',-1,v=>fmtSec(v)],kart3:['카트 · 얼음 고개',-1,v=>fmtSec(v)],kart4:['카트 · 용암 성',-1,v=>fmtSec(v)],oneblock:['원블록 일수',1,v=>`${v}일`],castle:['성벽 방어',1,v=>`웨이브 ${v}`],tag:['술래잡기',-1,v=>`술래 ${v}초`],rhythm:['리듬 모찌',1,v=>`${v}점`],curl:['모찌 컬링',1,v=>`${v}승`],balloon:['물풍선 전쟁',1,v=>`우승 ${v}번`],draw:['그림 맞히기',1,v=>`${v}점`]};
 const recKey=()=>'mochi_rec_'+((G.account&&G.account.id)||'');
 function recLocal(){try{return JSON.parse(localStorage.getItem(recKey())||'{}')||{}}catch(e){return{}}}
 function recPut(o){try{localStorage.setItem(recKey(),JSON.stringify(o))}catch(e){}}
@@ -1052,9 +1083,9 @@ async function recSync(){if(!canRec())return;try{const srv=await api('/api/my',{
  for(const g in RANK){const a=L[g],b=srv&&srv[g];if(b&&recBetter(g,b.v,a&&a.v))L[g]={v:b.v,x:b.x||''};else if(a&&recBetter(g,a.v,b&&b.v))recSend(g,a.v,a.x)}recPut(L)}catch(e){}}
 let rankTab='jump';
 // ---- 코인 지갑 (로그인하면 서버에, 아니면 이 기기에) ----
-G.wallet={coins:0,own:['basic'],eq:{k:'basic',p:''}};G.walletServer=false;
+G.wallet={coins:0,own:['basic'],eq:{k:'basic',p:''},lucky:0};G.walletServer=false;
 const walKey=()=>canRec()?'mochi_wallet_'+G.account.id:'mochi_wallet_local';
-function walSet(w){w=w||{};G.wallet={coins:Math.max(0,+w.coins||0),own:Array.isArray(w.own)?[...w.own]:['basic'],eq:w.eq&&typeof w.eq==='object'?{k:w.eq.k||'basic',p:w.eq.p||''}:{k:'basic',p:''}};if(!G.wallet.own.includes('basic'))G.wallet.own.unshift('basic');
+function walSet(w){w=w||{};G.wallet={coins:Math.max(0,+w.coins||0),own:Array.isArray(w.own)?[...w.own]:['basic'],eq:w.eq&&typeof w.eq==='object'?{k:w.eq.k||'basic',p:w.eq.p||''}:{k:'basic',p:''},lucky:Math.max(0,+w.lucky||0)};if(!G.wallet.own.includes('basic'))G.wallet.own.unshift('basic');
  try{localStorage.setItem(walKey(),JSON.stringify(G.wallet))}catch(e){}}
 function walLocal(){try{return JSON.parse(localStorage.getItem(walKey())||'null')}catch(e){return null}}
 async function walSync(){G.walletServer=!!canRec();walSet(walLocal()||G.wallet);if(!canRec())return;try{walSet(await api('/api/wallet',{id:G.account.id,key:G.account.key}))}catch(e){}}
@@ -1064,6 +1095,9 @@ G.earn=(g,place,n,v)=>{const add=coinReward(g,place,n,v);if(!add)return;
  else{walSet({...G.wallet,coins:G.wallet.coins+add});setTimeout(()=>toast(`코인 +${add}! (모두 ${G.wallet.coins})`),400)}};
 G.buy=async(item,price)=>{if(canRec()){try{const r=await api('/api/buy',{id:G.account.id,key:G.account.key,item});walSet(r.wallet);return r.wallet.own.includes(item)}catch(e){toast(e.code==='coins'?'코인이 모자라요':'살 수 없었어요. 잠시 뒤 다시 해 보세요');return false}}
  if(G.wallet.coins<price)return false;walSet({...G.wallet,coins:G.wallet.coins-price,own:[...G.wallet.own,item]});return true};
+G.buyLucky=async(n)=>{n=n||1;if(canRec()){try{const r=await api('/api/buy',{id:G.account.id,key:G.account.key,item:'lucky',n});walSet(r.wallet);return true}catch(e){toast(e.code==='coins'?'코인이 모자라요':'살 수 없었어요');return false}}
+ if(G.wallet.coins<20*n){toast('코인이 모자라요');return false}walSet({...G.wallet,coins:G.wallet.coins-20*n,lucky:(G.wallet.lucky||0)+n});return true};
+G.useLucky=()=>{if((G.wallet.lucky||0)<=0)return false;walSet({...G.wallet,lucky:G.wallet.lucky-1});if(canRec())api('/api/uselucky',{id:G.account.id,key:G.account.key}).then(r=>walSet(r.wallet)).catch(()=>{});return true};
 G.equip=async(o)=>{const eq={...G.wallet.eq,...o};if(canRec()){try{const r=await api('/api/equip',{id:G.account.id,key:G.account.key,...o});walSet(r.wallet);return}catch(e){toast('장착하지 못했어요');return}}walSet({...G.wallet,eq})};
 function renderRank(){const el=$('rkList'),tb=$('rkTabs');if(!el||!tb)return;
  tb.innerHTML=Object.entries(RANK).map(([k,[n]])=>`<button class="pb${k===rankTab?' main':''}" data-rk="${k}">${n}</button>`).join('');
@@ -1104,7 +1138,7 @@ $('tPw').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.ke
 // ---- 게임 안 메뉴: 새로고침 · 화면 전환 ----
 function orientNext(){const o=['auto','land','port'];setOrient(o[(o.indexOf(G.settings.orient)+1)%3]);setTimeout(()=>dispatchEvent(new Event('resize')),30);toast('화면: '+ORIENT_NAME[G.settings.orient])}
 function gameMenu(){showDialog('게임 메뉴','새로고침하면 지금 게임에서 나가고 처음 화면부터 다시 시작해요.',[{label:'새로고침',main:true,fn:()=>location.reload()},{label:'화면 전환 · 지금 '+ORIENT_NAME[G.settings.orient],sub:'자동 → 가로 → 세로 순서로 바뀌어요',fn:orientNext},{label:'닫기'}])}
-{const gt=$('gTools'),chk=()=>{gt.style.display=/\bin(3d|race|kart|tag|jump|rhythm|curl|balloon|draw)\b/.test($('app').className)?'flex':'none'};new MutationObserver(chk).observe($('app'),{attributes:true,attributeFilter:['class']});chk();gt.onclick=gameMenu}
+{const gt=$('gTools'),chk=()=>{gt.style.display=/\bin(3d|ob|race|kart|tag|jump|rhythm|curl|balloon|draw)\b/.test($('app').className)?'flex':'none'};new MutationObserver(chk).observe($('app'),{attributes:true,attributeFilter:['class']});chk();gt.onclick=gameMenu}
 // ---------------- 저장 (닉네임·설정만 이 기기에) ----------------
 function save(){try{localStorage.setItem(CFG.SAVE_KEY,JSON.stringify({settings:G.settings}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(CFG.SAVE_KEY)||'null');if(s&&s.settings)Object.assign(G.settings,s.settings)}catch(e){}}
@@ -1115,6 +1149,47 @@ load();layout();sizeBg();addEventListener('resize',sizeBg);addEventListener('ori
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{if(G.scene==='plaza'){update(dt);render();hud(dt);if(!G.started)drawParade()}else netTick(dt)}catch(e){console.error(e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);netInit();renderChat();
+
+// =====================================================================
+//  3D 블록 모찌 — 성벽 방어 · 원블록에서 같이 쓰는 입체 모찌 모델 (단위: 블록 1칸 = 1)
+// =====================================================================
+const Vox=(()=>{
+const rgb=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255]};
+// 상자 하나 → 삼각형 12개 [x,y,z,r,g,b]
+function box(v,x0,y0,z0,x1,y1,z1,hex){const [r,g,b]=typeof hex==='string'?rgb(hex):hex,F=(k,a,b2,c,d)=>{for(const p of [a,b2,c,a,c,d])v.push(p[0],p[1],p[2],r*k,g*k,b*k)};
+ F(1,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]);F(.5,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]);
+ F(.82,[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]);F(.74,[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[x0,y0,z0]);
+ F(.92,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);F(.66,[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0])}
+// 모찌: 앞(얼굴)은 +Z 쪽, 발바닥 y=0, 키 약 1
+function mochi(body,opt){opt=opt||{};const v=[],dk=h=>{const c=rgb(h);return c.map(x=>x*.86)};
+ box(v,-.42,.06,-.36,.42,.6,.36,body);box(v,-.36,.6,-.3,.36,.7,.3,body);box(v,-.46,.16,-.3,-.42,.52,.3,body);box(v,.42,.16,-.3,.46,.52,.3,body);
+ box(v,-.36,0,-.3,.36,.06,.3,dk(body));
+ box(v,-.26,0,.05,-.08,.08,.3,dk(body));box(v,.08,0,.05,.26,.08,.3,dk(body));
+ // 얼굴
+ box(v,-.22,.34,.36,-.12,.46,.375,'#22243a');box(v,.12,.34,.36,.22,.46,.375,'#22243a');box(v,-.2,.42,.37,-.17,.45,.38,'#ffffff');box(v,.14,.42,.37,.17,.45,.38,'#ffffff');
+ box(v,-.34,.27,.36,-.22,.31,.37,'#ff9ab0');box(v,.22,.27,.36,.34,.31,.37,'#ff9ab0');box(v,-.05,.27,.36,.05,.3,.372,'#7a3a3a');
+ // 새싹
+ const hat=opt.hat||'sprout';
+ if(hat==='sprout'){box(v,-.04,.7,-.04,.04,.9,.04,'#3fae4a');box(v,-.3,.86,-.09,-.03,.95,.09,'#5fd36a');box(v,.03,.88,-.09,.3,.97,.09,'#5fd36a');box(v,-.26,.95,-.06,-.12,.98,.06,'#8af09a');box(v,.12,.97,-.06,.26,1,.06,'#8af09a')}
+ else if(hat==='beret'){const c=opt.c1||'#ff3d8b';box(v,-.34,.7,-.28,.34,.78,.28,c);box(v,-.02,.78,-.02,.04,.84,.04,c)}
+ return new Float32Array(v)}
+// 셰이더 (안개 포함)
+const VS='attribute vec3 p;attribute vec3 c;uniform mat4 m;uniform mat4 w;uniform vec3 cam;uniform vec3 tint;uniform float ta;varying vec3 vc;varying float vd;void main(){vec4 q=w*vec4(p,1.);gl_Position=m*q;vc=mix(c,tint,ta);vd=distance(q.xyz,cam);}';
+const FS='precision mediump float;varying vec3 vc;varying float vd;uniform vec3 fc;uniform float fn,ff;void main(){gl_FragColor=vec4(mix(vc,fc,clamp((vd-fn)/(ff-fn),0.,1.)),1.);}';
+const progs=new WeakMap(),bufs=new WeakMap();
+function prog(gl){let P=progs.get(gl);if(P)return P;const sh=(s,t)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};const p=gl.createProgram();gl.attachShader(p,sh(VS,gl.VERTEX_SHADER));gl.attachShader(p,sh(FS,gl.FRAGMENT_SHADER));gl.linkProgram(p);
+ P={p,ap:gl.getAttribLocation(p,'p'),ac:gl.getAttribLocation(p,'c'),m:gl.getUniformLocation(p,'m'),w:gl.getUniformLocation(p,'w'),cam:gl.getUniformLocation(p,'cam'),fc:gl.getUniformLocation(p,'fc'),fn:gl.getUniformLocation(p,'fn'),ff:gl.getUniformLocation(p,'ff'),tint:gl.getUniformLocation(p,'tint'),ta:gl.getUniformLocation(p,'ta')};progs.set(gl,P);return P}
+function mesh(gl,key,make){let M=bufs.get(gl);if(!M){M={};bufs.set(gl,M)}if(M[key])return M[key];const d=make(),b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return M[key]={b,n:d.length/6}}
+// 이동·회전(y축)·크기·위아래 늘이기
+function model(x,y,z,yaw,s,sq){const c=Math.cos(yaw)*s,n=Math.sin(yaw)*s,sy=s*(sq||1),sx=sq?1/Math.sqrt(sq):1;return[c*sx,0,-n*sx,0,0,sy,0,0,n*sx,0,c*sx,0,x,y,z,1]}
+// 여러 모찌를 한 번에 그려요: list=[{x,y,z,yaw,body,hat,sq,tint}]
+function drawMochis(gl,mvp,cam,fog,list){if(!list.length)return;const P=prog(gl),cul=gl.isEnabled(gl.CULL_FACE);gl.disable(gl.CULL_FACE);gl.useProgram(P.p);gl.uniformMatrix4fv(P.m,false,mvp);gl.uniform3fv(P.cam,cam);gl.uniform3fv(P.fc,fog[0]);gl.uniform1f(P.fn,fog[1]);gl.uniform1f(P.ff,fog[2]);
+ gl.enableVertexAttribArray(P.ap);gl.enableVertexAttribArray(P.ac);
+ for(const o of list){const M=mesh(gl,(o.body||'#fff4e2')+'|'+(o.hat||'sprout')+'|'+(o.c1||''),()=>mochi(o.body||'#fff4e2',o));gl.bindBuffer(gl.ARRAY_BUFFER,M.b);gl.vertexAttribPointer(P.ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(P.ac,3,gl.FLOAT,false,24,12);
+  gl.uniformMatrix4fv(P.w,false,model(o.x,o.y,o.z,o.yaw||0,o.s||1,o.sq));gl.uniform3fv(P.tint,o.tint?o.tint.slice(0,3):[0,0,0]);gl.uniform1f(P.ta,o.tint?o.tint[3]:0);gl.drawArrays(gl.TRIANGLES,0,M.n)}
+ gl.disableVertexAttribArray(P.ap);gl.disableVertexAttribArray(P.ac);if(cul)gl.enable(gl.CULL_FACE)}
+return{box,mochi,prog,mesh,model,drawMochis,rgb}})();
+G.Vox=Vox;
 
 // =====================================================================
 //  🔴 빨간 포탈 · 슬라임 성벽 방어 (3D 블록 세계)
@@ -1423,8 +1498,9 @@ function draw(cam){const under=P3.y<SURF-.5;const fc=under?[.09,.07,.06]:[.56,.8
  const add=(x,y,z,w,h,cell,tint)=>{const u0=(cell%8)/8,v0=Math.floor(cell/8)/2,us=1/8,vs=1/2;const t=tint||[0,0,0,0];
   const cs=[[-w/2,0,u0,v0+vs],[w/2,0,u0+us,v0+vs],[w/2,h,u0+us,v0],[-w/2,0,u0,v0+vs],[w/2,h,u0+us,v0],[-w/2,h,u0,v0]];for(const c of cs)sp.push(x,y,z,c[0],c[1],c[2],c[3],...t)};
  const back=Math.cos(P3.face-P3.yaw)>.2,bob=P3.walkT?Math.abs(Math.sin(P3.walkT*10))*.06:0;
- if(camDist>1.3)add(P3.x,P3.y+bob,P3.z,1.05,1.05,back?1:0);
- for(const r of MP.peers.values()){if(r.x==null)continue;add(r.x,r.y+(r.wk?Math.abs(Math.sin(performance.now()/100))*.06:0),r.z,1.05,1.05,Math.cos(r.yaw-P3.yaw)>.2?1:0,r.tint)}add(MERCHANT[0],MERCHANT[1],MERCHANT[2],1.05,1.05,6);
+ const mo=[];if(camDist>1.3)mo.push({x:P3.x,y:P3.y+bob,z:P3.z,yaw:P3.face,body:P.body||'#fff4e2',sq:P3.walkT?1+Math.sin(P3.walkT*10)*.05:1});
+ for(const r of MP.peers.values()){if(r.x==null)continue;mo.push({x:r.x,y:r.y+(r.wk?Math.abs(Math.sin(performance.now()/100))*.06:0),z:r.z,yaw:r.yaw,body:'#fff4e2',tint:r.tint})}mo.push({x:MERCHANT[0],y:MERCHANT[1],z:MERCHANT[2],yaw:0,body:'#ffd9e8',hat:'beret',c1:'#ff3d8b'});
+ G.Vox.drawMochis(gl,m,cam.eye,[fc,fn,ff],mo);
  const ch=S.core.hp/S.core.max;add(CORE[0],CORE[1]+.1+Math.sin(performance.now()/500)*.08,CORE[2],1.5,1.9,7,ch<.35&&Math.floor(performance.now()/200)%2?[1,.3,.3,.45]:null);
  for(const s of S.slimes){const d=SL[s.k],sq=s.attack?1+Math.sin(s.t*14)*.12:1+Math.sin(s.t*8)*.06;add(s.x,s.y,s.z,d.sz*(2-sq),d.sz*sq,d.spr,s.flash>0?[1,1,1,.8]:null)}
  for(const p of S.parts){const c=hexToRgb(p.col);add(p.x,p.y,p.z,.12,.12,0,[c[0],c[1],c[2],1])}
@@ -1549,7 +1625,7 @@ function clientStep(dt){S.prep=Math.max(0,S.prep-dt);S.caveT-=dt;S.alarm=Math.ma
  if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}}
 function mpTick(dt){if(!MP.on)return;for(const r of MP.peers.values()){if(r.x==null)continue;const k=Math.min(1,dt*10);r.x+=(r.tx-r.x)*k;r.y+=(r.ty-r.y)*k;r.z+=(r.tz-r.z)*k}
  MP.sendT-=dt;if(MP.sendT>0)return;MP.sendT=.1;
- const o={n:G.settings.nick||NET.profileName||'모찌',p:[Math.round(P3.x*20),Math.round(P3.y*20),Math.round(P3.z*20),Math.round(P3.yaw*100)],wk:P3.walkT?1:0,e:MP.log,h:MP.hits,u:MP.ups,sk:MP.skip};
+ const o={n:G.settings.nick||NET.profileName||'모찌',p:[Math.round(P3.x*20),Math.round(P3.y*20),Math.round(P3.z*20),Math.round(P3.face*100)],wk:P3.walkT?1:0,e:MP.log,h:MP.hits,u:MP.ups,sk:MP.skip};
  if(MP.host){const H={rm:S.list.length,ph:S.phase,w:S.wave,pr:Math.ceil(S.prep),c:Math.round(S.core.hp),cm:S.core.max,cv:S.caveN,ct:Math.round(S.caveT),k:S.kills,up:[S.up.wall,S.up.regen,S.up.turret],
    sl:S.slimes.slice(0,45).map(q=>[q.id,KS.indexOf(q.k),Math.round(q.x*10),Math.round(q.y*10),Math.round(q.z*10),Math.round(q.hp),Math.round(q.max),q.attack?1:0]),
    wh:[...wallHp].filter(([i,h])=>h<hpMax(i)).slice(0,30).map(([i,h])=>[i,Math.round(h)]),sh:S.shots.slice(-6).map(q=>[...[...q.a,...q.b].map(v=>Math.round(v*10)),q.c||0])};
@@ -1977,18 +2053,23 @@ function joinWait(hostPeer){lobbyStop();LB.mode='join';LB.hostPeer=hostPeer;lobb
 function itemPrev(id,isPet){const c=document.createElement('canvas');c.width=64;c.height=44;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
  if(isPet)drawPet(g,id,32,22,3.6,0);else{const q={x:32,y:22,ang:-Math.PI/2,kart:id,body:'#fff4e2',boostT:0};g.save();g.translate(32,22);g.scale(1.5,1.5);g.translate(-32,-22);drawKart(g,q,0);g.restore()}return c.toDataURL()}
 let shopTab='kart';
+function luckyPrev(){const c=document.createElement('canvas');c.width=64;c.height=44;const g=c.getContext('2d');const R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};R('#8a5a00',16,6,32,32);R('#ffc81e',18,8,28,28);R('#ffe46b',18,8,28,4);
+ const Q=['.xxxx.','xx..xx','....xx','...xx.','..xx..','..xx..','......','..xx..'];Q.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='x')R('#ffffff',23+i*3,10+j*3,3,3)}));return c.toDataURL()}
 function openShop(back){openPanel('shop','모찌 상점 · 차고','<div id="shb"></div>',()=>renderShop(back))}
-function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coins:0,own:['basic'],eq:{k:'basic',p:''}},list=shopTab==='kart'?KARTS:PETS;
+function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coins:0,own:['basic'],eq:{k:'basic',p:''}},list=shopTab==='kart'?KARTS:shopTab==='pet'?PETS:[];
  const login=G.walletServer?'':'<p class="txt" style="font-size:12px;opacity:.8">로그인하지 않으면 코인은 이 기기에만 저장돼요.</p>';
  el.innerHTML=`<div class="info" style="font-size:16px">코인 <b style="color:#ffe08a">${w.coins}</b> <small style="opacity:.8">· 게임에서 1등 50, 2등 30, 3등 20, 참가 10</small></div>${login}
- <div class="rktabs"><button class="pb${shopTab==='kart'?' main':''}" data-st="kart">카트</button><button class="pb${shopTab==='pet'?' main':''}" data-st="pet">펫</button></div>
- <div class="shlist">${list.map(it=>{const own=it.p===0||w.own.includes(it.id),eq=shopTab==='kart'?w.eq.k===it.id||(!w.eq.k&&it.id==='basic'):w.eq.p===it.id;
+ <div class="rktabs"><button class="pb${shopTab==='kart'?' main':''}" data-st="kart">카트</button><button class="pb${shopTab==='pet'?' main':''}" data-st="pet">펫</button><button class="pb${shopTab==='lucky'?' main':''}" data-st="lucky">원블록</button></div>
+ ${shopTab==='lucky'?`<div class="shlist"><div class="shit"><img src="${luckyPrev()}" alt=""><div class="shtx"><b>럭키 블록</b><small>원블록 섬에 놓고 캐면 보통은 얻을 수 없는 신기한 물건이 나와요 · 가진 개수 ${w.lucky||0}</small></div><button class="pb${w.coins>=20?' main':''}" data-lk="1">20 코인</button></div>
+  <div class="shit"><img src="${luckyPrev()}" alt=""><div class="shtx"><b>럭키 블록 5개</b><small>한 번에 5개 사기</small></div><button class="pb${w.coins>=100?' main':''}" data-lk="5">100 코인</button></div></div>`:''}
+ <div class="shlist"${shopTab==='lucky'?' style="display:none"':''}>${(shopTab==='lucky'?[]:list).map(it=>{const own=it.p===0||w.own.includes(it.id),eq=shopTab==='kart'?w.eq.k===it.id||(!w.eq.k&&it.id==='basic'):w.eq.p===it.id;
   return`<div class="shit${eq?' eq':''}"><img src="${itemPrev(it.id,shopTab==='pet')}" alt=""><div class="shtx"><b>${esc(it.n)}</b><small>${esc(it.d)}</small></div>
   ${eq?(shopTab==='pet'?`<button class="pb" data-un="1">빼기</button>`:'<span class="sheq">장착 중</span>'):own?`<button class="pb main" data-eq="${it.id}">장착</button>`:`<button class="pb${w.coins>=it.p?' main':''}" data-buy="${it.id}">${it.p} 코인</button>`}</div>`}).join('')}</div>
  <div class="btns">${back?'<button class="pb" id="shBack">◀ 카트 대기실로</button>':''}<button class="pb" id="shClose">닫기</button></div>`;
  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.st;renderShop(back)});
  el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{const it=[...KARTS,...PETS].find(x=>x.id===b.dataset.buy);if((G.wallet.coins||0)<it.p){toast(`코인이 ${it.p-G.wallet.coins}개 모자라요`);return}
   b.disabled=true;const ok=await G.buy(it.id,it.p);if(ok){toast(`${it.n}을(를) 샀어요!`);await G.equip(shopTab==='kart'?{k:it.id}:{p:it.id})}renderShop(back)});
+ el.querySelectorAll('[data-lk]').forEach(b=>b.onclick=async()=>{b.disabled=true;if(await G.buyLucky(+b.dataset.lk))toast(`럭키 블록 ${b.dataset.lk}개를 샀어요! 원블록에서 쓸 수 있어요`);renderShop(back)});
  el.querySelectorAll('[data-eq]').forEach(b=>b.onclick=async()=>{await G.equip(shopTab==='kart'?{k:b.dataset.eq}:{p:b.dataset.eq});renderShop(back)});
  el.querySelectorAll('[data-un]').forEach(b=>b.onclick=async()=>{await G.equip({p:''});renderShop(back)});
  const bk=$('shBack');if(bk)bk.onclick=()=>{closePanel();back()};$('shClose').onclick=()=>closePanel()}
@@ -3234,6 +3315,337 @@ addEventListener('resize',()=>{if(running)setTimeout(layout,60)});
 return{start,stop,openLobby,get state(){return S},get running(){return running},get MP(){return MP},enc,dec,paintAt(x,y){paint(x,y)},get grid(){return grid},WORDS}})();
 G.Draw=Draw;
 G.on('enterGame',id=>{if(id==='draw')Draw.openLobby()});
+
+// =====================================================================
+//  광장 남쪽 · 모찌 원블록 — 하늘에 블록 하나! 캐면 계속 새 블록이 나와요.
+//  블록을 모아 섬을 넓히고, 며칠 버텼는지가 순위가 돼요. 월드는 저장되고 친구를 초대할 수 있어요.
+// =====================================================================
+const OneBlock=(()=>{
+const WX=64,WY=64,WZ=64,CS=16,CX=32,CY=32,CZ=32;
+// ---------------- 블록 ----------------
+// t/s/b: 위/옆/아래 그림 번호, h: 맨손으로 캐는 시간(초), d: 나오는 물건
+const B={AIR:0,GRASS:1,DIRT:2,STONE:3,LOG:4,LEAVES:5,PLANK:6,SAND:7,COAL:8,IRON:9,GOLD:10,CRYSTAL:11,OBSIDIAN:12,ICE:13,BRICK:14,GLASS:15,LAMP:16,LUCKY:17,RAINBOW:18,CHEST:19,MELON:20,SNOW:21};
+const BD={1:{t:0,s:1,b:2,h:.6,d:'dirt'},2:{t:2,s:2,b:2,h:.5,d:'dirt'},3:{t:3,s:3,b:3,h:1.6,d:'stone'},4:{t:5,s:4,b:5,h:1.2,d:'log'},5:{t:6,s:6,b:6,h:.3,d:'leaves'},6:{t:7,s:7,b:7,h:1,d:'plank'},
+ 7:{t:8,s:8,b:8,h:.5,d:'sand'},8:{t:9,s:9,b:9,h:2,d:'coal'},9:{t:10,s:10,b:10,h:2.4,d:'iron'},10:{t:11,s:11,b:11,h:2.8,d:'gold'},11:{t:12,s:12,b:12,h:3.4,d:'crystal'},12:{t:13,s:13,b:13,h:6,d:'obsidian'},
+ 13:{t:14,s:14,b:14,h:.8,d:'ice'},14:{t:15,s:15,b:15,h:1.6,d:'brick'},15:{t:16,s:16,b:16,h:.4,d:'glass'},16:{t:17,s:17,b:17,h:.5,d:'lamp'},17:{t:18,s:18,b:18,h:.4,d:null},18:{t:19,s:19,b:19,h:.5,d:'rainbow'},
+ 19:{t:21,s:20,b:21,h:.8,d:null},20:{t:23,s:22,b:23,h:.8,d:'melon'},21:{t:24,s:24,b:2,h:.5,d:'snow'}};
+const ITEM={dirt:{n:'흙',b:2},stone:{n:'돌',b:3},log:{n:'나무',b:4},leaves:{n:'나뭇잎',b:5},plank:{n:'판자',b:6},sand:{n:'모래',b:7},coal:{n:'석탄',c:'#2a2a33'},iron:{n:'철',c:'#e8d6bd'},gold:{n:'금',c:'#ffd23f'},
+ crystal:{n:'수정',c:'#6ff3ff'},obsidian:{n:'흑요석',b:12},ice:{n:'얼음',b:13},brick:{n:'돌벽돌',b:14},glass:{n:'유리',b:15},lamp:{n:'등불',b:16},rainbow:{n:'무지개 블록',b:18},melon:{n:'수박',b:20},snow:{n:'눈',b:21},
+ stick:{n:'막대',c:'#a0703c'},pick1:{n:'나무 곡괭이',c:'#b07a45',tool:1.7},pick2:{n:'돌 곡괭이',c:'#9aa0ad',tool:2.5},pick3:{n:'철 곡괭이',c:'#e8d6bd',tool:3.5},pick4:{n:'수정 곡괭이',c:'#6ff3ff',tool:5.2},
+ boots:{n:'점프 신발',c:'#ff7ab0',pass:1},wings:{n:'깃털 날개',c:'#ffffff',pass:1},lucky:{n:'럭키 블록',b:17}};
+const RECIPES=[['plank',4,{log:1}],['stick',4,{plank:2}],['pick1',1,{plank:3,stick:2}],['pick2',1,{stone:3,stick:2}],['pick3',1,{iron:3,stick:2}],['pick4',1,{crystal:3,stick:2}],
+ ['brick',4,{stone:4}],['glass',2,{sand:2,coal:1}],['lamp',1,{glass:1,coal:1}]];
+// 원블록 단계: 캔 횟수에 따라 나오는 블록이 바뀌어요
+const PHASES=[{n:'초원',at:0,p:[['GRASS',30],['DIRT',22],['LOG',16],['LEAVES',12],['MELON',3]]},
+ {n:'숲',at:40,p:[['LOG',30],['LEAVES',18],['DIRT',12],['GRASS',10],['STONE',12],['COAL',8]]},
+ {n:'동굴',at:110,p:[['STONE',40],['COAL',16],['IRON',12],['DIRT',6],['LOG',6]]},
+ {n:'사막과 눈밭',at:200,p:[['SAND',28],['SNOW',12],['ICE',12],['STONE',14],['IRON',10],['GOLD',7]]},
+ {n:'깊은 땅속',at:300,p:[['STONE',24],['OBSIDIAN',8],['GOLD',12],['CRYSTAL',6],['IRON',14],['COAL',10]]},
+ {n:'하늘 끝',at:450,p:[['LOG',10],['STONE',14],['IRON',10],['GOLD',10],['CRYSTAL',9],['OBSIDIAN',6],['SAND',8],['GRASS',8],['ICE',6]]}];
+const phaseOf=n=>{let k=0;for(let i=0;i<PHASES.length;i++)if(n>=PHASES[i].at)k=i;return k};
+const DEF_SET={name:'모찌의 섬',mode:'survival',day:600,keep:1,perm:'build',regen:0,gift:1};
+// ---------------- 상태 ----------------
+let world=new Uint8Array(WX*WY*WZ),gl,cv,ov,o2,progW,atlasTex,atlasCv,chunks=[],running=false,raf=0,last=0,S=null;
+const idx=(x,y,z)=>(y*WZ+z)*WX+x,inW=(x,y,z)=>x>=0&&y>=0&&z>=0&&x<WX&&y<WY&&z<WZ;
+const getB=(x,y,z)=>inW(x,y,z)?world[idx(x,y,z)]:0;
+function setB(x,y,z,b){if(!inW(x,y,z))return;world[idx(x,y,z)]=b;for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const c=chunks.find(c=>c.cx===Math.floor((x+dx)/CS)&&c.cz===Math.floor((z+dz)/CS));if(c)c.dirty=true}}
+const solidB=b=>b!==0;
+const PL={x:CX+.5,y:CY+1,z:CZ+.5,vy:0,ground:false,yaw:0,pitch:-.35,face:0,walkT:0,mineT:0,mineKey:null};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// ---------------- 그림 (16×16 픽셀 타일) ----------------
+function makeAtlas(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const r=rng(11),pick=a=>a[Math.floor(r()*a.length)];
+ const tile=(i,f)=>{const ox=(i%16)*16,oy=Math.floor(i/16)*16;for(let py=0;py<16;py++)for(let px=0;px<16;px++){x.fillStyle=f(px,py);x.fillRect(ox+px,oy+py,1,1)}};
+ const dirt=()=>pick(['#8a5a34','#7d4f2c','#956540','#80542f']),stone=()=>pick(['#8d93a0','#7f8594','#979dab','#888e9c']);
+ const ore=(i,cols)=>{const sp=new Set();for(let k=0;k<5;k++){const a=2+Math.floor(r()*12),b=2+Math.floor(r()*12);for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]])sp.add((b+v)*16+a+u)}tile(i,(px,py)=>sp.has(py*16+px)?pick(cols):stone())};
+ tile(0,()=>pick(['#5fd16a','#52c45e','#6bdb73','#4fbd5a']));tile(1,(px,py)=>py<3+(px%3===0?1:0)?pick(['#5fd16a','#52c45e']):dirt());tile(2,dirt);tile(3,stone);
+ tile(4,(px)=>px%5===0?'#5e3d20':pick(['#8a5a2b','#7b4f25','#93622f']));tile(5,(px,py)=>{const d=Math.max(Math.abs(px-7.5),Math.abs(py-7.5));return d>6.5?'#7b4f25':(Math.floor(d)%2?'#c9a36a':'#b48a52')});
+ tile(6,()=>pick(['#3f9a3a','#348a30','#4aa845','#2e7d2a',r()<.1?'#1f5a1c':'#3f9a3a']));tile(7,(px,py)=>py%4===3?'#7a5328':(px+(Math.floor(py/4)%2)*8)%16===0?'#7a5328':pick(['#c08a50','#b47e46','#c9955a']));
+ tile(8,()=>pick(['#e8d49a','#dfc98c','#f0dda8','#d8c080']));ore(9,['#1e1e24','#2c2c36']);ore(10,['#e8d6bd','#c9a882']);ore(11,['#ffd23f','#e0a800']);ore(12,['#6ff3ff','#2fd0f0','#d6ffff']);
+ tile(13,(px,py)=>pick(['#2a1838','#341e46','#22122e',(px*py)%11===0?'#6a3fa0':'#2a1838']));tile(14,(px,py)=>(px===0||py===0)?'#e8f6ff':pick(['#a9d8f5','#9bd0f0','#b8e2fa']));
+ tile(15,(px,py)=>{const row=Math.floor(py/4),off=row%2?4:0;return py%4===3||(px+off)%8===7?'#5e6270':pick(['#a7acb8','#9ea3af','#b2b7c2'])});
+ tile(16,(px,py)=>px===0||py===0||px===15||py===15?'#cfe9f5':(px===py&&px>3&&px<9)?'#ffffff':'#e2f4fb');
+ tile(17,(px,py)=>{const d=Math.hypot(px-7.5,py-7.5);return px===0||py===0||px===15||py===15?'#6b4120':d<3?'#fff6c8':d<5.5?'#ffd23f':'#e0a03a'});
+ const Q=['................','................','.....xxxxxx.....','....xx....xx....','....xx....xx....','..........xx....','.........xx.....','........xx......','.......xx.......','.......xx.......','................','.......xx.......','.......xx.......','................','................','................'];
+ tile(18,(px,py)=>{if(px===0||py===0||px===15||py===15)return'#8a5a00';if(Q[py][px]==='x')return'#ffffff';return(px+py)%7===0?'#ffe46b':'#ffc81e'});
+ const RB=['#ff5a5a','#ff9a3c','#ffe14a','#5fd36a','#4fb2ff','#9a6bff'];tile(19,(px,py)=>RB[Math.floor(((px+py)/32)*6)%6]);
+ tile(20,(px,py)=>py===7||py===8?(px>=6&&px<=9?'#ffd23f':'#3a2410'):px===0||px===15?'#5e3d20':pick(['#a06a34','#93602e']));tile(21,(px,py)=>px===0||py===0||px===15||py===15?'#5e3d20':pick(['#a06a34','#93602e']));
+ tile(22,(px)=>px%4<2?'#3f8f2e':'#2c6a20');tile(23,(px,py)=>Math.hypot(px-7.5,py-7.5)<6?'#4fa83a':'#3f8f2e');tile(24,()=>pick(['#f4fbff','#e6f2fb','#ffffff']));
+ return c}
+// ---------------- WebGL ----------------
+function sh(src,ty){const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+function initGL(){if(gl)return;cv=$('obGl');gl=cv.getContext('webgl',{antialias:false,alpha:false});if(!gl)throw new Error('webgl');
+ const p=gl.createProgram();gl.attachShader(p,sh('attribute vec3 p;attribute vec2 uv;attribute float l;uniform mat4 m;uniform vec3 cam;varying vec2 vu;varying float vl,vd;void main(){gl_Position=m*vec4(p,1.);vu=uv;vl=l;vd=distance(p,cam);}',gl.VERTEX_SHADER));
+ gl.attachShader(p,sh('precision mediump float;uniform sampler2D t;uniform vec3 fc;uniform float fn,ff,br;varying vec2 vu;varying float vl,vd;void main(){vec4 c=texture2D(t,vu);float e=vl>1.2?1.:br;gl_FragColor=vec4(mix(c.rgb*min(vl,1.15)*e,fc,clamp((vd-fn)/(ff-fn),0.,1.)),1.);}',gl.FRAGMENT_SHADER));
+ gl.linkProgram(p);progW=p;atlasCv=makeAtlas();atlasTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlasCv);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ for(let cx=0;cx<WX/CS;cx++)for(let cz=0;cz<WZ/CS;cz++)chunks.push({cx,cz,buf:gl.createBuffer(),n:0,dirty:true});S_lbuf=gl.createBuffer()}
+let S_lbuf=null;
+const FACES=[[[1,0,0],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],.8],[[-1,0,0],[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],.8],[[0,1,0],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],1],[[0,-1,0],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],.5],[[0,0,1],[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],.68],[[0,0,-1],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],.68]];
+function buildChunk(c){const v=[],x0=c.cx*CS,z0=c.cz*CS;
+ for(let x=x0;x<x0+CS;x++)for(let z=z0;z<z0+CS;z++)for(let y=0;y<WY;y++){const b=world[idx(x,y,z)];if(!b)continue;const d=BD[b];if(!d)continue;
+  for(let f=0;f<6;f++){const [n,q,s0]=FACES[f],nb=getB(x+n[0],y+n[1],z+n[2]);if(nb&&nb!==B.GLASS&&nb!==B.LEAVES)continue;if(nb===b&&(b===B.GLASS))continue;
+   const t=f===2?d.t:f===3?d.b:d.s,u0=(t%16)/16+.0008,v0=Math.floor(t/16)/16+.0008,us=1/16-.0016,l=b===B.LAMP||b===B.RAINBOW||b===B.LUCKY?1.3:(x===CX&&y===CY&&z===CZ?s0*1.12:s0);
+   const uv=[[u0,v0+us],[u0,v0],[u0+us,v0],[u0+us,v0+us]];for(const k of [0,1,2,0,2,3]){const o=q[k];v.push(x+o[0],y+o[1],z+o[2],uv[k][0],uv[k][1],l)}}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,c.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);c.n=v.length/6;c.dirty=false}
+function persp(f,a,n,fa){const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]}
+function lookAt(e,c,u){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let l=Math.hypot(...z);z=z.map(v=>v/l);let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(...x);x=x.map(v=>v/l);
+ const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]}
+function mul(a,b){const r=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)r[j*4+i]+=a[k*4+i]*b[j*4+k];return r}
+function project(m,p){const x=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],y=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<=.05)return null;return[(x/w*.5+.5)*VW,(1-(y/w*.5+.5))*VH,w]}
+function ray(o,d,max){let x=Math.floor(o[0]),y=Math.floor(o[1]),z=Math.floor(o[2]);const sx=Math.sign(d[0]),sy=Math.sign(d[1]),sz=Math.sign(d[2]),tdx=Math.abs(1/d[0]),tdy=Math.abs(1/d[1]),tdz=Math.abs(1/d[2]);
+ let tx=(sx>0?x+1-o[0]:o[0]-x)*tdx,ty=(sy>0?y+1-o[1]:o[1]-y)*tdy,tz=(sz>0?z+1-o[2]:o[2]-z)*tdz,n=[0,0,0],t=0;
+ for(let i=0;i<200&&t<=max;i++){if(inW(x,y,z)&&world[idx(x,y,z)]&&t>0)return{x,y,z,n,t};if(tx<ty&&tx<tz){x+=sx;t=tx;tx+=tdx;n=[-sx,0,0]}else if(ty<tz){y+=sy;t=ty;ty+=tdy;n=[0,-sy,0]}else{z+=sz;t=tz;tz+=tdz;n=[0,0,-sz]}}return null}
+const HW=.3,PH=.9;
+function boxHit(x,y,z){for(let X=Math.floor(x-HW);X<=Math.floor(x+HW-1e-4);X++)for(let Y=Math.floor(y);Y<=Math.floor(y+PH-1e-4);Y++)for(let Z=Math.floor(z-HW);Z<=Math.floor(z+HW-1e-4);Z++)if(solidB(getB(X,Y,Z)))return true;return false}
+function moveBody(e,dx,dy,dz){let hit=false;e.x+=dx;if(boxHit(e.x,e.y,e.z)){e.x-=dx;hit=true}e.z+=dz;if(boxHit(e.x,e.y,e.z)){e.z-=dz;hit=true}
+ if(dy){e.ground=false;e.y+=dy;if(boxHit(e.x,e.y,e.z)){if(dy<0){e.y=Math.floor(e.y)+1;e.ground=true}else e.y-=dy;e.vy=0}}return hit}
+
+// ---------------- 월드 만들기 · 저장 ----------------
+function freshWorld(set){world=new Uint8Array(WX*WY*WZ);world[idx(CX,CY,CZ)]=B.GRASS;
+ const inv={};if(set.mode==='creative'){for(const k in ITEM)if(ITEM[k].b&&k!=='lucky')inv[k]=999;inv.pick4=1}else if(set.gift){inv.dirt=10;inv.pick1=1}
+ return{set:{...DEF_SET,...set},inv,mined:0,t:set.day*.05,pos:[CX+.5,CY+1,CZ+.5],order:Object.keys(inv)}}
+function packWorld(){const out=[];let i=0;const n=world.length;while(i<n){const v=world[i];let k=1;while(i+k<n&&world[i+k]===v&&k<65535)k++;out.push(v,k&255,k>>8);i+=k}
+ let s='';for(let j=0;j<out.length;j+=8192)s+=String.fromCharCode.apply(null,out.slice(j,j+8192));return btoa(s)}
+function unpackWorld(b64){const s=atob(b64),w=new Uint8Array(WX*WY*WZ);let p=0;for(let j=0;j+2<s.length&&p<w.length;j+=3){const v=s.charCodeAt(j),k=s.charCodeAt(j+1)|(s.charCodeAt(j+2)<<8);w.fill(v,p,Math.min(w.length,p+k));p+=k}return w}
+function snapshot(){return{v:1,w:packWorld(),set:S.set,inv:S.inv,order:S.order,mined:S.mined,t:Math.round(S.t),pos:[+PL.x.toFixed(2),+PL.y.toFixed(2),+PL.z.toFixed(2)],seq:MP.seq,boots:S.boots|0,wings:S.wings|0}}
+const LOCAL_KEY='mochi_ob_local';
+const loggedIn=()=>NET.mode==='ws'&&G.account&&G.account.key&&!G.guest;
+function localWorlds(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')||{}}catch(e){return{}}}
+function api(path,body,ms){const base=(typeof wsBase==='function'&&wsBase())||'';return withTimeout(fetch(base+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),ms||20000).then(async r=>{let d=null;try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(String((d&&d.error)||r.status));e.code=(d&&d.error)||r.status;throw e}return d})}
+async function listWorlds(){if(loggedIn()){try{return await api('/api/world/list',{id:G.account.id,key:G.account.key})}catch(e){toast('월드 목록을 불러오지 못했어요');return[]}}
+ const L=localWorlds();return Object.entries(L).map(([code,w])=>({code,name:w.set&&w.set.name||'월드',t:w.saved||0,local:1,day:Math.floor((w.t||0)/((w.set&&w.set.day)||600))+1}))}
+let saving=false;
+async function save(quiet){if(!S||!S.owner||saving)return;saving=true;const data=snapshot();S.savedSeq=MP.seq;
+ try{if(S.code&&!S.code.startsWith('local')&&loggedIn()){await api('/api/world/save',{id:G.account.id,key:G.account.key,code:S.code,name:S.set.name,day:dayNo(),data:JSON.stringify(data)},30000)}
+  else{const L=localWorlds();L[S.code]={...data,saved:Date.now()};try{localStorage.setItem(LOCAL_KEY,JSON.stringify(L))}catch(e){if(!quiet)toast('기기 저장 공간이 부족해요')}}
+  S.lastSave=Date.now();if(!quiet)toast('월드를 저장했어요')}catch(e){if(!quiet)toast('저장하지 못했어요. 잠시 뒤 다시 저장해요')}finally{saving=false}}
+async function createWorld(set){const st=freshWorld(set);if(loggedIn()){try{world=new Uint8Array(WX*WY*WZ);world[idx(CX,CY,CZ)]=B.GRASS;const tmpS=S;S={...st,owner:true};
+   const r=await api('/api/world/save',{id:G.account.id,key:G.account.key,name:set.name,day:1,data:JSON.stringify({...snapshot()})},30000);S=tmpS;return r.code}catch(e){S=null;toast(e.code==='max'?'월드는 3개까지 만들 수 있어요':'월드를 만들지 못했어요');return null}}
+ const L=localWorlds();const codes=Object.keys(L);if(codes.length>=3){toast('월드는 3개까지 만들 수 있어요');return null}let k=1;while(L['local'+k])k++;const code='local'+k;
+ world=new Uint8Array(WX*WY*WZ);world[idx(CX,CY,CZ)]=B.GRASS;const tmpS=S;S={...st,owner:true};MP.seq=0;L[code]={...snapshot(),saved:Date.now()};S=tmpS;localStorage.setItem(LOCAL_KEY,JSON.stringify(L));return code}
+async function loadWorld(code){if(code.startsWith('local')){const w=localWorlds()[code];if(!w)throw new Error('none');return{data:w,owner:true}}
+ const r=await api('/api/world/load?code='+encodeURIComponent(code),null,30000);return{data:JSON.parse(r.data),owner:loggedIn()&&r.o===G.account.id,ownerNick:r.on,name:r.name}}
+async function deleteWorld(code){if(code.startsWith('local')){const L=localWorlds();delete L[code];localStorage.setItem(LOCAL_KEY,JSON.stringify(L));return}await api('/api/world/delete',{id:G.account.id,key:G.account.key,code})}
+
+// ---------------- 게임 ----------------
+const dayNo=()=>Math.floor(S.t/S.set.day)+1;
+function nextBlock(){const ph=PHASES[phaseOf(S.mined)],r=Math.random();if(r<.035&&S.mined>3)return B.CHEST;let tot=0;for(const [,w] of ph.p)tot+=w;let k=Math.random()*tot;for(const [n,w] of ph.p){k-=w;if(k<=0)return B[n]}return B.DIRT}
+function addInv(k,n){if(!ITEM[k])return;S.inv[k]=(S.inv[k]||0)+n;if(!S.order.includes(k))S.order.push(k);if(k==='boots')S.boots=1;if(k==='wings')S.wings=1}
+function takeInv(k,n){if(S.set.mode==='creative'&&ITEM[k].b)return true;if((S.inv[k]||0)<n)return false;S.inv[k]-=n;if(S.inv[k]<=0){delete S.inv[k];S.order=S.order.filter(o=>o!==k)}return true}
+const toolMul=()=>{let m=1;for(const k of ['pick1','pick2','pick3','pick4'])if(S.inv[k])m=Math.max(m,ITEM[k].tool);return m};
+function chestLoot(){const ph=phaseOf(S.mined),pool=[['dirt',4],['plank',4],['stick',3],['coal',3],['sand',4],['iron',2+ph],['gold',1+ph],['glass',3],['leaves',4]];if(ph>=2)pool.push(['crystal',1]);
+ const got=[];for(let i=0;i<3;i++){const [k,n]=pool[Math.floor(Math.random()*pool.length)];const c=1+Math.floor(Math.random()*n);addInv(k,c);got.push(`${ITEM[k].n} ${c}`)}return got.join(', ')}
+// 럭키 블록에서 나오는 것 (임시 — 나중에 새로 정할 거예요)
+const LUCKY_LOOT=[['crystal',3,'수정 3개'],['gold',6,'금 6개'],['rainbow',8,'무지개 블록 8개'],['lamp',4,'등불 4개'],['boots',1,'점프 신발 (더 높이 뛰어요)'],['wings',1,'깃털 날개 (천천히 떨어져요)'],['pick3',1,'철 곡괭이']];
+function luckyLoot(){const [k,n,txt]=LUCKY_LOOT[Math.floor(Math.random()*LUCKY_LOOT.length)];addInv(k,n);return txt}
+function edit(x,y,z,b,fromHost){setB(x,y,z,b);if(MP.on&&MP.host){MP.log.push([++MP.seq,x,y,z,b]);if(MP.log.length>50)MP.log.shift()}else if(!MP.on)MP.seq++;
+ if(x===CX&&y===CY&&z===CZ&&b===0&&(!MP.on||MP.host))S.regen=S.set.regen?.5:.05}
+function canEdit(){return!MP.on||MP.host||S.set.perm==='build'}
+function mineDone(x,y,z){const b=getB(x,y,z),d=BD[b];if(!d)return;const center=x===CX&&y===CY&&z===CZ;
+ if(MP.on&&!MP.host)req(x,y,z,0);edit(x,y,z,0);burst(x+.5,y+.5,z+.5,b);
+ if(b===B.CHEST){const t=chestLoot();floatT(x+.5,y+1,z+.5,'상자: '+t,'#ffe08a');toast('상자에서 '+t+' 얻었어요')}
+ else if(b===B.LUCKY){const t=luckyLoot();floatT(x+.5,y+1,z+.5,'럭키! '+t,'#ffd23f');showDialog('럭키 블록!',`${t}이(가) 나왔어요!\n(럭키 블록에서 나오는 물건은 나중에 더 생길 거예요)`,[{label:'좋아요',main:true}])}
+ else if(d.d){const extra=b===B.LEAVES&&Math.random()<.15?'stick':null;addInv(d.d,1);if(extra)addInv(extra,1);floatT(x+.5,y+1,z+.5,`+1 ${ITEM[d.d].n}`,'#ffffff')}
+ if(center){S.mined++;const ph=phaseOf(S.mined);if(ph!==S.ph){S.ph=ph;banner(`새 단계: ${PHASES[ph].n}`,'원블록에서 새로운 블록이 나와요!')}}}
+function placeAt(tg){if(!tg||!tg.block)return;const k=S.order[S.sel];if(!k||!ITEM[k]||!ITEM[k].b){if(k&&ITEM[k])toast(`${ITEM[k].n}은(는) 놓을 수 없어요`);return}
+ const b=tg.block,x=b.x+b.n[0],y=b.y+b.n[1],z=b.z+b.n[2];if(!inW(x,y,z)||getB(x,y,z))return;
+ if(x+1>PL.x-HW&&x<PL.x+HW&&z+1>PL.z-HW&&z<PL.z+HW&&y+1>PL.y&&y<PL.y+PH)return;
+ if(!canEdit()){toast('이 서버는 구경만 할 수 있어요');return}
+ if(k==='lucky'){if((G.wallet&&G.wallet.lucky||0)<=0){toast('럭키 블록이 없어요. 광장 상점에서 20코인에 살 수 있어요');return}G.useLucky&&G.useLucky();}
+ else if(!takeInv(k,1))return;
+ if(MP.on&&!MP.host)req(x,y,z,ITEM[k].b);edit(x,y,z,ITEM[k].b)}
+function craft(i){const [k,n,cost]=RECIPES[i];for(const [c,m] of Object.entries(cost))if((S.inv[c]||0)<m){toast('재료가 모자라요');return false}for(const [c,m] of Object.entries(cost))takeInv(c,m);addInv(k,n);toast(`${ITEM[k].n} ${n}개를 만들었어요`);return true}
+function banner(a,b){S.banner={a,b,t:2.8}}
+function floatT(x,y,z,text,col){S.fl.push({x,y,z,text,col,t:0})}
+function burst(x,y,z,b){const d=BD[b],t=d?d.s:3,c=atlasCv.getContext('2d').getImageData((t%16)*16+7,Math.floor(t/16)*16+7,1,1).data;for(let i=0;i<8;i++)S.parts.push({x,y,z,vx:(Math.random()-.5)*4,vy:2+Math.random()*3,vz:(Math.random()-.5)*4,t:0,c:`rgb(${c[0]},${c[1]},${c[2]})`})}
+
+// ---------------- 입력 · 움직이기 ----------------
+let input={mine:false,tap:false,jump:false,aim:null},fp=false,VW=0,VH=0,dpr=1;
+function camVec(){const cp=Math.cos(PL.pitch);return[cp*Math.sin(PL.yaw),Math.sin(PL.pitch),cp*Math.cos(PL.yaw)]}
+function camera(){const f=camVec(),tgt=[PL.x,PL.y+.78,PL.z];if(fp)return{eye:tgt,f,dist:0};let dist=4.2;for(let d=.3;d<=4.2;d+=.1){if(solidB(getB(Math.floor(tgt[0]-f[0]*d),Math.floor(tgt[1]-f[1]*d),Math.floor(tgt[2]-f[2]*d)))){dist=Math.max(.35,d-.25);break}}
+ return{eye:[tgt[0]-f[0]*dist,tgt[1]-f[1]*dist,tgt[2]-f[2]*dist],f,dist}}
+function aimDir(cam){if(!input.aim)return cam.f;const f=cam.f,a=VW/VH,t=Math.tan(1.15/2),nx=(input.aim.x/VW)*2-1,ny=1-(input.aim.y/VH)*2;let r=[-f[2],0,f[0]];const rl=Math.hypot(r[0],r[2])||1;r=[r[0]/rl,0,r[2]/rl];
+ const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];const d=[f[0]+r[0]*nx*t*a+u[0]*ny*t,f[1]+r[1]*nx*t*a+u[1]*ny*t,f[2]+r[2]*nx*t*a+u[2]*ny*t];const l=Math.hypot(...d);return d.map(v=>v/l)}
+function target(cam){const d=aimDir(cam),r=ray(cam.eye,d,9);if(!r)return null;if(Math.hypot(r.x+.5-PL.x,r.y+.5-PL.y-.7,r.z+.5-PL.z)>5.4)return null;return{block:r}}
+function playerStep(dt,cam){if(G.paused)return;const f=[Math.sin(PL.yaw),0,Math.cos(PL.yaw)],R=[-Math.cos(PL.yaw),0,Math.sin(PL.yaw)];
+ let mx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joy.x,mz=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-joy.y;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
+ const sp=4.3,wx=(R[0]*mx+f[0]*mz)*sp,wz=(R[2]*mx+f[2]*mz)*sp;if(ml>.1){PL.face=Math.atan2(wx,wz);PL.walkT+=dt}else PL.walkT=0;
+ if(input.jump){input.jumpT=.25;input.jump=false}input.jumpT=(input.jumpT||0)-dt;if((keys[' ']||input.jumpT>0)&&PL.ground){PL.vy=S.boots?10:7.6;PL.ground=false;input.jumpT=0}
+ // 가장자리에서 떨어지지 않게 (웅크리기처럼): 가만히 아래 블록이 없으면 멈춰요
+ const ox=PL.x,oz=PL.z;const hit=moveBody(PL,wx*dt,0,wz*dt);
+ if(PL.ground&&!keys[' ']&&S.set.mode!=='creative'&&safeEdge&&!boxHit(PL.x,PL.y-.05,PL.z)&&!solidUnder(PL.x,PL.y,PL.z)){PL.x=ox;PL.z=oz}
+ if(hit&&PL.ground&&ml>.1&&!boxHit(PL.x+wx*.12,PL.y+1.05,PL.z+wz*.12)){PL.vy=7.6;PL.ground=false}
+ const g=S.wings&&PL.vy<0?9:22;PL.vy=Math.max(S.wings?-4:-26,PL.vy-g*dt);moveBody(PL,0,PL.vy*dt,0);
+ if(PL.y<-8){respawn()}
+ const tg=target(cam);S.tg=tg;
+ if(input.tap){input.tap=false;placeAt(tg)}
+ if(input.mine||keys['f']){if(tg){const b=tg.block,bt=getB(b.x,b.y,b.z),d=BD[bt],key=b.x+','+b.y+','+b.z;if(d){if(!canEdit()){if(!S.noT||S.noT<=0){toast('이 서버는 구경만 할 수 있어요');S.noT=2}}else{if(PL.mineKey!==key){PL.mineKey=key;PL.mineT=0}PL.mineT+=dt*(S.set.mode==='creative'?20:toolMul());if(PL.mineT>=d.h){mineDone(b.x,b.y,b.z);PL.mineT=0;PL.mineKey=null}}}}}
+ else{PL.mineT=0;PL.mineKey=null}S.noT=(S.noT||0)-dt}
+let safeEdge=true;
+function solidUnder(x,y,z){for(const dy of [.05,1.05])for(const dx of [-HW,HW])for(const dz of [-HW,HW])if(getB(Math.floor(x+dx),Math.floor(y-dy),Math.floor(z+dz)))return true;return false}
+function respawn(){let y=CY+1;while(getB(CX,y,CZ)&&y<WY-2)y++;Object.assign(PL,{x:CX+.5,y,z:CZ+.5,vy:0});
+ if(S.set.mode==='survival'&&!S.set.keep){S.inv={};S.order=[];toast('떨어져서 가진 물건을 모두 잃었어요');}else toast('떨어졌어요! 원블록 위로 돌아왔어요')}
+function step(dt){if(!MP.on||MP.host){S.t+=dt}else S.t+=dt;
+ const d=dayNo();if(d!==S.day){if(S.day&&d>S.day){banner(`${d}일째`,'하루가 지났어요!');if(S.set.mode==='survival'&&G.rec)G.rec('oneblock',d,S.set.name);if(S.owner)save(true)}S.day=d}
+ if(S.regen>0){S.regen-=dt;if(S.regen<=0&&!getB(CX,CY,CZ)){const insideP=Math.abs(PL.x-(CX+.5))<.8&&PL.y>CY-.9&&PL.y<CY+1&&Math.abs(PL.z-(CZ+.5))<.8;if(insideP)PL.y=CY+1.01;edit(CX,CY,CZ,nextBlock())}}
+ for(const p of S.parts){p.t+=dt;p.vy-=14*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}S.parts=S.parts.filter(p=>p.t<.8);
+ for(const f of S.fl)f.t+=dt;S.fl=S.fl.filter(f=>f.t<1.4);if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
+ if(S.owner&&Date.now()-(S.lastSave||0)>(MP.on?15000:45000))save(true)}
+
+// ---------------- 그리기 ----------------
+function resize(){VW=G.rot?innerHeight:innerWidth;VH=G.rot?innerWidth:innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);cv.style.width=VW+'px';cv.style.height=VH+'px';ov.width=cv.width;ov.height=cv.height;ov.style.width=VW+'px';ov.style.height=VH+'px'}
+function skyCol(){const ph=(S.t/S.set.day)%1,day=Math.max(0,Math.min(1,Math.cos((ph-.2)*Math.PI*2)*1.6+.6)),k=1-day;return{fc:[.56*(1-k)+.06*k,.8*(1-k)+.07*k,.96*(1-k)+.18*k],br:.45+.55*(1-k),night:k>.6}}
+function draw(cam){const sk=skyCol();gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...sk.fc,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+ const proj=persp(1.15,VW/VH,.08,120),view=lookAt(cam.eye,[cam.eye[0]+cam.f[0],cam.eye[1]+cam.f[1],cam.eye[2]+cam.f[2]],[0,1,0]),m=mul(proj,view);S.mvp=m;
+ gl.useProgram(progW);const U=n=>gl.getUniformLocation(progW,n);gl.uniformMatrix4fv(U('m'),false,m);gl.uniform3fv(U('cam'),cam.eye);gl.uniform3fv(U('fc'),sk.fc);gl.uniform1f(U('fn'),40);gl.uniform1f(U('ff'),95);gl.uniform1f(U('br'),sk.br);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(U('t'),0);const ap=gl.getAttribLocation(progW,'p'),au=gl.getAttribLocation(progW,'uv'),al=gl.getAttribLocation(progW,'l');
+ gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(au);gl.enableVertexAttribArray(al);
+ for(const c of chunks){if(c.dirty)buildChunk(c);if(!c.n)continue;gl.bindBuffer(gl.ARRAY_BUFFER,c.buf);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(au,2,gl.FLOAT,false,24,12);gl.vertexAttribPointer(al,1,gl.FLOAT,false,24,20);gl.drawArrays(gl.TRIANGLES,0,c.n)}
+ gl.disableVertexAttribArray(ap);gl.disableVertexAttribArray(au);gl.disableVertexAttribArray(al);
+ // 조준 테두리
+ if(S.tg){const b=S.tg.block,e=.004,X=b.x-e,Y=b.y-e,Z=b.z-e,W=1+2*e;const P=[[0,0,0],[1,0,0],[1,0,0],[1,0,1],[1,0,1],[0,0,1],[0,0,1],[0,0,0],[0,1,0],[1,1,0],[1,1,0],[1,1,1],[1,1,1],[0,1,1],[0,1,1],[0,1,0],[0,0,0],[0,1,0],[1,0,0],[1,1,0],[1,0,1],[1,1,1],[0,0,1],[0,1,1]];
+  const Pv=G.Vox.prog(gl);gl.useProgram(Pv.p);gl.uniformMatrix4fv(Pv.m,false,m);gl.uniformMatrix4fv(Pv.w,false,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);gl.uniform3fv(Pv.cam,cam.eye);gl.uniform3fv(Pv.fc,sk.fc);gl.uniform1f(Pv.fn,999);gl.uniform1f(Pv.ff,1000);gl.uniform1f(Pv.ta,0);gl.uniform3fv(Pv.tint,[0,0,0]);
+  gl.bindBuffer(gl.ARRAY_BUFFER,S_lbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P.flatMap(p=>[X+p[0]*W,Y+p[1]*W,Z+p[2]*W,0,0,0])),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(Pv.ap);gl.enableVertexAttribArray(Pv.ac);
+  gl.vertexAttribPointer(Pv.ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(Pv.ac,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.LINES,0,P.length);gl.disableVertexAttribArray(Pv.ap);gl.disableVertexAttribArray(Pv.ac)}
+ // 모찌들 (3D)
+ const mo=[];const bob=PL.walkT?Math.abs(Math.sin(PL.walkT*10))*.06:0;if(cam.dist>1.2)mo.push({x:PL.x,y:PL.y+bob,z:PL.z,yaw:PL.face,body:P.body||'#fff4e2'});
+ for(const r of MP.peers.values()){if(r.x==null)continue;mo.push({x:r.x,y:r.y+(r.wk?Math.abs(Math.sin(performance.now()/100))*.06:0),z:r.z,yaw:r.face,body:r.body})}
+ // 부서지는 조각 (작은 블록)
+ G.Vox.drawMochis(gl,m,cam.eye,[sk.fc,40,95],mo);
+ overlay(m,sk)}
+function overlay(m,sk){const x=o2;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,VW,VH);x.textAlign='center';
+ for(const p of S.parts){const s=project(m,[p.x,p.y,p.z]);if(!s||s[2]>25)continue;const r=Math.max(2,10/s[2]);x.fillStyle=p.c;x.fillRect(s[0]-r/2,s[1]-r/2,r,r)}
+ x.font='700 11px Galmuri11,system-ui,sans-serif';for(const r of MP.peers.values()){if(r.x==null)continue;const s=project(m,[r.x,r.y+1.3,r.z]);if(!s||s[2]>40)continue;const w=x.measureText(r.nick).width+10;x.fillStyle='rgba(16,14,34,.8)';x.fillRect(s[0]-w/2,s[1]-13,w,15);x.fillStyle='#fff';x.fillText(r.nick,s[0],s[1]-2)}
+ {const s=project(m,[CX+.5,CY+1.6,CZ+.5]);if(s&&s[2]<30&&getB(CX,CY,CZ)){x.font='700 10px Galmuri11,system-ui,sans-serif';const t='원블록';const w=x.measureText(t).width+10;x.fillStyle='rgba(16,14,34,.6)';x.fillRect(s[0]-w/2,s[1]-12,w,14);x.fillStyle='#ffe08a';x.fillText(t,s[0],s[1]-2)}}
+ x.font='700 13px Galmuri11,system-ui,sans-serif';for(const f of S.fl){const s=project(m,[f.x,f.y+f.t*.8,f.z]);if(!s)continue;x.globalAlpha=Math.max(0,1-f.t/1.4);x.lineWidth=3;x.strokeStyle='#100e22';x.strokeText(f.text,s[0],s[1]);x.fillStyle=f.col;x.fillText(f.text,s[0],s[1])}x.globalAlpha=1;
+ const cx=input.aim?input.aim.x:VW/2,cy=input.aim?input.aim.y:VH/2,tg=S.tg;x.fillStyle=tg?'#fff':'rgba(255,255,255,.55)';x.fillRect(cx-1,cy-8,2,16);x.fillRect(cx-8,cy-1,16,2);
+ if(PL.mineKey&&tg){const d=BD[getB(tg.block.x,tg.block.y,tg.block.z)];if(d){x.strokeStyle='#ffe08a';x.lineWidth=3;x.beginPath();x.arc(cx,cy,14,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,PL.mineT/d.h));x.stroke()}}
+ if(S.banner){x.globalAlpha=Math.min(1,S.banner.t*2);x.font='700 26px Galmuri11,system-ui,sans-serif';x.lineWidth=5;x.strokeStyle='#100e22';x.strokeText(S.banner.a,VW/2,VH*.3);x.fillStyle='#ffe08a';x.fillText(S.banner.a,VW/2,VH*.3);
+  x.font='700 13px Galmuri11,system-ui,sans-serif';x.lineWidth=4;x.strokeText(S.banner.b,VW/2,VH*.3+24);x.fillStyle='#fff';x.fillText(S.banner.b,VW/2,VH*.3+24);x.globalAlpha=1}
+ if(sk.night){x.font='700 11px Galmuri11,system-ui,sans-serif';x.fillStyle='rgba(200,210,255,.8)';x.fillText('밤이에요',VW/2,(window.__sat||0)+20)}}
+let hotSig='';const icons={};
+function icon(k){if(icons[k])return icons[k];const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');const it=ITEM[k];
+ if(it.b){const t=BD[it.b].s;x.drawImage(atlasCv,(t%16)*16,Math.floor(t/16)*16,16,16,0,0,16,16)}
+ else if(k.startsWith('pick')){x.fillStyle='#7a4a24';for(let i=0;i<9;i++)x.fillRect(4+i,12-i,2,2);x.fillStyle=it.c;x.fillRect(3,2,10,3);x.fillRect(2,4,3,3);x.fillRect(11,4,3,3)}
+ else if(k==='stick'){x.fillStyle=it.c;for(let i=0;i<10;i++)x.fillRect(3+i,13-i,2,2)}
+ else if(k==='boots'){x.fillStyle=it.c;x.fillRect(3,4,5,8);x.fillRect(3,10,10,4);x.fillStyle='#fff';x.fillRect(3,12,10,1)}
+ else if(k==='wings'){x.fillStyle='#fff';x.fillRect(2,4,5,8);x.fillRect(9,4,5,8);x.fillStyle='#cfd6e6';x.fillRect(2,10,5,2);x.fillRect(9,10,5,2)}
+ else{x.fillStyle='#1d1b2e';x.fillRect(4,4,8,8);x.fillStyle=it.c||'#fff';x.fillRect(5,5,6,6);x.fillStyle='rgba(255,255,255,.6)';x.fillRect(5,5,2,2)}
+ return icons[k]=c.toDataURL()}
+function hud(){const lk=(G.wallet&&G.wallet.lucky)||0;if(lk>0){if(!S.order.includes('lucky'))S.order.push('lucky')}else S.order=S.order.filter(k=>k!=='lucky');
+ const list=S.order.slice(0,9);if(S.sel>=list.length)S.sel=Math.max(0,list.length-1);const cnt=k=>k==='lucky'?lk:S.set.mode==='creative'&&ITEM[k].b?'∞':S.inv[k]||0;
+ const sig=list.map(k=>k+cnt(k)).join()+'|'+S.sel;if(sig!==hotSig){hotSig=sig;const el=$('obInv');el.innerHTML=list.map((k,i)=>`<button class="hs${i===S.sel?' on':''}" data-s="${i}"><img src="${icon(k)}" alt="">${i===S.sel?`<span class="hn">${ITEM[k].n}</span>`:''}<b>${cnt(k)}</b></button>`).join('')||'<span style="color:#cfd6e6;font-size:12px;padding:10px">원블록을 꾹 눌러 캐 보세요!</span>'}
+ const ph=phaseOf(S.mined),nx=PHASES[ph+1];$('obDay').textContent=`${dayNo()}일째`;$('obPh').textContent=`${PHASES[ph].n} · 캔 횟수 ${S.mined}${nx?` (다음 ${nx.at})`:''}`;
+ $('obWho').textContent=`${S.set.name}${S.set.mode==='creative'?' · 크리에이티브':''}${MP.on?` · 함께 ${MP.peers.size+1}명`:''}`}
+
+// ---------------- 가방 · 제작 ----------------
+function openBag(){openPanel('obbag','가방 · 제작','<div id="obbb"></div>',renderBag)}
+function renderBag(){const el=$('obbb');if(!el)return;const keys2=Object.keys(S.inv).filter(k=>S.inv[k]>0);
+ el.innerHTML=`<div class="sec">가진 것</div><div class="obgrid">${keys2.map(k=>`<div class="obit"><img src="${icon(k)}" alt=""><span>${ITEM[k].n}</span><b>${S.set.mode==='creative'&&ITEM[k].b?'∞':S.inv[k]}</b></div>`).join('')||'<p class="txt">아직 없어요.</p>'}</div>
+ <p class="txt" style="font-size:12px;opacity:.8">곡괭이는 가방에 있으면 자동으로 써요. 가장 좋은 곡괭이로 빨리 캐요.${S.boots?' · 점프 신발 착용 중':''}${S.wings?' · 깃털 날개 착용 중':''}</p>
+ <div class="sec">만들기</div><div class="obrec">${RECIPES.map(([k,n,c],i)=>{const ok=Object.entries(c).every(([a,b])=>(S.inv[a]||0)>=b);return`<button class="pb${ok?' main':''}" data-r="${i}"><img src="${icon(k)}" alt=""><span>${ITEM[k].n} ${n}개<small>${Object.entries(c).map(([a,b])=>ITEM[a].n+' '+b).join(' + ')}</small></span></button>`}).join('')}</div>`;
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{craft(+b.dataset.r);renderBag()})}
+
+// ---------------- 친구와 같이 (서버) ----------------
+const MP={on:false,host:false,room:null,hostPeer:'',seq:0,log:[],rq:[],rseq:0,peers:new Map(),unsub:null,sendT:0,ap:{},code:''};
+const clean=v=>String(v==null?'':v).replace(/[\u0000-\u001f<>&"']/g,'').slice(0,12);
+const BODIES=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7'];
+function req(x,y,z,b){MP.rq.push([++MP.rseq,x,y,z,b]);if(MP.rq.length>30)MP.rq.shift();MP.sendT=0}
+function mpPeer(p){const s=p.presence||{},o=s.ob;if(!o)return;let r=MP.peers.get(p.peer);if(!r){r={x:null,nick:'모찌',body:BODIES[MP.peers.size%BODIES.length]};MP.peers.set(p.peer,r);if(MP.host){toast(`${clean(s.n)||'모찌'}님이 들어왔어요`);save(true)}}
+ r.nick=clean(s.n)||'모찌';if(Array.isArray(o.p)){r.tx=o.p[0]/20;r.ty=o.p[1]/20;r.tz=o.p[2]/20;r.face=o.p[3]/100;r.wk=!!o.w;if(r.x==null){r.x=r.tx;r.y=r.ty;r.z=r.tz}}
+ const ap=MP.ap[p.peer]||(MP.ap[p.peer]={r:0});
+ if(MP.host&&Array.isArray(o.r)&&S.set.perm==='build')for(const e of o.r){if(!Array.isArray(e)||e[0]<=ap.r)continue;ap.r=e[0];const [,x,y,z,b]=e;if(!inW(x,y,z)||!(b===0||BD[b]))continue;if(b===B.CHEST||b===B.LUCKY&&false)continue;edit(x,y,z,b)}
+ if(!MP.host&&p.peer===MP.hostPeer){if(typeof o.t==='number'&&Math.abs(o.t-S.t)>3)S.t=o.t;if(Array.isArray(o.e)){const first=o.e.length?o.e[0][0]:0;if(S.snapSeq!=null&&first>S.snapSeq+1&&!S.reloading){S.reloading=true;reloadFromServer()}
+  for(const e of o.e){if(!Array.isArray(e)||e[0]<=MP.seq)continue;MP.seq=e[0];const [,x,y,z,b]=e;if(inW(x,y,z))setB(x,y,z,b)}}}}
+async function reloadFromServer(){try{const r=await loadWorld(MP.code);world=unpackWorld(r.data.w);for(const c of chunks)c.dirty=true;MP.seq=r.data.seq||0;S.snapSeq=MP.seq}catch(e){}S.reloading=false}
+function mpTick(dt){if(!MP.on)return;for(const r of MP.peers.values()){if(r.x==null)continue;const k=Math.min(1,dt*10);r.x+=(r.tx-r.x)*k;r.y+=(r.ty-r.y)*k;r.z+=(r.tz-r.z)*k}
+ MP.sendT-=dt;if(MP.sendT>0)return;MP.sendT=.12;const o={p:[Math.round(PL.x*20),Math.round(PL.y*20),Math.round(PL.z*20),Math.round(PL.face*100)],w:PL.walkT?1:0};
+ if(MP.host){o.e=MP.log;o.t=Math.round(S.t)}else o.r=MP.rq;MP.room.presence({n:G.settings.nick||'모찌',ob:o}).catch(()=>{})}
+function mpOpen(room,host,hostPeer,code){Object.assign(MP,{on:true,host,room,hostPeer,code,log:[],rq:[],rseq:0,peers:new Map(),ap:{},sendT:0});
+ MP.unsub=room.onPeers(ch=>{for(const p of ch.left){const r=MP.peers.get(p.peer);if(r){toast(`${r.nick}님이 나갔어요`);MP.peers.delete(p.peer)}if(!MP.host&&p.peer===MP.hostPeer&&running)showDialog('서버가 닫혔어요','방장이 나가서 서버가 닫혔어요.',[{label:'광장으로',main:true,fn:()=>stop()}])}
+  for(const p of [...ch.joined,...ch.updated]){if(p.isMe&&p.sameTab||p.kind!=='viewer')continue;mpPeer(p)}},()=>{})}
+function mpClose(){if(MP.unsub)try{MP.unsub()}catch(e){}if(MP.room)MP.room.leave().catch(()=>{});Object.assign(MP,{on:false,host:false,room:null,peers:new Map()});if(NET.room)NET.room.presence({obi:null}).catch(()=>{})}
+const canOnline=()=>!!(NET.room&&NET.on&&!G.guest&&typeof NET.room.join==='function'&&loggedIn());
+async function openServer(){if(!S||!S.owner)return;if(MP.on){invite();return}if(!canOnline()){toast('서버를 열려면 Render 게임 링크에서 로그인해야 해요');return}if(S.code.startsWith('local')){toast('이 월드는 이 기기에만 저장된 월드라 서버를 열 수 없어요');return}
+ await save(true);try{const room=await NET.room.join('ob-'+S.code);mpOpen(room,true,'',S.code);MP.seq=S.savedSeq||MP.seq;invite();$('obSrv').textContent='초대';toast('서버를 열었어요! 친구가 들어올 수 있어요')}catch(e){toast('서버를 열지 못했어요')}}
+function invite(){if(!MP.on||!MP.host)return;if(NET.room)NET.room.presence({obi:{c:S.code,n:S.set.name,h:G.settings.nick||'모찌',t:Date.now()}}).catch(()=>{});
+ showDialog('친구 초대',`광장에 있는 친구들에게 초대장을 보냈어요!\n친구가 원블록 포탈에 들어가서 "친구 서버"에서 고르거나, 아래 코드를 입력해도 들어와요.\n\n서버 코드: ${S.code}`,[{label:'확인',main:true}])}
+
+// ---------------- 입장 화면 · 설정 탭 ----------------
+let tab='main',newSet={...DEF_SET};
+function openLobby(){openPanel('oblobby','모찌 원블록','<div id="oblb">불러오는 중…</div>',renderLobby)}
+async function renderLobby(){const el=$('oblb');if(!el)return;const ws=await listWorlds();if(!$('oblb'))return;const on=canOnline();
+ const open=on?NET.room.peers().filter(p=>p.presence&&p.presence.obi&&p.presence.obi.c&&Date.now()-(+p.presence.obi.t||0)<6*3600e3&&!(p.isMe&&p.sameTab)):[];
+ el.innerHTML=`<p class="txt">하늘에 떠 있는 블록 하나에서 시작해요. 원블록을 캐면 계속 새 블록이 나오고, 캔 횟수가 늘면 새 단계가 열려요.<br>블록으로 섬을 넓히며 며칠을 버텼는지가 <b>순위</b>가 돼요.</p>
+ <div class="sec">내 월드 (${ws.length}/3)</div>${ws.map(w=>`<div class="obw"><div><b>${esc(w.name)}</b><small>${w.day?w.day+'일째 · ':''}${w.local?'이 기기에 저장':'서버에 저장'}</small></div><div class="obwb"><button class="pb main" data-play="${esc(w.code)}">혼자 하기</button>${!w.local&&on?`<button class="pb" data-open="${esc(w.code)}">친구 초대하고 열기</button>`:''}<button class="pb" data-del="${esc(w.code)}">삭제</button></div></div>`).join('')||'<p class="txt" style="opacity:.75">아직 월드가 없어요.</p>'}
+ ${ws.length<3?'<button class="pb main" id="obNew" style="width:100%;margin-top:6px">+ 새 월드 만들기</button>':''}
+ <div class="sec">친구 서버</div>${open.length?open.map(p=>`<div class="obw"><div><b>${esc(clean(p.presence.obi.n)||'월드')}</b><small>${esc(clean(p.presence.obi.h)||'모찌')}님의 서버</small></div><button class="pb main" data-join="${esc(String(p.presence.obi.c))}" data-host="${esc(p.peer)}">참가하기</button></div>`).join(''):`<p class="txt" style="opacity:.75;font-size:12px">${on?'지금 열린 친구 서버가 없어요.':'친구 서버는 Render 게임 링크에서 로그인하면 볼 수 있어요.'}</p>`}
+ ${on?'<div class="seg" style="margin-top:6px"><input id="obCode" class="tin" maxlength="12" placeholder="서버 코드로 들어가기"><button class="pb" id="obCodeGo">들어가기</button></div>':''}
+ ${loggedIn()?'':'<p class="txt" style="font-size:12px;opacity:.75">로그인하지 않으면 월드는 이 기기에만 저장돼요.</p>'}`;
+ el.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>enter(b.dataset.play,false));
+ el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>enter(b.dataset.open,true));
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>showDialog('월드 삭제','이 월드를 지울까요? 되돌릴 수 없어요.',[{label:'취소'},{label:'지우기',red:true,fn:async()=>{try{await deleteWorld(b.dataset.del);toast('지웠어요')}catch(e){toast('지우지 못했어요')}openLobby()}}]));
+ el.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>joinServer(b.dataset.join,b.dataset.host));
+ const nw=$('obNew');if(nw)nw.onclick=()=>{newSet={...DEF_SET,name:(G.settings.nick||'모찌')+'의 섬'};tab='main';openSettings()};
+ const cg=$('obCodeGo');if(cg)cg.onclick=()=>{const c=$('obCode').value.trim();if(!c)return;const h=NET.room.peers().find(p=>p.presence&&p.presence.obi&&p.presence.obi.c===c);if(!h){toast('그 서버는 지금 열려 있지 않아요');return}joinServer(c,h.peer)}}
+function openSettings(){openPanel('obset','새 월드 설정','<div id="obsb"></div>',renderSettings)}
+function renderSettings(){const el=$('obsb');if(!el)return;const s=newSet,opt=(k,v,label)=>`<button class="pb${s[k]===v?' main':''}" data-k="${k}" data-v="${v}">${label}</button>`;
+ el.innerHTML=`<div class="rktabs"><button class="pb${tab==='main'?' main':''}" data-tab="main">기본</button><button class="pb${tab==='rule'?' main':''}" data-tab="rule">규칙</button><button class="pb${tab==='friend'?' main':''}" data-tab="friend">친구</button></div>
+ ${tab==='main'?`<div class="sec">월드 이름</div><input id="obName" class="tin" maxlength="12" value="${esc(s.name)}" style="width:100%">
+  <div class="sec">게임 모드</div><div class="obopt">${opt('mode','survival','서바이벌<small>캐서 모으기 · 순위 기록</small>')}${opt('mode','creative','크리에이티브<small>블록 무한 · 순위 없음</small>')}</div>
+  <div class="sec">하루 길이</div><div class="obopt">${opt('day',300,'5분')}${opt('day',600,'10분')}${opt('day',1200,'20분')}</div>`:''}
+ ${tab==='rule'?`<div class="sec">섬에서 떨어지면</div><div class="obopt">${opt('keep',1,'물건 그대로')}${opt('keep',0,'물건 모두 잃기')}</div>
+  <div class="sec">원블록 다시 나오는 속도</div><div class="obopt">${opt('regen',0,'바로')}${opt('regen',1,'0.5초 뒤')}</div>
+  <div class="sec">시작 선물</div><div class="obopt">${opt('gift',1,'나무 곡괭이 + 흙 10')}${opt('gift',0,'없음 (어렵게)')}</div>`:''}
+ ${tab==='friend'?`<div class="sec">친구 권한</div><div class="obopt">${opt('perm','build','같이 짓기<small>캐고 놓을 수 있어요</small>')}${opt('perm','view','구경만<small>둘러보기만 해요</small>')}</div>
+  <p class="txt" style="font-size:12px;opacity:.8">월드를 만든 뒤 "친구 초대하고 열기"를 누르면 서버가 열리고, 광장의 친구들에게 초대장이 가요.</p>`:''}
+ <div class="btns"><button class="pb" id="obsBack">◀ 뒤로</button><button class="pb main" id="obsGo">월드 만들기</button></div>`;
+ el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{keepName();tab=b.dataset.tab;renderSettings()});
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{keepName();const k=b.dataset.k,v=b.dataset.v;s[k]=isNaN(+v)?v:+v;renderSettings()});
+ $('obsBack').onclick=()=>{closePanel();openLobby()};
+ $('obsGo').onclick=async()=>{keepName();if(!s.name.trim())s.name='모찌의 섬';$('obsGo').disabled=true;const code=await createWorld({...s,name:clean(s.name)||'모찌의 섬'});if(code){closePanel();enter(code,false)}else{const g=$('obsGo');if(g)g.disabled=false}}}
+function keepName(){const n=$('obName');if(n)newSet.name=n.value}
+
+// ---------------- 시작 · 끝 ----------------
+async function enter(code,openSrv){closePanel();toast('월드를 불러오는 중…');let r;try{r=await loadWorld(code)}catch(e){toast('월드를 불러오지 못했어요');return}
+ begin(r.data,{code,owner:r.owner!==false});if(openSrv)setTimeout(openServer,400)}
+async function joinServer(code,hostPeer){if(!canOnline()){toast('로그인해야 친구 서버에 들어갈 수 있어요');return}closePanel();toast('친구 서버에 들어가는 중…');
+ try{const room=await NET.room.join('ob-'+code);const r=await loadWorld(code);const mine=(()=>{try{return JSON.parse(localStorage.getItem('mochi_ob_inv_'+code)||'null')}catch(e){return null}})();const d2={...r.data,inv:mine?mine.inv:{dirt:5},order:mine?mine.order:['dirt'],boots:mine?mine.boots:0,wings:mine?mine.wings:0,pos:null};begin(d2,{code,owner:false});mpOpen(room,false,hostPeer,code);MP.seq=r.data.seq||0;S.snapSeq=MP.seq;
+  toast(`${r.ownerNick||'친구'}님의 "${r.name||r.data.set.name}"에 들어왔어요`)}catch(e){toast('서버에 들어가지 못했어요');stop()}}
+function begin(data,opt){S={set:{...DEF_SET,...(data.set||{})},inv:{...(data.inv||{})},order:Array.isArray(data.order)?data.order.filter(k=>ITEM[k]):[],mined:data.mined|0,t:+data.t||0,code:opt.code,owner:opt.owner,
+  parts:[],fl:[],banner:null,sel:0,day:0,ph:0,regen:0,boots:data.boots|0,wings:data.wings|0,lastSave:Date.now()};for(const k in S.inv)if(!S.order.includes(k)&&ITEM[k])S.order.push(k);S.ph=phaseOf(S.mined);
+ world=data.w?unpackWorld(data.w):(()=>{const w=new Uint8Array(WX*WY*WZ);w[idx(CX,CY,CZ)]=B.GRASS;return w})();MP.seq=data.seq|0;
+ if(!getB(CX,CY,CZ))world[idx(CX,CY,CZ)]=nextBlock();const p=data.pos||[CX+.5,CY+1,CZ+.5];Object.assign(PL,{x:p[0],y:p[1],z:p[2],vy:0,yaw:0,pitch:-.35,face:0});if(PL.y<0||boxHit(PL.x,PL.y,PL.z))respawnQuiet();
+ ov=$('obOv');o2=ov.getContext('2d');$('app').classList.add('inob');$('ob').style.display='block';try{initGL()}catch(e){toast('이 기기에서는 3D 화면을 열 수 없어요');$('ob').style.display='none';$('app').classList.remove('inob');return}
+ for(const c of chunks)c.dirty=true;resize();wire();running=true;G.scene='oneblock';$('obSrv').textContent=S.owner?'서버 열기':'서버';last=performance.now();hotSig='';
+ banner(S.set.name,`${dayNo()}일째 · ${PHASES[S.ph].n} 단계`);
+ if(!data.seen&&S.mined===0)setTimeout(()=>{if(running)showDialog('모찌 원블록','• 발 밑 블록이 원블록이에요. 꾹 눌러서 캐면 사라졌다가 새 블록이 바로 나와요.\n• 캔 블록은 아래 칸에 모여요. 칸을 고르고 블록 옆을 톡 누르면 놓을 수 있어요.\n• 가방에서 판자, 곡괭이 같은 것을 만들 수 있어요. 곡괭이가 있으면 더 빨리 캐요.\n• 원블록을 많이 캘수록 숲 → 동굴 → 사막 → 깊은 땅속 → 하늘 끝 단계가 열려요. 가끔 상자도 나와요!\n• 섬 밖으로 떨어지면 원블록 위로 돌아와요.\n• 하루가 지날 때마다 일수가 늘고, 가장 많이 버틴 일수가 순위에 올라가요.\n• 광장 상점의 럭키 블록(20코인)을 사면 아래 칸에 생겨요. 놓고 캐면 신기한 물건이 나와요!\n• 월드는 자동으로 저장돼요.\n\n(PC: WASD 이동 · 마우스 드래그로 보기 · 왼쪽 꾹=캐기 · 오른쪽 클릭=놓기 · 1~9 칸 · V 시점 · E 가방)',[{label:'시작!',main:true}])},300);
+ raf=requestAnimationFrame(loop)}
+function respawnQuiet(){let y=CY+1;while(getB(CX,y,CZ)&&y<WY-2)y++;Object.assign(PL,{x:CX+.5,y,z:CZ+.5,vy:0})}
+async function stop(){if(!running&&!S)return;running=false;cancelAnimationFrame(raf);input.mine=false;if(S&&S.owner){await save(true)}else if(S){try{localStorage.setItem('mochi_ob_inv_'+S.code,JSON.stringify({inv:S.inv,order:S.order,boots:S.boots,wings:S.wings}))}catch(e){}}mpClose();$('ob').style.display='none';$('app').classList.remove('inob');G.scene='plaza';
+ const p=PLAZA.portals.find(q=>q.game==='oneblock');if(p){P.x=p.x;P.y=p.y-30;P.dir={x:0,y:-1}}G.fade=1;S=null;toast('광장으로 돌아왔어요')}
+function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;try{const cam=camera();step(dt);playerStep(dt,cam);mpTick(dt);draw(camera());hud()}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
+let wired=false;
+function wire(){if(wired)return;wired=true;
+ $('obJump').addEventListener('pointerdown',e=>{e.preventDefault();input.jump=true});
+ $('obInv').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-s]');if(!b)return;e.preventDefault();S.sel=+b.dataset.s});
+ $('obView').onclick=()=>{fp=!fp;$('obView').textContent=fp?'3인칭':'1인칭';toast(fp?'1인칭 시점':'3인칭 시점')};
+ $('obBag').onclick=openBag;$('obSrv').onclick=()=>{if(S.owner)openServer();else toast(`${MP.on?'친구 서버에 있어요':'혼자 하는 중이에요'}`)};
+ $('obExit').onclick=()=>showDialog('원블록 나가기','월드를 저장하고 광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'저장하고 나가기',main:true,fn:()=>stop()}]);
+ const loc=e=>G.rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};let drag=null;
+ cv.addEventListener('pointerdown',e=>{if(drag)return;const p=loc(e);if(e.button===2){input.aim=p;input.tap=true;setTimeout(()=>{if(!drag)input.aim=null},60);return}
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,p};try{cv.setPointerCapture(e.pointerId)}catch(_){}drag.timer=setTimeout(()=>{if(drag&&!drag.moved){drag.mining=true;input.aim=drag.p;input.mine=true}},230)});
+ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(G.rot){const t=dx;dx=dy;dy=-t}
+  if(drag.mining){drag.p=loc(e);input.aim=drag.p;drag.x=e.clientX;drag.y=e.clientY;PL.yaw-=dx*.006;PL.pitch=clamp(PL.pitch-dy*.005,-1.4,1.3);return}
+  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<7)return;drag.moved=true;clearTimeout(drag.timer);drag.x=e.clientX;drag.y=e.clientY;PL.yaw-=dx*.006;PL.pitch=clamp(PL.pitch-dy*.005,-1.4,1.3)});
+ const up=e=>{if(!drag||e.pointerId!==drag.id)return;clearTimeout(drag.timer);if(drag.mining){input.mine=false;input.aim=null}else if(!drag.moved){input.aim=drag.p;input.tap=true;setTimeout(()=>{if(!drag&&!input.mine)input.aim=null},80)}drag=null};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+ addEventListener('keydown',e=>{if(!running||G.paused)return;const k=e.key.toLowerCase();if(k>='1'&&k<='9')S.sel=+k-1;if(k==='v')$('obView').click();if(k==='e')openBag();if(k==='escape'){e.stopImmediatePropagation();$('obExit').click()}},true);
+ addEventListener('resize',()=>{if(running)resize()})}
+G.on('enterGame',id=>{if(id==='oneblock')openLobby()});
+return{proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,RECIPES,save,craft,openServer,get running(){return running},mineDone}})();
+G.OneBlock=OneBlock;
 
 document.querySelectorAll('#topb svg,#bDash svg,#netBar svg').forEach(e=>{e.outerHTML=pxIcon(e.outerHTML,e.closest('#bDash')?18:16)});
 
