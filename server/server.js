@@ -32,11 +32,12 @@ const eqHex = (a, b) => typeof a === 'string' && typeof b === 'string' && a.leng
 const nickTaken = (nick, id) => Object.entries(DB.users).some(([k, u]) => k !== id && u.nick === nick);
 const pub = (id, u) => ({ id, nick: u.nick, created: u.created, salt: u.salt, hash: u.hash });
 // 게임별 기록: 1 = 높을수록 좋음, -1 = 낮을수록 좋음
-const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, oneblock: 1 };
+const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, oneblock: 1, timestop: -1 };
 // 상점 물건 값 (화면의 값과 같아야 해요)
-const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500 };
+const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500,
+  sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800 };
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
-const EARN_GAMES = ['castle', 'tag', 'jump', 'rhythm', 'curl', 'balloon', 'draw', 'kart'];
+const EARN_GAMES = ['castle', 'tag', 'jump', 'rhythm', 'curl', 'balloon', 'draw', 'kart', 'timestop'];
 function reward(g, place, n, v) {
   if (g === 'castle') return Math.min(60, Math.max(0, (v | 0) * 3));
   if (g === 'rhythm') return v ? 30 : 20;
@@ -48,7 +49,7 @@ function reward(g, place, n, v) {
   if (place === 3) return 20;
   return 10;
 }
-const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: u.eq || { k: 'basic', p: '' }, lucky: u.lucky || 0 });
+const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '' }, u.eq || {}), lucky: u.lucky || 0 });
 const LUCKY_PRICE = 20;
 function setRec(id, g, v, x) {
   const dir = GAMES[g]; v = Math.round(+v * 100) / 100;
@@ -91,6 +92,7 @@ async function ghLoad() {
     for (const [id, u] of Object.entries(d.users || {})) if (!DB.users[id]) DB.users[id] = u;
     for (const [g, R] of Object.entries(d.rec || {})) for (const [id, x] of Object.entries(R)) { const cur = (DB.rec[g] || {})[id]; if (!cur) { (DB.rec[g] || (DB.rec[g] = {}))[id] = x; } else setRec(id, g, x.v, x.x); }
     for (const [c, w] of Object.entries(d.worlds || {})) if (!DB.worlds[c]) DB.worlds[c] = w;
+    for (const u of Object.values(DB.users)) gifts(u);
     GH.ready = true; dbDirty = true; console.log('GitHub 보관: 계정 ' + Object.keys(DB.users).length + '개 불러옴');
   } catch (e) { console.log('GitHub 보관 오류', e.message); setTimeout(ghLoad, 60000); }
 }
@@ -110,7 +112,10 @@ function readBody(req, res, cb, max) {
   req.on('data', c => { body += c; if (body.length > (max || 4000)) req.destroy(); });
   req.on('end', () => { let d; try { d = JSON.parse(body || '{}'); } catch (e) { json(res, 400, { error: 'json' }); return; } if (!d || typeof d !== 'object') d = {}; cb(d); });
 }
-function auth(d) { const id = normId(d.id), u = DB.users[id]; return u && eqHex(String(d.key || ''), u.hash) ? [id, u] : null; }
+// 한 번만 주는 선물 (계정에 표시를 남겨서 두 번 주지 않아요)
+const GIFTS = [{ nick: '이태희', coins: 10000, flag: 'g10000' }];
+function gifts(u) { for (const g of GIFTS) if (u && u.nick === g.nick && !u[g.flag]) { u.coins = Math.min(1e7, (u.coins || 0) + g.coins); u[g.flag] = 1; markDirty(); console.log('선물 지급', g.nick, g.coins); } }
+function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { gifts(u); return [id, u]; } return null; }
 function api(req, res, p, u) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (req.method === 'GET') {
@@ -150,7 +155,7 @@ function api(req, res, p, u) {
       const id = normId(d.id), x = DB.users[id];
       if (!x) { addFail(ip); json(res, 401, { error: 'noid' }); return; }
       if (!eqHex(hashPw(d.pw, x.salt), x.hash)) { addFail(ip); json(res, 401, { error: 'badpw' }); return; }
-      x.lastSeen = Date.now(); markDirty(); json(res, 200, pub(id, x)); return;
+      x.lastSeen = Date.now(); gifts(x); markDirty(); json(res, 200, pub(id, x)); return;
     }
     if (p === '/api/restore') { // 이 기기에 저장된 계정으로 다시 확인 (서버가 지워졌으면 되살려요)
       const id = normId(d.id), x = DB.users[id];
@@ -159,7 +164,7 @@ function api(req, res, p, u) {
       if (!okId(id) || !okSalt(d.salt) || !okHash(d.hash) || !okNick(nick)) { json(res, 400, { error: 'bad' }); return; }
       DB.users[id] = { nick: nickTaken(nick, id) ? nick.slice(0, 8) + Math.floor(10 + Math.random() * 90) : nick, salt: d.salt, hash: d.hash, created: +d.created || Date.now(), lastSeen: Date.now() }; markDirty();
       if (d.rec && typeof d.rec === 'object') for (const g in GAMES) { const r = d.rec[g]; if (r && typeof r === 'object') setRec(id, g, r.v, r.x); }
-      if (d.wallet && typeof d.wallet === 'object') { const w = d.wallet, u2 = DB.users[id]; u2.coins = Math.max(0, Math.min(100000, +w.coins | 0)); u2.own = Array.isArray(w.own) ? w.own.filter(x => x in ITEMS).slice(0, 20) : ['basic']; if (!u2.own.includes('basic')) u2.own.unshift('basic'); const eq = w.eq || {}; u2.eq = { k: u2.own.includes(eq.k) ? eq.k : 'basic', p: u2.own.includes(eq.p) ? eq.p : '' }; u2.lucky = Math.max(0, Math.min(999, +w.lucky | 0)); }
+      if (d.wallet && typeof d.wallet === 'object') { const w = d.wallet, u2 = DB.users[id]; u2.coins = Math.max(0, Math.min(100000, +w.coins | 0)); u2.own = Array.isArray(w.own) ? w.own.filter(x => x in ITEMS).slice(0, 40) : ['basic']; if (!u2.own.includes('basic')) u2.own.unshift('basic'); const eq = w.eq || {}; u2.eq = { k: u2.own.includes(eq.k) ? eq.k : 'basic', p: u2.own.includes(eq.p) ? eq.p : '', s: u2.own.includes(eq.s) && /^sk_/.test(eq.s) ? eq.s : '' }; u2.lucky = Math.max(0, Math.min(999, +w.lucky | 0)); }
       json(res, 200, pub(id, DB.users[id])); return;
     }
     const a = auth(d);
@@ -194,7 +199,8 @@ function api(req, res, p, u) {
     if (p === '/api/equip') {
       x.own = x.own || ['basic']; const eq = x.eq || { k: 'basic', p: '' };
       if (d.k != null) { if (!KART_IDS.includes(d.k) || !(x.own.includes(d.k) || d.k === 'basic')) { json(res, 400, { error: 'own' }); return; } eq.k = d.k; }
-      if (d.p != null) { if (d.p !== '' && (KART_IDS.includes(d.p) || !x.own.includes(d.p))) { json(res, 400, { error: 'own' }); return; } eq.p = d.p; }
+      if (d.p != null) { if (d.p !== '' && (KART_IDS.includes(d.p) || /^sk_/.test(d.p) || !x.own.includes(d.p))) { json(res, 400, { error: 'own' }); return; } eq.p = d.p; }
+      if (d.s != null) { if (d.s !== '' && (!/^sk_/.test(String(d.s)) || !x.own.includes(d.s))) { json(res, 400, { error: 'own' }); return; } eq.s = d.s; }
       x.eq = eq; markDirty(); json(res, 200, { wallet: wallet(x) }); return;
     }
     if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; json(res, 200, out); return; }
