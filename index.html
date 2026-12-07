@@ -719,7 +719,8 @@ const SKINS=[{id:'sk_strawberry',n:'딸기 모찌',p:300,c:'#ff6f8a',d:'씨가 �
  {id:'sk_tangerine',n:'귤 모찌',p:250,c:'#ff9a2a',d:'잎사귀 하나 달린 상큼한 귤'},{id:'sk_grape',n:'포도 모찌',p:350,c:'#9a5ad8',d:'머리에 포도송이를 얹은 보랏빛 모찌'},
  {id:'sk_watermelon',n:'수박 모찌',p:450,c:'#ff5a6a',d:'초록 껍질과 까만 씨, 여름 수박'},{id:'sk_peach',n:'복숭아 모찌',p:300,c:'#ffb59a',d:'볼이 발그레한 말랑 복숭아'},
  {id:'sk_blueberry',n:'블루베리 모찌',p:350,c:'#4a6ad8',d:'작은 별 꼭지가 달린 블루베리'},{id:'sk_melon',n:'멜론 모찌',p:500,c:'#bfe88a',d:'하얀 그물무늬 고급 멜론'},
- {id:'sk_choco',n:'초코 모찌',p:600,c:'#8a5a3a',d:'초코 시럽과 알록달록 스프링클'},{id:'sk_sakura',n:'벚꽃 모찌',p:800,c:'#ffd0de',d:'머리에 벚꽃이 핀 봄 모찌'}];
+ {id:'sk_choco',n:'초코 모찌',p:600,c:'#8a5a3a',d:'초코 시럽과 알록달록 스프링클'},{id:'sk_sakura',n:'벚꽃 모찌',p:800,c:'#ffd0de',d:'머리에 벚꽃이 핀 봄 모찌'},
+ {id:'sk_king',n:'황금 왕관 모찌',p:0,c:'#ffd23f',d:'관리자 전용 · 보석 왕관과 붉은 망토',only:1}];
 const SKIN=Object.fromEntries(SKINS.map(k=>[k.id,k]));
 const rgbA=(hex,a)=>{const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 function skinTop(sk,x,top,t){const c=ctx;
@@ -730,6 +731,8 @@ function skinTop(sk,x,top,t){const c=ctx;
  else if(sk==='sk_blueberry'){c.fillStyle='#2a3a8a';for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;c.beginPath();c.ellipse(x+Math.cos(a)*3,top+4+Math.sin(a)*1.4,2.4,1.2,a,0,7);c.fill()}}
  else if(sk==='sk_melon'){c.strokeStyle='#6a8a3a';c.lineWidth=2.4;c.beginPath();c.moveTo(x,top+3);c.quadraticCurveTo(x+1,top-3,x+4,top-5);c.stroke()}
  else if(sk==='sk_choco'){const cs=['#ff9ab0','#7ec8ff','#ffe08a','#9af07a'];for(let i=0;i<7;i++){c.save();c.translate(x-9+i*3,top+3+Math.sin(i*1.7)*1.5);c.rotate(i);c.fillStyle=cs[i%4];c.fillRect(-1.8,-.7,3.6,1.4);c.restore()}}
+ else if(sk==='sk_king'){const g=c.createLinearGradient(0,top-12,0,top+3);g.addColorStop(0,'#fff3a0');g.addColorStop(1,'#e0a000');c.fillStyle=g;c.beginPath();c.moveTo(x-10,top+3);c.lineTo(x-11,top-7);c.lineTo(x-5,top-2);c.lineTo(x,top-11);c.lineTo(x+5,top-2);c.lineTo(x+11,top-7);c.lineTo(x+10,top+3);c.closePath();c.fill();c.strokeStyle='#a06a00';c.lineWidth=.8;c.stroke();
+  for(const [a,b,col] of [[-11,-7,'#3d8bff'],[0,-11,'#ff4d5e'],[11,-7,'#3fd07a']]){c.fillStyle=col;c.beginPath();c.arc(x+a,top+b,1.8,0,7);c.fill()}c.fillStyle='#ff4d5e';c.beginPath();c.arc(x,top-1,1.6,0,7);c.fill();c.fillStyle='rgba(255,255,255,'+(.5+.5*Math.sin(t*4))+')';c.beginPath();c.arc(x-4,top-5,.9,0,7);c.fill()}
  else if(sk==='sk_sakura'){for(let i=0;i<5;i++){c.save();c.translate(x+4,top+1);c.rotate(i/5*Math.PI*2+t*.2);c.fillStyle=i%2?'#ff9ac0':'#ffb8d2';c.beginPath();c.ellipse(0,-3.4,2.4,3.4,0,0,7);c.fill();c.restore()}c.fillStyle='#ffe08a';c.beginPath();c.arc(x+4,top+1,1.6,0,7);c.fill()}}
 function skinPattern(sk,x,cy,rx,ry){const c=ctx;
  if(sk==='sk_strawberry'){c.fillStyle='#ffe27a';for(const [a,b] of [[-8,-4],[-2,-7],[5,-5],[9,0],[-10,3],[-4,1],[3,2],[7,6],[-6,7],[0,8]]){c.beginPath();c.ellipse(x+a,cy+b,.9,1.4,.3,0,7);c.fill()}}
@@ -740,6 +743,7 @@ function skinPattern(sk,x,cy,rx,ry){const c=ctx;
  else if(sk==='sk_blueberry'){c.fillStyle='rgba(200,220,255,.18)';for(let i=0;i<12;i++){const a=i*2.1;c.beginPath();c.arc(x+Math.cos(a)*rx*.7,cy+Math.sin(a)*ry*.7,1.4,0,7);c.fill()}}
  else if(sk==='sk_melon'){c.strokeStyle='rgba(250,255,240,.85)';c.lineWidth=.9;for(let k=0;k<6;k++){c.beginPath();for(let i=0;i<=10;i++){const yy=cy-ry+k*5+Math.sin(i*1.3+k)*1.8;c.lineTo(x-rx+i*rx/5,yy)}c.stroke();c.beginPath();const xx=x-rx+k*6;for(let i=0;i<=10;i++)c.lineTo(xx+Math.sin(i*1.1+k)*1.8,cy-ry+i*ry/5);c.stroke()}}
  else if(sk==='sk_choco'){c.fillStyle='#4a2a18';c.beginPath();c.moveTo(x-rx,cy-ry);c.lineTo(x+rx,cy-ry);c.lineTo(x+rx,cy-10);for(let i=0;i<=8;i++){const xx=x+rx-i*rx/4;c.lineTo(xx,cy-10+(i%2?4:0)+Math.sin(i))}c.closePath();c.fill();c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(x-5,cy-11,4,1.2,0,0,7);c.fill()}
+ else if(sk==='sk_king'){c.fillStyle='#c22a3a';c.beginPath();c.moveTo(x-rx,cy+4);c.quadraticCurveTo(x,cy+9,x+rx,cy+4);c.lineTo(x+rx,cy+8);c.quadraticCurveTo(x,cy+13,x-rx,cy+8);c.fill();c.fillStyle='#fff';for(let i=-2;i<=2;i++){c.beginPath();c.arc(x+i*5,cy+8.5+Math.abs(i)*-.6,1,0,7);c.fill()}c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<4;i++){const a=i*1.7;c.beginPath();c.arc(x+Math.cos(a)*rx*.6,cy-4+Math.sin(a)*4,.8,0,7);c.fill()}}
  else if(sk==='sk_sakura'){const g=c.createLinearGradient(0,cy,0,cy+ry);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,250,252,.7)');c.fillStyle=g;c.fillRect(x-rx,cy,rx*2,ry)}}
 function drawMochi(x,y,o){const S=o.scale||1;if(S!==1){ctx.save();ctx.translate(x,y);ctx.scale(S,S);drawMochi(0,0,{...o,scale:1});ctx.restore();return}
  const sk=o.skin!==undefined?o.skin:(o.look&&typeof P!=='undefined'&&o.look===P.look?P.skin:null),SKd=sk&&SKIN[sk],body=SKd?SKd.c:(o.body||'#fff4e2');
@@ -992,7 +996,7 @@ const ORIENT_NAME={auto:'자동',land:'가로',port:'세로'};
 function openMenu(){const d=$('menuDrop');if(d.classList.contains('on')){closeMenu();return}if(G.paused)closePanel();
  const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);
  const items=[['새로고침',()=>location.reload()],[G.Music&&G.Music.on?'배경 음악 끄기':'배경 음악 켜기',()=>G.Music&&G.Music.toggle()],['터치 감도',()=>openSens(null)],['친구·온라인',openPlayers],['채팅',openChat],[fs?'전체 화면 끄기':'전체 화면',toggleFull],['화면 '+ORIENT_NAME[G.settings.orient],()=>{const o=['auto','land','port'];setOrient(o[(o.indexOf(G.settings.orient)+1)%3]);toast('화면 모드: '+ORIENT_NAME[G.settings.orient])}],
-  ['조작법',showHelp],...(NET.mode==='fb'&&G.account?[['로그아웃',fbSignOut]]:[])];
+  ['조작법',showHelp],...(NET.mode==='fb'&&G.account?[['로그아웃',fbSignOut]]:[]),...(NET.mode==='ws'?[[G.guest||!G.account?'로그인하기':'로그아웃',wsLogout]]:[])];
  d.innerHTML=items.map((it,i)=>`<button class="mi" data-i="${i}" style="animation-delay:${i*16}ms">${esc(it[0])}</button>`).join('')+(location.protocol==='file:'?`<a class="mi" href="${CFG.LATEST_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">최신 버전 열기</a>`:'');
  d.querySelectorAll('button.mi').forEach(b=>b.onclick=()=>{closeMenu();items[+b.dataset.i][1]()});d.classList.add('on');$('bMenu').classList.add('on')}
 function closeMenu(){$('menuDrop').classList.remove('on');$('bMenu').classList.remove('on')}
@@ -1233,6 +1237,10 @@ async function fbSignIn(join){await commitIme();const id=$('tEmail').value.norma
  const ko=/[가-힣]/.test(id);if(ko?!/^[가-힣a-z0-9_]{2,10}$/.test(id):!/^[a-z0-9_]{4,16}$/.test(id)){toast('아이디는 한글 2~10자 또는 영문 소문자·숫자 4~16자로 정해 주세요');return}const em=(ko?'k_'+Array.from(new TextEncoder().encode(id),b=>b.toString(16).padStart(2,'0')).join(''):id)+ID_DOMAIN;
  const b=join?$('tJoin'):$('tStart'),old=b.textContent;b.disabled=true;b.textContent=join?'가입하는 중…':'로그인하는 중…';
  try{if(join)await NET.fb.auth.createUserWithEmailAndPassword(em,pw);else await NET.fb.auth.signInWithEmailAndPassword(em,pw);$('tPw').value=''}catch(e){toast(fbMsg(e))}finally{b.disabled=false;b.textContent=old}}
+// Render 계정 로그아웃: 저장하고 로그인 화면으로 돌아가요
+function wsLogout(){const out=G.account&&!G.guest;showDialog(out?'로그아웃':'로그인하기',out?`${G.account.nick}님, 로그아웃할까요?\n로그인 화면으로 돌아가서 다른 아이디로 다시 로그인할 수 있어요.`:'로그인 화면으로 돌아갈까요?\n게스트로 한 기록은 저장되지 않아요.',[{label:'취소'},{label:out?'로그아웃':'로그인하러 가기',main:true,fn:async()=>{
+ try{if(G.scene==='oneblock'&&G.OneBlock&&G.OneBlock.stop)await G.OneBlock.stop()}catch(e){}try{save(true)}catch(e){}try{if(NET.room&&NET.room.leave)await NET.room.leave()}catch(e){}
+ accSave(null);location.reload()}}])}
 async function fbSignOut(){try{if(NET.room&&NET.room.leave)await NET.room.leave()}catch(e){}try{await NET.fb.auth.signOut()}catch(e){}location.reload()}
 async function fbInit(){NET.mode='fb';G.auth='checking';$('tStatus').innerHTML='서버에 연결하는 중…';$('tStart').disabled=true;
  try{await fbLoad();if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);NET.fb={auth:firebase.auth(),fs:firebase.firestore(),rt:firebase.database()}}
@@ -1311,7 +1319,8 @@ const SK3={
  sk_blueberry:{c:'#4a6ad8',pat:null,top:'star',tc:'#2a3a8a'},
  sk_melon:{c:'#bfe88a',pat:(c,X,Y,Z)=>{const u=Math.atan2(Z,X)*5,v=Y*12;return(Math.abs(Math.sin(u*1.7+Math.sin(v)))<.08||Math.abs(Math.sin(v*1.3+Math.cos(u)))<.08)?rgb('#f4fbe8'):c},top:'stem',tc:'#6a8a3a'},
  sk_choco:{c:'#8a5a3a',pat:(c,X,Y,Z)=>Y>.5+Math.sin(X*14)*.05+Math.cos(Z*12)*.04?rgb('#4a2a18'):c,top:'sprinkle',tc:'#ff9ab0'},
- sk_sakura:{c:'#ffd0de',pat:(c,X,Y,Z)=>mix(c,rgb('#fff4f8'),Math.max(0,Math.min(1,(.5-Y)*2))),top:'flower',tc:'#ff7aa8'}};
+ sk_sakura:{c:'#ffd0de',pat:(c,X,Y,Z)=>mix(c,rgb('#fff4f8'),Math.max(0,Math.min(1,(.5-Y)*2))),top:'flower',tc:'#ff7aa8'},
+ sk_king:{c:'#ffd23f',pat:(c,X,Y,Z)=>Y<-.05&&Y>-.2?mix(c,rgb('#c22a3a'),.85):c,top:'kcrown',tc:'#ffb300'}};
 function mochi(body,opt){opt=opt||{};const v=[],SK=SK3[opt.skin]||null,bc=rgb(SK?SK.c:body),pat=SK&&SK.pat;
  const bodyCol=(X,Y,Z)=>{const t=Math.max(0,Math.min(1,(Y-.05)/.6));let c=mix(mix(bc,[1,1,1],.12),bc,1-t*.6);return pat?pat(c,X,Y,Z):c};
  // 몸: 납작하고 둥근 떡
@@ -1331,6 +1340,7 @@ function mochi(body,opt){opt=opt||{};const v=[],SK=SK3[opt.skin]||null,bc=rgb(SK
  else if(top==='stem'){ell(v,0,.75,0,.03,.07,.03,tc,{seg:8,rings:5})}
  else if(top==='sprinkle'){for(let i=0;i<14;i++){const a=i*2.4,r=.08+(i%4)*.06;ell(v,Math.cos(a)*r,.69-r*.35,Math.sin(a)*r,.03,.012,.012,['#ff9ab0','#7ec8ff','#ffe08a','#9af07a'][i%4],{rot:a,seg:6,rings:4})}}
  else if(top==='flower'){for(let i=0;i<5;i++){const a=i/5*Math.PI*2;ell(v,Math.cos(a)*.08,.72,Math.sin(a)*.08,.07,.02,.045,tc,{rot:0,seg:10,rings:5})}ell(v,0,.735,0,.035,.02,.035,'#ffe08a',{seg:8,rings:4})}
+ else if(top==='kcrown'){for(let i=0;i<5;i++){const a=i/5*Math.PI*2;ell(v,Math.cos(a)*.13,.8,Math.sin(a)*.13,.045,.13,.045,tc,{seg:8,rings:6,gloss:.6});ell(v,Math.cos(a)*.13,.93,Math.sin(a)*.13,.035,.035,.035,['#ff4d5e','#3d8bff','#3fd07a','#b05aff','#ff9a2a'][i],{seg:8,rings:6,gloss:.8})}ell(v,0,.74,0,.17,.05,.17,tc,{seg:16,rings:6,gloss:.5})}
  else if(top==='beret'){const c=opt.c1||'#ff3d8b';ell(v,0,.72,0,.34,.07,.3,c,{seg:16,rings:8});ell(v,0,.8,0,.03,.04,.03,c,{seg:6,rings:4})}
  return new Float32Array(v)}
 // 셰이더 (안개 포함)
@@ -2312,7 +2322,7 @@ let shopTab='kart';
 function luckyPrev(){const c=document.createElement('canvas');c.width=64;c.height=44;const g=c.getContext('2d');const R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};R('#8a5a00',16,6,32,32);R('#ffc81e',18,8,28,28);R('#ffe46b',18,8,28,4);
  const Q=['.xxxx.','xx..xx','....xx','...xx.','..xx..','..xx..','......','..xx..'];Q.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='x')R('#ffffff',23+i*3,10+j*3,3,3)}));return c.toDataURL()}
 function openShop(back){openPanel('shop','모찌 상점 · 차고','<div id="shb"></div>',()=>renderShop(back))}
-function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coins:0,own:['basic'],eq:{k:'basic',p:'',s:''}},list=shopTab==='kart'?KARTS:shopTab==='pet'?PETS:shopTab==='skin'?[{id:'',n:'기본 모찌',p:0,d:'말랑말랑 하얀 기본 모찌'},...SKINS]:[];
+function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coins:0,own:['basic'],eq:{k:'basic',p:'',s:''}},list=shopTab==='kart'?KARTS:shopTab==='pet'?PETS:shopTab==='skin'?[{id:'',n:'기본 모찌',p:0,d:'말랑말랑 하얀 기본 모찌'},...SKINS.filter(k=>!k.only||w.own.includes(k.id))]:[];
  const login=G.walletServer?'':'<p class="txt" style="font-size:12px;opacity:.8">로그인하지 않으면 코인은 이 기기에만 저장돼요.</p>';
  el.innerHTML=`<div class="info" style="font-size:16px">코인 <b style="color:#ffe08a">${w.coins}</b> <small style="opacity:.8">· 게임에서 1등 50, 2등 30, 3등 20, 참가 10</small></div>${login}
  <div class="rktabs"><button class="pb${shopTab==='kart'?' main':''}" data-st="kart">카트</button><button class="pb${shopTab==='skin'?' main':''}" data-st="skin">스킨</button><button class="pb${shopTab==='pet'?' main':''}" data-st="pet">펫</button><button class="pb${shopTab==='lucky'?' main':''}" data-st="lucky">원블록</button></div>
@@ -4227,7 +4237,7 @@ async function listWorlds(){if(loggedIn()){try{return await api('/api/world/list
  const L=localWorlds();return Object.entries(L).map(([code,w])=>({code,name:w.set&&w.set.name||'월드',t:w.saved||0,local:1,day:Math.floor((w.t||0)/((w.set&&w.set.day)||600))+1}))}
 let saving=false;
 async function save(quiet){if(!S||!S.owner||saving)return;saving=true;const data=snapshot();S.savedSeq=MP.seq;
- try{if(S.code&&!S.code.startsWith('local')&&loggedIn()){await api('/api/world/save',{id:G.account.id,key:G.account.key,code:S.code,name:S.set.name,day:dayNo(),data:JSON.stringify(data)},30000)}
+ try{if(S.code&&!S.code.startsWith('local')&&loggedIn()){const rr=await api('/api/world/save',{id:G.account.id,key:G.account.key,code:S.code,name:S.set.name,day:dayNo(),data:JSON.stringify(data)},30000);if(rr&&rr.s)S.short=String(rr.s)}
   else{const L=localWorlds();L[S.code]={...data,saved:Date.now()};try{localStorage.setItem(LOCAL_KEY,JSON.stringify(L))}catch(e){if(!quiet)toast('기기 저장 공간이 부족해요')}}
   S.lastSave=Date.now();if(!quiet)toast('월드를 저장했어요')}catch(e){if(!quiet)toast('저장하지 못했어요. 잠시 뒤 다시 저장해요')}finally{saving=false}}
 async function createWorld(set){const st=freshWorld(set);if(loggedIn()){try{world=new Uint16Array(WX*WY*WZ);world[idx(CX,CY,CZ)]=B.GRASS;const tmpS=S;S={...st,owner:true};
@@ -4235,7 +4245,7 @@ async function createWorld(set){const st=freshWorld(set);if(loggedIn()){try{worl
  const L=localWorlds();const codes=Object.keys(L);if(codes.length>=3){toast('월드는 3개까지 만들 수 있어요');return null}let k=1;while(L['local'+k])k++;const code='local'+k;
  world=new Uint16Array(WX*WY*WZ);world[idx(CX,CY,CZ)]=B.GRASS;const tmpS=S;S={...st,owner:true};MP.seq=0;L[code]={...snapshot(),saved:Date.now()};S=tmpS;localStorage.setItem(LOCAL_KEY,JSON.stringify(L));return code}
 async function loadWorld(code){if(code.startsWith('local')){const w=localWorlds()[code];if(!w)throw new Error('none');return{data:w,owner:true}}
- const r=await api('/api/world/load?code='+encodeURIComponent(code),null,30000);return{data:JSON.parse(r.data),owner:loggedIn()&&r.o===G.account.id,ownerNick:r.on,name:r.name}}
+ const r=await api('/api/world/load?code='+encodeURIComponent(code),null,30000);return{data:JSON.parse(r.data),owner:loggedIn()&&r.o===G.account.id,ownerNick:r.on,name:r.name,code:r.code||code,s:r.s||''}}
 async function deleteWorld(code){if(code.startsWith('local')){const L=localWorlds();delete L[code];localStorage.setItem(LOCAL_KEY,JSON.stringify(L));return}await api('/api/world/delete',{id:G.account.id,key:G.account.key,code})}
 
 // ---------------- 게임 ----------------
@@ -5394,8 +5404,8 @@ function mpClose(){if(MP.unsub)try{MP.unsub()}catch(e){}if(MP.room)MP.room.leave
 const canOnline=()=>!!(NET.room&&NET.on&&!G.guest&&typeof NET.room.join==='function'&&loggedIn());
 async function openServer(){if(!S||!S.owner)return;if(MP.on){invite();return}if(!canOnline()){toast('서버를 열려면 Render 게임 링크에서 로그인해야 해요');return}if(S.code.startsWith('local')){toast('이 월드는 이 기기에만 저장된 월드라 서버를 열 수 없어요');return}
  await save(true);try{const room=await NET.room.join('ob-'+S.code);mpOpen(room,true,'',S.code);MP.seq=S.savedSeq||MP.seq;invite();$('obSrv').textContent='초대';toast('서버를 열었어요! 친구가 들어올 수 있어요')}catch(e){toast('서버를 열지 못했어요')}}
-function invite(){if(!MP.on||!MP.host)return;if(NET.room)NET.room.presence({obi:{c:S.code,n:S.set.name,h:G.settings.nick||'모찌',t:Date.now()}}).catch(()=>{});
- showDialog('친구 초대',`광장에 있는 친구들에게 초대장을 보냈어요!\n친구가 원블록 포탈에 들어가서 "친구 서버"에서 고르거나, 아래 코드를 입력해도 들어와요.\n\n서버 코드: ${S.code}`,[{label:'확인',main:true}])}
+function invite(){if(!MP.on||!MP.host)return;if(NET.room)NET.room.presence({obi:{c:S.code,s:S.short||'',n:S.set.name,h:G.settings.nick||'모찌',t:Date.now()}}).catch(()=>{});
+ showDialog('친구 초대',`광장에 있는 친구들에게 초대장을 보냈어요!\n친구가 원블록 포탈에 들어가서 "친구 서버"에서 고르거나, 아래 숫자 코드를 입력해도 들어와요.\n\n서버 코드: ${S.short||S.code}`,[{label:'확인',main:true}])}
 
 // ---------------- 입장 화면 · 설정 탭 ----------------
 let tab='main',newSet={...DEF_SET};
@@ -5403,17 +5413,17 @@ function openLobby(){openPanel('oblobby','모찌 원블록','<div id="oblb">불�
 async function renderLobby(){const el=$('oblb');if(!el)return;const ws=await listWorlds();if(!$('oblb'))return;const on=canOnline();
  const open=on?NET.room.peers().filter(p=>p.presence&&p.presence.obi&&p.presence.obi.c&&Date.now()-(+p.presence.obi.t||0)<6*3600e3&&!(p.isMe&&p.sameTab)):[];
  el.innerHTML=`<p class="txt">하늘에 떠 있는 블록 하나에서 시작해요. 원블록을 캐면 계속 새 블록이 나오고, 캔 횟수가 늘면 새 단계가 열려요.<br>블록으로 섬을 넓히며 며칠을 버텼는지가 <b>순위</b>가 돼요.</p>
- <div class="sec">내 월드 (${ws.length}/3)</div>${ws.map(w=>`<div class="obw"><div><b>${esc(w.name)}</b><small>${w.day?w.day+'일째 · ':''}${w.local?'이 기기에 저장':'서버에 저장'}</small></div><div class="obwb"><button class="pb main" data-play="${esc(w.code)}">혼자 하기</button>${!w.local&&on?`<button class="pb" data-open="${esc(w.code)}">친구 초대하고 열기</button>`:''}<button class="pb" data-del="${esc(w.code)}">삭제</button></div></div>`).join('')||'<p class="txt" style="opacity:.75">아직 월드가 없어요.</p>'}
+ <div class="sec">내 월드 (${ws.length}/3)</div>${ws.map(w=>`<div class="obw"><div><b>${esc(w.name)}</b><small>${w.day?w.day+'일째 · ':''}${w.local?'이 기기에 저장':'서버에 저장'+(w.s?' · 서버 코드 '+esc(w.s):'')}</small></div><div class="obwb"><button class="pb main" data-play="${esc(w.code)}">혼자 하기</button>${!w.local&&on?`<button class="pb" data-open="${esc(w.code)}">친구 초대하고 열기</button>`:''}<button class="pb" data-del="${esc(w.code)}">삭제</button></div></div>`).join('')||'<p class="txt" style="opacity:.75">아직 월드가 없어요.</p>'}
  ${ws.length<3?'<button class="pb main" id="obNew" style="width:100%;margin-top:6px">+ 새 월드 만들기</button>':''}
- <div class="sec">친구 서버</div>${open.length?open.map(p=>`<div class="obw"><div><b>${esc(clean(p.presence.obi.n)||'월드')}</b><small>${esc(clean(p.presence.obi.h)||'모찌')}님의 서버</small></div><button class="pb main" data-join="${esc(String(p.presence.obi.c))}" data-host="${esc(p.peer)}">참가하기</button></div>`).join(''):`<p class="txt" style="opacity:.75;font-size:12px">${on?'지금 열린 친구 서버가 없어요.':'친구 서버는 Render 게임 링크에서 로그인하면 볼 수 있어요.'}</p>`}
- ${on?'<div class="seg" style="margin-top:6px"><input id="obCode" class="tin" maxlength="12" placeholder="서버 코드로 들어가기"><button class="pb" id="obCodeGo">들어가기</button></div>':''}
+ <div class="sec">친구 서버</div>${open.length?open.map(p=>`<div class="obw"><div><b>${esc(clean(p.presence.obi.n)||'월드')}</b><small>${esc(clean(p.presence.obi.h)||'모찌')}님의 서버${p.presence.obi.s?' · 코드 '+esc(clean(p.presence.obi.s)):''}</small></div><button class="pb main" data-join="${esc(String(p.presence.obi.c))}" data-host="${esc(p.peer)}">참가하기</button></div>`).join(''):`<p class="txt" style="opacity:.75;font-size:12px">${on?'지금 열린 친구 서버가 없어요.':'친구 서버는 Render 게임 링크에서 로그인하면 볼 수 있어요.'}</p>`}
+ ${on?'<div class="seg" style="margin-top:6px"><input id="obCode" class="tin" maxlength="12" placeholder="서버 코드 (숫자 4자리)" inputmode="numeric"><button class="pb" id="obCodeGo">들어가기</button></div>':''}
  ${loggedIn()?'':'<p class="txt" style="font-size:12px;opacity:.75">로그인하지 않으면 월드는 이 기기에만 저장돼요.</p>'}`;
  el.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>enter(b.dataset.play,false));
  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>enter(b.dataset.open,true));
  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>showDialog('월드 삭제','이 월드를 지울까요? 되돌릴 수 없어요.',[{label:'취소'},{label:'지우기',red:true,fn:async()=>{try{await deleteWorld(b.dataset.del);toast('지웠어요')}catch(e){toast('지우지 못했어요')}openLobby()}}]));
  el.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>joinServer(b.dataset.join,b.dataset.host));
  const nw=$('obNew');if(nw)nw.onclick=()=>{newSet={...DEF_SET,name:(G.settings.nick||'모찌')+'의 섬'};tab='main';openSettings()};
- const cg=$('obCodeGo');if(cg)cg.onclick=()=>{const c=$('obCode').value.trim();if(!c)return;const h=NET.room.peers().find(p=>p.presence&&p.presence.obi&&p.presence.obi.c===c);if(!h){toast('그 서버는 지금 열려 있지 않아요');return}joinServer(c,h.peer)}}
+ const cg=$('obCodeGo');if(cg)cg.onclick=()=>{const c=$('obCode').value.trim();if(!c)return;const h=NET.room.peers().find(p=>p.presence&&p.presence.obi&&(p.presence.obi.c===c||String(p.presence.obi.s||'')===c));if(!h){toast('그 서버는 지금 열려 있지 않아요');return}joinServer(String(h.presence.obi.c),h.peer)}}
 function openSettings(){openPanel('obset','새 월드 설정','<div id="obsb"></div>',renderSettings)}
 function renderSettings(){const el=$('obsb');if(!el)return;const s=newSet,opt=(k,v,label)=>`<button class="pb${s[k]===v?' main':''}" data-k="${k}" data-v="${v}">${label}</button>`;
  el.innerHTML=`<div class="rktabs"><button class="pb${tab==='main'?' main':''}" data-tab="main">기본</button><button class="pb${tab==='rule'?' main':''}" data-tab="rule">규칙</button><button class="pb${tab==='friend'?' main':''}" data-tab="friend">친구</button></div>
@@ -5435,7 +5445,7 @@ function keepName(){const n=$('obName');if(n)newSet.name=n.value}
 
 // ---------------- 시작 · 끝 ----------------
 async function enter(code,openSrv){closePanel();toast('월드를 불러오는 중…');let r;try{r=await loadWorld(code)}catch(e){toast('월드를 불러오지 못했어요');return}
- begin(r.data,{code,owner:r.owner!==false});if(openSrv)setTimeout(openServer,400)}
+ begin(r.data,{code,owner:r.owner!==false});S.short=r.s||'';if(openSrv)setTimeout(openServer,400)}
 async function joinServer(code,hostPeer){if(!canOnline()){toast('로그인해야 친구 서버에 들어갈 수 있어요');return}closePanel();toast('친구 서버에 들어가는 중…');
  try{const room=await NET.room.join('ob-'+code);const r=await loadWorld(code);const mine=(()=>{try{return JSON.parse(localStorage.getItem('mochi_ob_inv_'+code)||'null')}catch(e){return null}})();const d2={...r.data,slots:mine&&mine.slots?mine.slots:[['dirt',5]],inv:mine&&!mine.slots?mine.inv:null,order:mine&&mine.order,boots:mine?mine.boots:0,wings:mine?mine.wings:0,pos:null,hp:mine&&mine.hp,food:mine&&mine.food,sat:mine&&mine.sat,xp:mine?mine.xp:0,armor:mine&&mine.armor,spawn:null,mobs:null,grow:null};begin(d2,{code,owner:false});mpOpen(room,false,hostPeer,code);MP.seq=r.data.seq||0;S.snapSeq=MP.seq;
   toast(`${r.ownerNick||'친구'}님의 "${r.name||r.data.set.name}"에 들어왔어요`)}catch(e){toast('서버에 들어가지 못했어요');stop()}}

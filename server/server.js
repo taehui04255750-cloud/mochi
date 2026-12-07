@@ -35,7 +35,7 @@ const pub = (id, u) => ({ id, nick: u.nick, created: u.created, salt: u.salt, ha
 const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, oneblock: 1, timestop: -1 };
 // 상점 물건 값 (화면의 값과 같아야 해요)
 const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500,
-  sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800 };
+  sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800, sk_king: 1e12 };
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
 const EARN_GAMES = ['castle', 'tag', 'jump', 'rhythm', 'curl', 'balloon', 'draw', 'kart', 'timestop'];
 function reward(g, place, n, v) {
@@ -113,8 +113,14 @@ function readBody(req, res, cb, max) {
   req.on('end', () => { let d; try { d = JSON.parse(body || '{}'); } catch (e) { json(res, 400, { error: 'json' }); return; } if (!d || typeof d !== 'object') d = {}; cb(d); });
 }
 // 한 번만 주는 선물 (계정에 표시를 남겨서 두 번 주지 않아요)
-const GIFTS = [{ nick: '이태희', coins: 10000, flag: 'g10000' }];
-function gifts(u) { for (const g of GIFTS) if (u && u.nick === g.nick && !u[g.flag]) { u.coins = Math.min(1e7, (u.coins || 0) + g.coins); u[g.flag] = 1; markDirty(); console.log('선물 지급', g.nick, g.coins); } }
+const ALL_SKINS = ['sk_strawberry', 'sk_pineapple', 'sk_tangerine', 'sk_grape', 'sk_watermelon', 'sk_peach', 'sk_blueberry', 'sk_melon', 'sk_choco', 'sk_sakura', 'sk_king'];
+const GIFTS = [{ nick: '이태희', coins: 10000, flag: 'g10000' }, { nick: '이태희(관리자)', coins: 10000, flag: 'g10000' },
+  { nick: '이태희', items: ALL_SKINS, equip: 'sk_king', flag: 'gking' }, { nick: '이태희(관리자)', items: ALL_SKINS, equip: 'sk_king', flag: 'gking' }];
+function gifts(u) { for (const g of GIFTS) if (u && u.nick === g.nick && !u[g.flag]) {
+  if (g.coins) u.coins = Math.min(1e7, (u.coins || 0) + g.coins);
+  if (g.items) { u.own = u.own || ['basic']; for (const it of g.items) if (!u.own.includes(it)) u.own.push(it); }
+  if (g.equip) u.eq = Object.assign({ k: 'basic', p: '', s: '' }, u.eq || {}, { s: g.equip });
+  u[g.flag] = 1; markDirty(); console.log('선물 지급', g.nick, g.flag); } }
 function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { gifts(u); return [id, u]; } return null; }
 function api(req, res, p, u) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -125,9 +131,9 @@ function api(req, res, p, u) {
       const all = {}; for (const k in GAMES) all[k] = top(k, 10); json(res, 200, all); return;
     }
     if (p === '/api/world/load') {
-      const w = DB.worlds[String(u.searchParams.get('code') || '')];
+      const [wc, w] = findWorld(u.searchParams.get('code'));
       if (!w) { json(res, 404, { error: 'none' }); return; }
-      json(res, 200, { name: w.name, data: w.data, o: w.o, on: (DB.users[w.o] || {}).nick || '모찌', t: w.t }); return;
+      json(res, 200, { code: wc, s: shortCode(wc), name: w.name, data: w.data, o: w.o, on: (DB.users[w.o] || {}).nick || '모찌', t: w.t }); return;
     }
     if (p === '/api/users') {
       const list = Object.values(DB.users).map(x => ({ nick: x.nick, lastSeen: x.lastSeen || 0 })).sort((a, b) => b.lastSeen - a.lastSeen);
@@ -164,7 +170,7 @@ function api(req, res, p, u) {
       if (!okId(id) || !okSalt(d.salt) || !okHash(d.hash) || !okNick(nick)) { json(res, 400, { error: 'bad' }); return; }
       DB.users[id] = { nick: nickTaken(nick, id) ? nick.slice(0, 8) + Math.floor(10 + Math.random() * 90) : nick, salt: d.salt, hash: d.hash, created: +d.created || Date.now(), lastSeen: Date.now() }; markDirty();
       if (d.rec && typeof d.rec === 'object') for (const g in GAMES) { const r = d.rec[g]; if (r && typeof r === 'object') setRec(id, g, r.v, r.x); }
-      if (d.wallet && typeof d.wallet === 'object') { const w = d.wallet, u2 = DB.users[id]; u2.coins = Math.max(0, Math.min(100000, +w.coins | 0)); u2.own = Array.isArray(w.own) ? w.own.filter(x => x in ITEMS).slice(0, 40) : ['basic']; if (!u2.own.includes('basic')) u2.own.unshift('basic'); const eq = w.eq || {}; u2.eq = { k: u2.own.includes(eq.k) ? eq.k : 'basic', p: u2.own.includes(eq.p) ? eq.p : '', s: u2.own.includes(eq.s) && /^sk_/.test(eq.s) ? eq.s : '' }; u2.lucky = Math.max(0, Math.min(999, +w.lucky | 0)); }
+      if (d.wallet && typeof d.wallet === 'object') { const w = d.wallet, u2 = DB.users[id]; u2.coins = Math.max(0, Math.min(100000, +w.coins | 0)); u2.own = Array.isArray(w.own) ? w.own.filter(x => x in ITEMS && x !== 'sk_king').slice(0, 40) : ['basic']; if (!u2.own.includes('basic')) u2.own.unshift('basic'); const eq = w.eq || {}; u2.eq = { k: u2.own.includes(eq.k) ? eq.k : 'basic', p: u2.own.includes(eq.p) ? eq.p : '', s: u2.own.includes(eq.s) && /^sk_/.test(eq.s) ? eq.s : '' }; u2.lucky = Math.max(0, Math.min(999, +w.lucky | 0)); }
       json(res, 200, pub(id, DB.users[id])); return;
     }
     const a = auth(d);
@@ -207,16 +213,22 @@ function api(req, res, p, u) {
     json(res, 404, { error: 'no' });
   }, p === '/api/world/save' ? 600000 : 4000);
 }
+// 친구에게 알려 주기 쉬운 숫자 4자리 서버 코드
+function shortCode(code) { const w = DB.worlds[code]; if (!w) return ''; if (w.s) return w.s;
+  const used = new Set(Object.values(DB.worlds).map(x => x.s).filter(Boolean));
+  for (let i = 0; i < 200; i++) { const n = String(1000 + Math.floor(Math.random() * (i < 150 ? 9000 : 90000))); if (!used.has(n)) { w.s = n; markDirty(); return n; } }
+  return code; }
+const findWorld = c => { c = String(c || '').trim(); if (DB.worlds[c]) return [c, DB.worlds[c]]; if (/^\d{4,6}$/.test(c)) for (const [k, w] of Object.entries(DB.worlds)) if (w.s === c) return [k, w]; return [null, null]; };
 function worldApi(p, d, res) {
   const a = auth(d); if (!a) { json(res, 401, { error: 'auth' }); return; }
   const [id, x] = a; x.worlds = (x.worlds || []).filter(c => DB.worlds[c]);
-  if (p === '/api/world/list') { json(res, 200, x.worlds.map(c => { const w = DB.worlds[c]; return { code: c, name: w.name, t: w.t, day: w.day || 1 }; })); return; }
+  if (p === '/api/world/list') { json(res, 200, x.worlds.map(c => { const w = DB.worlds[c]; return { code: c, s: shortCode(c), name: w.name, t: w.t, day: w.day || 1 }; })); return; }
   if (p === '/api/world/save') {
     const data = String(d.data || ''); if (data.length > 550000) { json(res, 413, { error: 'big' }); return; }
     let code = String(d.code || '');
     if (!code) { if (x.worlds.length >= 3) { json(res, 400, { error: 'max' }); return; } do { code = crypto.randomBytes(4).toString('hex'); } while (DB.worlds[code]); x.worlds.push(code); }
     const w = DB.worlds[code]; if (w && w.o !== id) { json(res, 403, { error: 'owner' }); return; } if (!w && !x.worlds.includes(code)) { json(res, 403, { error: 'owner' }); return; }
-    DB.worlds[code] = { o: id, name: cleanStr(d.name, 12) || '모찌의 섬', data, day: Math.max(1, +d.day | 0), t: Date.now() }; markDirty(); json(res, 200, { code }); return;
+    DB.worlds[code] = { o: id, name: cleanStr(d.name, 12) || '모찌의 섬', data, day: Math.max(1, +d.day | 0), t: Date.now(), s: w && w.s }; markDirty(); json(res, 200, { code, s: shortCode(code) }); return;
   }
   if (p === '/api/world/delete') { const c = String(d.code || ''); const w = DB.worlds[c]; if (!w || w.o !== id) { json(res, 403, { error: 'owner' }); return; } delete DB.worlds[c]; x.worlds = x.worlds.filter(k => k !== c); markDirty(); json(res, 200, { ok: true }); return; }
   json(res, 404, { error: 'no' });
