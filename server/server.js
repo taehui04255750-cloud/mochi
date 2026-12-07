@@ -35,7 +35,15 @@ const pub = (id, u) => ({ id, nick: u.nick, created: u.created, salt: u.salt, ha
 const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, kart5: -1, kart6: -1, kart7: -1, kart8: -1, kart9: -1, kart10: -1, oneblock: 1, timestop: -1 };
 // 상점 물건 값 (화면의 값과 같아야 해요)
 const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500,
-  sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800, sk_king: 1e12 };
+  sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800, sk_king: 1e12,
+  // 액세서리 (스킨과 같이 쓸 수 있어요)
+  ac_ribbon: 200, ac_glasses: 250, ac_flower: 200, ac_headset: 350, ac_wizard: 500, ac_cat: 400, ac_star: 300, ac_bowtie: 250, ac_halo: 600, ac_horn: 450,
+  // 이모티콘 · 춤
+  em_love: 100, em_cool: 120, em_cry: 100, em_party: 150, dn_wave: 200, dn_spin: 300, dn_jump: 250,
+  // 카트 꾸미기
+  kc_red: 150, kc_blue: 150, kc_green: 150, kc_pink: 200, kc_black: 250, kc_rainbow: 600, kw_gold: 300, kw_star: 350, kw_flame: 400, kf_heart: 150, kf_star: 150, kf_mochi: 200, kf_pirate: 250,
+  // 내 집 가구 (여러 개 살 수 있어요)
+  fu_bed: 200, fu_table: 120, fu_chair: 60, fu_sofa: 250, fu_lamp: 80, fu_plant: 50, fu_rug: 100, fu_shelf: 150, fu_tv: 300, fu_clock: 90, fu_piano: 500, fu_aquarium: 400, fu_window: 70, fu_bear: 120, fu_cake: 80, fu_tree: 350 };
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
 const EARN_GAMES = ['castle', 'tag', 'jump', 'rhythm', 'curl', 'balloon', 'draw', 'kart', 'timestop'];
 function reward(g, place, n, v) {
@@ -49,7 +57,7 @@ function reward(g, place, n, v) {
   if (place === 3) return 20;
   return 10;
 }
-const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '' }, u.eq || {}), lucky: u.lucky || 0 });
+const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '', a: '', kc: '', kw: '', kf: '' }, u.eq || {}), lucky: u.lucky || 0, furn: u.furn || {} });
 const LUCKY_PRICE = 20;
 function setRec(id, g, v, x) {
   const dir = GAMES[g]; v = Math.round(+v * 100) / 100;
@@ -121,6 +129,74 @@ function gifts(u) { for (const g of GIFTS) if (u && u.nick === g.nick && !u[g.fl
   if (g.items) { u.own = u.own || ['basic']; for (const it of g.items) if (!u.own.includes(it)) u.own.push(it); }
   if (g.equip) u.eq = Object.assign({ k: 'basic', p: '', s: '' }, u.eq || {}, { s: g.equip });
   u[g.flag] = 1; markDirty(); console.log('선물 지급', g.nick, g.flag); } }
+// ---------------- 레벨 · 일일 퀘스트 · 업적 · 선물 · 관리자 ----------------
+const ADMIN_ID = '이태희'; // 이 아이디로 로그인한 계정만 관리자 명령을 쓸 수 있어요 (비밀번호는 계정에 저장된 것으로 확인해요)
+const isAdmin = id => id === ADMIN_ID;
+DB.sys = DB.sys || {};
+const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+function lvOf(xp) { xp = Math.max(0, xp | 0); let L = 1, need = 100; while (xp >= need && L < 99) { xp -= need; L++; need = 100 + (L - 1) * 40; } return { lv: L, cur: xp, need }; }
+const ST = u => (u.st = u.st || { play: 0, win: 0, top3: 0, earned: 0, gift: 0, quest: 0, g: {} });
+function addXp(u, n, out) { const before = lvOf(u.xp || 0).lv; u.xp = (u.xp || 0) + n; const after = lvOf(u.xp).lv;
+  for (let L = before + 1; L <= after; L++) { const c = L * 20; u.coins = Math.min(1e7, (u.coins || 0) + c); if (out) out.push({ k: 'lv', lv: L, c }); } }
+const GNAME = { kart: '모찌 카트', jump: '점프 타워', timestop: '타임 스톱', balloon: '물풍선 전쟁', curl: '모찌 컬링', rhythm: '리듬 게임', castle: '성벽 방어', tag: '술래잡기', draw: '그림 맞히기' };
+const QPOOL = [
+  { k: 'play', n: 3, t: '아무 게임이나 3판 하기', c: 60 }, { k: 'play', n: 5, t: '아무 게임이나 5판 하기', c: 100 },
+  ...Object.entries(GNAME).map(([g, nm]) => ({ k: 'g:' + g, n: 1, t: nm + ' 1판 하기', c: 60 })),
+  { k: 'top3', n: 2, t: '여럿이 하는 게임에서 3등 안에 2번 들기', c: 90 }, { k: 'win', n: 1, t: '여럿이 하는 게임에서 1등 하기', c: 120 },
+  { k: 'coin', n: 150, t: '게임으로 코인 150개 벌기', c: 80 }, { k: 'gift', n: 1, t: '친구에게 선물 1번 보내기', c: 70 }, { k: 'home', n: 1, t: '내 집 꾸미고 저장하기', c: 50 }];
+function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function quests(id, u) { const d = kstDay(); if (!u.q || u.q.d !== d) { let h = hashStr(id + d); const pick = [], used = new Set();
+    while (pick.length < 3) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const i = h % QPOOL.length, q = QPOOL[i]; if (used.has(i) || pick.some(j => QPOOL[j].k === q.k || (QPOOL[j].k.startsWith('g:') && q.k.startsWith('g:')))) continue; used.add(i); pick.push(i); }
+    u.q = { d, i: pick, p: [0, 0, 0], c: [0, 0, 0], all: 0 }; }
+  return u.q; }
+function qAdd(id, u, kind, n) { const q = quests(id, u); q.i.forEach((qi, k) => { if (QPOOL[qi].k === kind) q.p[k] = Math.min(QPOOL[qi].n, q.p[k] + n); }); }
+const ACH = [
+  { id: 'a_first', t: '새내기 모찌', d: '게임 1판 하기', c: 30, f: u => ST(u).play >= 1 },
+  { id: 'a_play50', t: '부지런한 모찌', d: '게임 50판 하기', c: 300, f: u => ST(u).play >= 50 },
+  { id: 'a_win1', t: '첫 우승', d: '여럿이 하는 게임에서 1등 1번', c: 100, f: u => ST(u).win >= 1 },
+  { id: 'a_win20', t: '챔피언', d: '여럿이 하는 게임에서 1등 20번', c: 500, f: u => ST(u).win >= 20 },
+  { id: 'a_kart', t: '카트 레이서', d: '모찌 카트 10판', c: 200, f: u => (ST(u).g.kart || 0) >= 10 },
+  { id: 'a_jump', t: '점프 달인', d: '점프 타워 10판', c: 200, f: u => (ST(u).g.jump || 0) >= 10 },
+  { id: 'a_time', t: '시간의 지배자', d: '타임 스톱 10판', c: 200, f: u => (ST(u).g.timestop || 0) >= 10 },
+  { id: 'a_balloon', t: '물풍선 장인', d: '물풍선 전쟁 10판', c: 200, f: u => (ST(u).g.balloon || 0) >= 10 },
+  { id: 'a_lv10', t: '모험가', d: '레벨 10 되기', c: 300, f: u => lvOf(u.xp).lv >= 10 },
+  { id: 'a_lv30', t: '베테랑 모찌', d: '레벨 30 되기', c: 1000, f: u => lvOf(u.xp).lv >= 30 },
+  { id: 'a_rich', t: '부자 모찌', d: '게임으로 코인 3000개 벌기', c: 300, f: u => ST(u).earned >= 3000 },
+  { id: 'a_gift', t: '나눔 천사', d: '선물 5번 보내기', c: 200, f: u => ST(u).gift >= 5 },
+  { id: 'a_quest', t: '퀘스트 마스터', d: '일일 퀘스트 20개 끝내기', c: 400, f: u => ST(u).quest >= 20 },
+  { id: 'a_fashion', t: '패셔니스타', d: '스킨·액세서리 6개 모으기', c: 200, f: u => (u.own || []).filter(x => /^(sk|ac)_/.test(x)).length >= 6 },
+  { id: 'a_home', t: '인테리어 장인', d: '내 집에 가구 10개 놓기', c: 200, f: u => (u.home || []).length >= 10 },
+  { id: 'a_dance', t: '댄스 스타', d: '춤 2개 모으기', c: 150, f: u => (u.own || []).filter(x => /^dn_/.test(x)).length >= 2 }];
+function checkAch(u, out) { u.ach = u.ach || []; for (const a of ACH) if (!u.ach.includes(a.id) && a.f(u)) { u.ach.push(a.id); u.coins = Math.min(1e7, (u.coins || 0) + a.c); if (out) out.push({ k: 'ach', t: a.t, c: a.c }); } }
+function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }]).slice(-20); }
+function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
+function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'admin') return isAdmin(id) ? '관리자' : ''; const a = ACH.find(x => x.id === t); return a && (u.ach || []).includes(t) ? a.t : ''; }
+function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.title = 'admin'; markDirty(); } const L = lvOf(u.xp || 0), q = quests(id, u);
+  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
+    quests: q.i.map((qi, k) => ({ t: QPOOL[qi].t, n: QPOOL[qi].n, p: q.p[k], c: QPOOL[qi].c, done: !!q.c[k] })), qall: !!q.all,
+    ach: ACH.map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), furn: u.furn || {}, home: u.home || [], wallet: wallet(u) };
+  if (take) { out.inbox = u.inbox || []; if (u.inbox && u.inbox.length) { u.inbox = []; markDirty(); } }
+  return out; }
+// ---- 이벤트 (관리자가 시작) ----
+const EV = { cur: null, taken: new Set(), picks: new Map() };
+function sysAll(o) { for (const c of conns) send(c, { t: 'sys', ...o }); }
+function sysState() { const now = Date.now(); if (EV.cur && now > EV.cur.end) endEvent(true); return { k: 'state', notice: DB.sys.notice || null, ev: EV.cur ? { ...EV.cur, taken: [...EV.taken] } : null, dbl: (DB.sys.dbl || 0) > now ? DB.sys.dbl : 0 }; }
+function endEvent(silent) { if (!EV.cur) return; const k = EV.cur.k; EV.cur = null; EV.taken = new Set(); EV.picks = new Map(); if (!silent) sysAll({ k: 'evend', ev: k }); }
+setInterval(() => { if (EV.cur && Date.now() > EV.cur.end) { endEvent(false); } }, 2000);
+const RAIN_COIN = 5, RAIN_CAP = 40, GOLD_COIN = 500;
+function adminCmd(id, u, d, res) {
+  const cmd = String(d.cmd || ''), now = Date.now();
+  if (cmd === 'notice') { const text = cleanStr(d.text, 120).trim(); if (!text) { json(res, 400, { error: '내용을 써 주세요' }); return; } DB.sys.notice = { text, t: now, by: u.nick }; markDirty(); sysAll({ k: 'notice', notice: DB.sys.notice }); json(res, 200, { ok: true, msg: '공지를 띄웠어요' }); return; }
+  if (cmd === 'noticeoff') { DB.sys.notice = null; markDirty(); sysAll({ k: 'notice', notice: null }); json(res, 200, { ok: true, msg: '공지를 내렸어요' }); return; }
+  if (cmd === 'rain') { const dur = Math.max(10, Math.min(180, +d.sec || 40)); endEvent(true); EV.cur = { k: 'rain', seed: (Math.random() * 1e9) | 0, st: now + 3000, end: now + 3000 + dur * 1000, n: Math.round(dur * 4), by: u.nick }; sysAll({ k: 'ev', ev: EV.cur }); json(res, 200, { ok: true, msg: `코인 비를 ${dur}초 동안 내려요` }); return; }
+  if (cmd === 'gold') { endEvent(true); EV.cur = { k: 'gold', seed: (Math.random() * 1e9) | 0, st: now + 2000, end: now + 600000, by: u.nick }; sysAll({ k: 'ev', ev: EV.cur }); json(res, 200, { ok: true, msg: '황금 모찌 찾기를 시작했어요 (10분)' }); return; }
+  if (cmd === 'double') { const min = Math.max(1, Math.min(240, +d.min || 30)); DB.sys.dbl = now + min * 60000; markDirty(); sysAll({ k: 'dbl', dbl: DB.sys.dbl }); json(res, 200, { ok: true, msg: `${min}분 동안 게임 코인 두 배!` }); return; }
+  if (cmd === 'end') { const had = !!EV.cur || (DB.sys.dbl || 0) > now; endEvent(false); if ((DB.sys.dbl || 0) > now) { DB.sys.dbl = 0; markDirty(); sysAll({ k: 'dbl', dbl: 0 }); } json(res, 200, { ok: true, msg: had ? '이벤트를 끝냈어요' : '진행 중인 이벤트가 없어요' }); return; }
+  if (cmd === 'give') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
+    if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 1000000)) { json(res, 400, { error: '코인은 1 ~ 1000000 사이로 써 주세요' }); return; }
+    const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }
+  json(res, 400, { error: '모르는 명령어예요' });
+}
 function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { gifts(u); return [id, u]; } return null; }
 function api(req, res, p, u) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -135,8 +211,11 @@ function api(req, res, p, u) {
       if (!w) { json(res, 404, { error: 'none' }); return; }
       json(res, 200, { code: wc, s: shortCode(wc), name: w.name, data: w.data, o: w.o, on: (DB.users[w.o] || {}).nick || '모찌', t: w.t }); return;
     }
+    if (p === '/api/sys') { json(res, 200, sysState()); return; }
+    if (p === '/api/home/load') { const nick = String(u.searchParams.get('nick') || ''); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
+      if (!t) { json(res, 404, { error: 'nouser' }); return; } const v = t[1]; json(res, 200, { nick: v.nick, items: v.home || [], wall: v.homeWall || '', floor: v.homeFloor || '', lv: lvOf(v.xp || 0).lv, tt: titleText(t[0], v) }); return; }
     if (p === '/api/users') {
-      const list = Object.values(DB.users).map(x => ({ nick: x.nick, lastSeen: x.lastSeen || 0 })).sort((a, b) => b.lastSeen - a.lastSeen);
+      const list = Object.values(DB.users).map(x => ({ nick: x.nick, lastSeen: x.lastSeen || 0, lv: lvOf(x.xp || 0).lv })).sort((a, b) => b.lastSeen - a.lastSeen);
       json(res, 200, list.slice(0, Math.min(50, +u.searchParams.get('limit') || 30))); return;
     }
     json(res, 404, { error: 'no' }); return;
@@ -187,8 +266,12 @@ function api(req, res, p, u) {
     if (p === '/api/earn') {
       const g = String(d.g); if (!EARN_GAMES.includes(g)) { json(res, 400, { error: 'game' }); return; }
       const now = Date.now(); if (now - (x.earnT || 0) < 20000) { json(res, 429, { error: 'wait', wallet: wallet(x) }); return; }
-      const add = reward(g, d.place, d.n, d.v); x.earnT = now; x.coins = Math.min(1e7, (x.coins || 0) + add); markDirty();
-      json(res, 200, { add, wallet: wallet(x) }); return;
+      const dbl = (DB.sys.dbl || 0) > now, add = reward(g, d.place, d.n, d.v) * (dbl ? 2 : 1); x.earnT = now; x.coins = Math.min(1e7, (x.coins || 0) + add);
+      const place = d.place | 0, n = d.n | 0, st = ST(x), ev = []; st.play++; st.g[g] = (st.g[g] || 0) + 1; st.earned += add;
+      const multi = n >= 2 && place >= 1; if (multi && place === 1) st.win++; if (multi && place <= 3) st.top3++;
+      qAdd(id, x, 'play', 1); qAdd(id, x, 'g:' + g, 1); qAdd(id, x, 'coin', add); if (multi && place === 1) qAdd(id, x, 'win', 1); if (multi && place <= 3) qAdd(id, x, 'top3', 1);
+      const xp = 15 + (multi ? (place === 1 ? 20 : place <= 3 ? 10 : 3) : 5); addXp(x, xp, ev); checkAch(x, ev); markDirty();
+      json(res, 200, { add, xp, dbl, ev, wallet: wallet(x) }); return;
     }
     if (p === '/api/buy' && d.item === 'lucky') {
       const n = Math.max(1, Math.min(10, d.n | 0 || 1)), cost = LUCKY_PRICE * n;
@@ -198,17 +281,49 @@ function api(req, res, p, u) {
     if (p === '/api/uselucky') { if ((x.lucky || 0) <= 0) { json(res, 400, { error: 'none', wallet: wallet(x) }); return; } x.lucky--; markDirty(); json(res, 200, { wallet: wallet(x) }); return; }
     if (p === '/api/buy') {
       const it = String(d.item); if (!(it in ITEMS)) { json(res, 400, { error: 'item' }); return; }
+      if (ITEMS[it] >= 1e9) { json(res, 400, { error: 'item' }); return; }
+      if (/^fu_/.test(it)) { if ((x.coins || 0) < ITEMS[it]) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; } x.furn = x.furn || {}; if ((x.furn[it] || 0) >= 99) { json(res, 400, { error: 'max', wallet: wallet(x) }); return; }
+        x.coins -= ITEMS[it]; x.furn[it] = (x.furn[it] || 0) + 1; markDirty(); json(res, 200, { wallet: wallet(x), furn: x.furn }); return; }
       x.own = x.own || ['basic']; if (x.own.includes(it)) { json(res, 200, { wallet: wallet(x) }); return; }
       if ((x.coins || 0) < ITEMS[it]) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
-      x.coins -= ITEMS[it]; x.own.push(it); markDirty(); json(res, 200, { wallet: wallet(x) }); return;
+      x.coins -= ITEMS[it]; x.own.push(it); const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { wallet: wallet(x), ev }); return;
     }
     if (p === '/api/equip') {
       x.own = x.own || ['basic']; const eq = x.eq || { k: 'basic', p: '' };
       if (d.k != null) { if (!KART_IDS.includes(d.k) || !(x.own.includes(d.k) || d.k === 'basic')) { json(res, 400, { error: 'own' }); return; } eq.k = d.k; }
       if (d.p != null) { if (d.p !== '' && (KART_IDS.includes(d.p) || /^sk_/.test(d.p) || !x.own.includes(d.p))) { json(res, 400, { error: 'own' }); return; } eq.p = d.p; }
+      for (const [slot, pre] of [['a', 'ac_'], ['kc', 'kc_'], ['kw', 'kw_'], ['kf', 'kf_']]) if (d[slot] != null) { const v = String(d[slot]); if (v !== '' && (!v.startsWith(pre) || !x.own.includes(v))) { json(res, 400, { error: 'own' }); return; } eq[slot] = v; }
       if (d.s != null) { if (d.s !== '' && (!/^sk_/.test(String(d.s)) || !x.own.includes(d.s))) { json(res, 400, { error: 'own' }); return; } eq.s = d.s; }
       x.eq = eq; markDirty(); json(res, 200, { wallet: wallet(x) }); return;
     }
+    if (p === '/api/me') { x.lastSeen = Date.now(); json(res, 200, profile(id, x, true)); return; }
+    if (p === '/api/quest/claim') { const q = quests(id, x), k = d.k | 0, ev = [];
+      if (d.all) { if (q.all || !q.c.every(Boolean)) { json(res, 400, { error: 'not' }); return; } q.all = 1; x.coins = Math.min(1e7, (x.coins || 0) + 100); addXp(x, 50, ev); ev.unshift({ k: 'qall', c: 100 }); }
+      else { if (k < 0 || k > 2 || q.c[k] || q.p[k] < QPOOL[q.i[k]].n) { json(res, 400, { error: 'not' }); return; } q.c[k] = 1; const c = QPOOL[q.i[k]].c; x.coins = Math.min(1e7, (x.coins || 0) + c); ST(x).quest++; addXp(x, 30, ev); ev.unshift({ k: 'quest', c }); }
+      checkAch(x, ev); markDirty(); json(res, 200, { ev, me: profile(id, x) }); return; }
+    if (p === '/api/title') { const t = String(d.t || ''); if (t && !titles(id, x).some(a => a.id === t)) { json(res, 400, { error: 'not' }); return; } x.title = t; markDirty(); json(res, 200, { me: profile(id, x) }); return; }
+    if (p === '/api/gift') { const nick = cleanStr(d.to, 12).trim(); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
+      if (!t) { json(res, 404, { error: 'nouser' }); return; } if (t[0] === id) { json(res, 400, { error: 'self' }); return; } const v = t[1], day = kstDay(); x.gd = x.gd && x.gd.d === day ? x.gd : { d: day, n: 0 };
+      const msg = cleanStr(d.msg, 40).trim(); let ok = null;
+      if (d.coins != null) { const n = Math.floor(+d.coins); if (!(n >= 10 && n <= 1000)) { json(res, 400, { error: 'amount' }); return; } if (x.gd.n + n > 3000) { json(res, 400, { error: 'daily' }); return; } if ((x.coins || 0) < n) { json(res, 400, { error: 'coins' }); return; }
+        x.coins -= n; x.gd.n += n; v.coins = Math.min(1e7, (v.coins || 0) + n); ok = { k: 'coins', v: n }; }
+      else { const it = String(d.item || ''); if (!(it in ITEMS) || ITEMS[it] <= 0 || ITEMS[it] >= 1e9 || KART_IDS.includes(it) && it === 'basic') { json(res, 400, { error: 'item' }); return; }
+        const furn = /^fu_/.test(it); if (!furn && (v.own || []).includes(it)) { json(res, 400, { error: 'has' }); return; } if ((x.coins || 0) < ITEMS[it]) { json(res, 400, { error: 'coins' }); return; }
+        x.coins -= ITEMS[it]; if (furn) { v.furn = v.furn || {}; v.furn[it] = Math.min(99, (v.furn[it] || 0) + 1); } else { v.own = v.own || ['basic']; v.own.push(it); } ok = { k: 'item', v: it }; }
+      inbox(v, { f: x.nick, ...ok, m: msg }); const ev = []; ST(x).gift++; qAdd(id, x, 'gift', 1); checkAch(x, ev); checkAch(v, null); markDirty(); sysAll({ k: 'inbox', to: v.nick });
+      json(res, 200, { ok: true, ev, wallet: wallet(x) }); return; }
+    if (p === '/api/home/save') { const items = Array.isArray(d.items) ? d.items.slice(0, 60) : [], cnt = {}, out = [];
+      for (const it of items) { if (!Array.isArray(it)) continue; const k = String(it[0]), gx = it[1] | 0, gy = it[2] | 0, r = (it[3] | 0) & 3; if (!/^fu_/.test(k) || !(k in ITEMS) || gx < 0 || gy < 0 || gx > 11 || gy > 8) continue;
+        cnt[k] = (cnt[k] || 0) + 1; if (cnt[k] > ((x.furn || {})[k] || 0)) continue; out.push([k, gx, gy, r]); }
+      x.home = out; x.homeWall = /^#[0-9a-f]{6}$/i.test(d.wall) ? d.wall : x.homeWall; x.homeFloor = /^#[0-9a-f]{6}$/i.test(d.floor) ? d.floor : x.homeFloor;
+      const ev = []; qAdd(id, x, 'home', 1); checkAch(x, ev); markDirty(); json(res, 200, { ok: true, n: out.length, ev }); return; }
+    if (p === '/api/event/pick') { const e = EV.cur, now = Date.now(); if (!e || e.k !== 'rain' || now < e.st - 500 || now > e.end + 3000) { json(res, 400, { error: 'none' }); return; }
+      const i = d.i | 0; if (i < 0 || i >= e.n || EV.taken.has(i)) { json(res, 409, { error: 'taken' }); return; } const got = EV.picks.get(id) || 0; if (got >= RAIN_CAP) { json(res, 400, { error: 'cap' }); return; }
+      EV.taken.add(i); EV.picks.set(id, got + 1); const c = RAIN_COIN * ((DB.sys.dbl || 0) > now ? 2 : 1); x.coins = Math.min(1e7, (x.coins || 0) + c); markDirty(); sysAll({ k: 'take', i, nick: x.nick });
+      json(res, 200, { ok: true, c, got: got + 1, cap: RAIN_CAP, wallet: wallet(x) }); return; }
+    if (p === '/api/event/gold') { const e = EV.cur; if (!e || e.k !== 'gold' || Date.now() < e.st) { json(res, 400, { error: 'none' }); return; }
+      endEvent(true); x.coins = Math.min(1e7, (x.coins || 0) + GOLD_COIN); markDirty(); sysAll({ k: 'gold', nick: x.nick, c: GOLD_COIN }); json(res, 200, { ok: true, c: GOLD_COIN, wallet: wallet(x) }); return; }
+    if (p === '/api/admin') { if (!isAdmin(id)) { json(res, 403, { error: '관리자만 쓸 수 있어요' }); return; } adminCmd(id, x, d, res); return; }
     if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; json(res, 200, out); return; }
     json(res, 404, { error: 'no' });
   }, p === '/api/world/save' ? 600000 : 4000);
@@ -336,6 +451,7 @@ server.on('upgrade', (req, sock) => {
   sock.setNoDelay(true);
   const c = { sock, alive: true, rooms: new Map(), buf: Buffer.alloc(0), frag: [], pong: Date.now() };
   conns.add(c);
+  setTimeout(() => send(c, { t: 'sys', ...sysState() }), 50);
   const close = () => {
     if (!c.alive) return; c.alive = false; conns.delete(c);
     for (const rid of [...c.rooms.keys()]) leaveRoom(c, rid);
