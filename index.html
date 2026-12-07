@@ -1267,6 +1267,11 @@ function coinReward(g,place,n,v){if(g==='castle')return Math.min(60,Math.max(0,(
 G.earn=(g,place,n,v)=>{const add=coinReward(g,place,n,v);if(!add)return;
  if(canRec()){api('/api/earn',{id:G.account.id,key:G.account.key,g,place,n,v}).then(r=>{walSet(r.wallet);toast(`코인 +${r.add}! (모두 ${r.wallet.coins})`);setTimeout(()=>G.emit('earned',r),2300)}).catch(e=>{if(e.code==='wait')return;})}
  else{walSet({...G.wallet,coins:G.wallet.coins+add});setTimeout(()=>toast(`코인 +${add}! (모두 ${G.wallet.coins})`),400)}};
+// 게임에서 돌아올 때 벽에 끼지 않게 포탈 앞의 빈 자리를 찾아요
+G.placeAt=p=>{const ok=(x,y)=>!blocked(x,y,P.r+2)&&!blocked(x,y+6,P.r)&&!blocked(x,y-6,P.r);
+ for(const [dx,dy] of [[0,40],[0,50],[0,60],[0,70],[0,80],[70,10],[-70,10],[80,20],[-80,20],[70,-10],[-70,-10],[0,-140],[0,-120]]){if(ok(p.x+dx,p.y+dy)){P.x=p.x+dx;P.y=p.y+dy;P.dir={x:0,y:dy<0?-1:1};return}}
+ for(let r=12;r<=200;r+=8)for(let k=0;k<24;k++){const a=Math.PI/2+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,x=p.x+Math.cos(a)*r,y=p.y+40+Math.sin(a)*r;if(ok(x,y)){P.x=x;P.y=y;return}}
+ P.x=PLAZA.spawn.x;P.y=PLAZA.spawn.y};
 G.buy=async(item,price)=>{if(canRec()){try{const r=await api('/api/buy',{id:G.account.id,key:G.account.key,item});walSet(r.wallet);if(r.ev&&r.ev.length)G.emit('earned',{ev:r.ev});return /^fu_/.test(item)?true:r.wallet.own.includes(item)}catch(e){toast(e.code==='coins'?'코인이 모자라요':'살 수 없었어요. 잠시 뒤 다시 해 보세요');return false}}
  if(G.wallet.coins<price)return false;if(/^fu_/.test(item)){const f={...(G.wallet.furn||{})};f[item]=(f[item]||0)+1;walSet({...G.wallet,coins:G.wallet.coins-price,furn:f});return true}walSet({...G.wallet,coins:G.wallet.coins-price,own:[...G.wallet.own,item]});return true};
 G.buyLucky=async(n)=>{n=n||1;if(canRec()){try{const r=await api('/api/buy',{id:G.account.id,key:G.account.key,item:'lucky',n});walSet(r.wallet);return true}catch(e){toast(e.code==='coins'?'코인이 모자라요':'살 수 없었어요');return false}}
@@ -2034,7 +2039,7 @@ function start(n,mp){setParty(n||PARTY);mpSetup(mp);cv3=$('c3gl');ov3=$('c3ov');
  setTimeout(()=>{if(running&&S.wave===0)showDialog('슬라임 성벽 방어','• 슬라임은 앞쪽의 긴 통로 하나로만 몰려와요.\n• 아래 칸에서 돌 블록을 고른 뒤 화면을 톡 누르면 그 자리에 성벽 블록이 놓여요.\n• 빈손을 고르고 블록을 꾹 누르고 있으면 캘 수 있어요. 기지 오른쪽 구석 계단 아래 동굴에 광물이 있어요.\n• 슬라임은 톡 눌러서 공격해요.\n• 상점에서 터렛을 사서 놓으면 가까운 슬라임을 자동으로 쏴요. (처음에 1개 줘요)\n• 위쪽 "1인칭" 버튼으로 시점을 바꿀 수 있어요.\n• 기지 왼쪽 상점 모찌에게서 성벽 체력·자동 회복을 강화하세요.\n• 웨이브마다 준비 시간이 있고, "바로 시작"으로 건너뛸 수 있어요. 20웨이브를 막으면 승리!\n\n화면을 드래그하면 시점을 돌릴 수 있어요. (PC: 1~7 칸 선택, V 시점 전환, 왼쪽 꾹=캐기, 오른쪽 클릭=놓기)',[{label:'시작!',main:true}])},300);
  raf=requestAnimationFrame(loop3)}
 function stop(restart){if(!restart)mpLeave();running=false;cancelAnimationFrame(raf);input.mine=false;if(G.paused)closePanel();if(restart)return;$('c3').style.display='none';$('app').classList.remove('in3d');G.scene='plaza';
- const p=PLAZA.portals[0];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ const p=PLAZA.portals[0];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 function loop3(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;
  try{const cam=camera();step(dt);playerStep(dt,cam);mpTick(dt);draw(camera());hud3()}catch(e){console.error(e)}raf=requestAnimationFrame(loop3)}
 return{start,stop,openLobby,get MP(){return MP},get state(){return S},P3,input,get running(){return running},B,getB,setB,MAX_WAVE,startWave}})();
@@ -2555,7 +2560,7 @@ function start(tk,mp,laps){cv=$('ktCv');cx=cv.getContext('2d');if(!glInit()){toa
  $('app').classList.add('inkart');$('kart').style.display='block';resize();G.scene='kart';running=true;last=performance.now();raf=requestAnimationFrame(loop);
  setTimeout(()=>{if(running&&raceT()<-1)toast('조이스틱으로 핸들 · 드리프트 누른 채 커브 · 게이지가 차면 부스터!')},200)}
 function stop(restart){G.playing=null;if(MP.on){try{MP.unsub&&MP.unsub()}catch(e){}MP.room&&MP.room.leave().catch(()=>{});MP.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
- $('kart').style.display='none';$('app').classList.remove('inkart');G.scene='plaza';const p=PLAZA.portals[4];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('kart').style.display='none';$('app').classList.remove('inkart');G.scene='plaza';const p=PLAZA.portals[4];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
 function backToLobby(){stop(true);$('kart').style.display='none';$('app').classList.remove('inkart');G.scene='plaza';G.fade=1;setTimeout(openLobby,60)}
 $('ktSel').onclick=()=>showDialog('코스 선택으로','지금 경주를 그만두고 코스와 인원을 다시 고를까요?',[{label:'계속 달리기'},{label:'코스 다시 고르기',main:true,fn:backToLobby}]);
@@ -2767,7 +2772,7 @@ function start(n,mp){cv=$('tgCv');cx=cv.getContext('2d');if(!mapCv)buildMap();co
  $('app').classList.add('intag');$('tag').style.display='block';resize();G.scene='tag';running=true;last=performance.now();raf=requestAnimationFrame(loop);
  if(!mp)setTimeout(()=>{if(running)toast('술래(빨간 머리띠)의 몽둥이와 덫을 조심하세요!')},200)}
 function stop(restart){if(MPT.on){try{MPT.unsub&&MPT.unsub()}catch(e){}MPT.room&&MPT.room.leave().catch(()=>{});MPT.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
- $('tag').style.display='none';$('app').classList.remove('intag');G.scene='plaza';const p=PLAZA.portals[1];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('tag').style.display='none';$('app').classList.remove('intag');G.scene='plaza';const p=PLAZA.portals[1];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
 $('tgExit').onclick=()=>showDialog('술래잡기 나가기','광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
 $('tgDash').addEventListener('pointerdown',e=>{e.preventDefault();useMain()});
@@ -3025,7 +3030,7 @@ function start(mp){cv=$('jtCv');cx=cv.getContext('2d');const nick=G.settings.nic
  itemBag=[];MPJ.bn=[];MPJ.cl=[];MPJ.cSeq=0;MPJ.cd=null;MPJ.sw=null;MPJ.bSeq=0;MPJ.cdSeq=0;MPJ.swSeq=0;keysJ={};jbtn=false;$('app').classList.add('injump');$('jump').style.display='block';resize();G.scene='jump';running=true;last=performance.now();raf=requestAnimationFrame(loop);
  if(!mp)setTimeout(()=>{if(running)toast('점프(Space)는 길게 누르면 더 높이! 아이템은 E키 · 버튼')},200)}
 function stop(restart){G.playing=null;if(MPJ.on){try{MPJ.unsub&&MPJ.unsub()}catch(e){}MPJ.room&&MPJ.room.leave().catch(()=>{});MPJ.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
- $('jump').style.display='none';$('app').classList.remove('injump');G.scene='plaza';const p=PLAZA.portals[2];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('jump').style.display='none';$('app').classList.remove('injump');G.scene='plaza';const p=PLAZA.portals[2];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
 G.specStart=G.specStart||{};G.specStart.jump=(gp,room,me)=>start({spec:true,host:false,room,hostPeer:gp.h,me,mem:gp.m});
 $('jtSpecNext').onclick=()=>{if(!S||!S.spec)return;const L=S.list;if(!L.length)return;S.me=L[(L.indexOf(S.me)+1)%L.length]};
@@ -3281,7 +3286,7 @@ let lastF=0;function loopT(ts){if(!running)return;const dt=Math.min(.05,(ts-(las
 function start(song){cv=$('rmCv');cx=cv.getContext('2d');audio();if(running)cancelAnimationFrame(raf);S=newState(song);
  $('app').classList.add('inrhythm');$('rhythm').style.display='block';$('rhythm').classList.remove('sel');resize();G.scene='rhythm';running=true;lastF=0;raf=requestAnimationFrame(loopT)}
 function stop(toLobby){running=false;cancelAnimationFrame(raf);if(toLobby)return;
- $('rhythm').classList.remove('sel');$('rhythm').style.display='none';$('app').classList.remove('inrhythm');G.scene='plaza';const p=PLAZA.portals[3];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('rhythm').classList.remove('sel');$('rhythm').style.display='none';$('app').classList.remove('inrhythm');G.scene='plaza';const p=PLAZA.portals[3];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
 $('rmPrev').onclick=()=>{if(!running)return;openLobby()};
 $('rmExit').onclick=()=>showDialog('리듬 모찌 나가기','광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
@@ -3502,7 +3507,7 @@ function start(mp){cv=$('ulCv');cx=cv.getContext('2d');resShown=false;mpSetup(mp
  keys={};hold=false;holdT=0;sweepT=0;aim=0;spinSel=0;aimDir=0;
  $('app').classList.add('incurl');$('curl').style.display='block';resize();S.camY=HACK-view().L*.3;G.scene='curl';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
 function stop(restart){if(MP.on){try{MP.unsub&&MP.unsub()}catch(e){}MP.room&&MP.room.leave().catch(()=>{});MP.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
- $('curl').style.display='none';$('app').classList.remove('incurl');G.scene='plaza';const p=PLAZA.portals[6];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('curl').style.display='none';$('app').classList.remove('incurl');G.scene='plaza';const p=PLAZA.portals[6];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
 $('ulExit').onclick=()=>showDialog('모찌 컬링 나가기','광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
 const mb=$('ulMain');mb.addEventListener('pointerdown',e=>{e.preventDefault();mainDown()});for(const ev of ['pointerup','pointercancel','pointerleave'])mb.addEventListener(ev,()=>release());
@@ -3678,7 +3683,7 @@ function start(mp){cv=$('blCv');cx=cv.getContext('2d');resShown=false;const sd=m
  mpSetup(mp);if(mp){MP.mem=mp.mem;if(mp.host)S.st=Date.now()+4000}
  keys={};thBtn=false;$('app').classList.add('inballoon');$('balloon').style.display='block';resize();G.scene='balloon';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
 function stop(restart){if(MP.on){try{MP.unsub&&MP.unsub()}catch(e){}MP.room&&MP.room.leave().catch(()=>{});MP.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
- $('balloon').style.display='none';$('app').classList.remove('inballoon');G.scene='plaza';const p=PLAZA.portals[7];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('balloon').style.display='none';$('app').classList.remove('inballoon');G.scene='plaza';const p=PLAZA.portals[7];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
 $('blExit').onclick=()=>showDialog('물풍선 전쟁 나가기','광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
 const tb=$('blThrow');
@@ -3871,7 +3876,7 @@ function start(mp){cv=$('tsCv');cx=cv.getContext('2d');resShown=false;const sd=m
  mpSetup(mp);if(mp&&mp.host)S.st=Date.now()+4000;
  $('app').classList.add('ints');$('timestop').style.display='block';resize();setBtn();G.scene='timestop';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
 function stop(restart){G.playing=null;if(MP.on){try{MP.unsub&&MP.unsub()}catch(e){}MP.room&&MP.room.leave().catch(()=>{});MP.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
- $('timestop').style.display='none';$('app').classList.remove('ints');G.scene='plaza';const p=PLAZA.portals[8];P.x=p.x;P.y=p.y+40;P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('timestop').style.display='none';$('app').classList.remove('ints');G.scene='plaza';const p=PLAZA.portals[8];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 addEventListener('resize',()=>{if(running)setTimeout(resize,60)});
 G.specStart=G.specStart||{};G.specStart.timestop=(gp,room,me)=>start({spec:true,host:false,room,hostPeer:gp.h,me,mem:gp.m,sd:gp.sd|0});
 $('tsExit').onclick=()=>showDialog('타임 스톱 나가기','광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
@@ -4013,7 +4018,7 @@ function start(mp){cv=$('dwCv');cx=cv.getContext('2d');resShown=false;lastSig=''
  $('app').classList.add('indraw');$('draw').style.display='flex';layout();syncTools();G.scene='draw';running=true;last=performance.now();timer=requestAnimationFrame(tick);
  if(!mp)setTimeout(()=>toast('혼자서는 그림 연습이에요 · 친구와 하면 맞히기 게임!'),300)}
 function stop(restart){if(MP.on){try{MP.unsub&&MP.unsub()}catch(e){}MP.room&&MP.room.leave().catch(()=>{});MP.on=false}running=false;cancelAnimationFrame(timer);if(restart)return;
- $('draw').style.display='none';$('app').classList.remove('indraw');G.scene='plaza';const p=PLAZA.portals[9];P.x=p.x;P.y=p.y+40;for(const dy of [40,30,20,10,0]){if(!blocked(p.x,p.y+dy,P.r)){P.y=p.y+dy;break}}P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
+ $('draw').style.display='none';$('app').classList.remove('indraw');G.scene='plaza';const p=PLAZA.portals[9];G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 function syncTools(){document.querySelectorAll('#dwTools [data-c]').forEach(b=>b.classList.toggle('on',tool!=='erase'&&+b.dataset.c===color));document.querySelectorAll('#dwTools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool||(b.dataset.t==='size'&&size>1)))}
 // 팔레트
 $('dwTools').innerHTML=PAL.slice(1).map((c,i)=>`<button class="dwc" data-c="${i+1}" style="background:${c}"></button>`).join('')+'<button class="dwb" data-t="pen">✏️</button><button class="dwb" data-t="fill">🪣</button><button class="dwb" data-t="erase">지우개</button><button class="dwb" data-t="size">굵게</button><button class="dwb" data-t="clear">전체 지우기</button><button class="dwb dwdone" data-t="done">✔ 완료</button>';
