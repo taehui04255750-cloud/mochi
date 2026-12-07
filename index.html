@@ -289,7 +289,11 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 .mcench{display:flex;gap:12px;align-items:flex-start}.mcench .mccol small{font-size:11px;color:#6ff3ff}.mcops{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .mcop{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#3a2f4a;border:2px solid #1a1626;color:#9a8fb0;text-align:left;font:inherit;cursor:pointer}.mcop.ok{background:#5a3f7a;color:#fff}
 .mcop b{min-width:24px;font-size:15px;color:#7dff3a;text-align:center}.mcop span{display:flex;flex-direction:column;font-size:13px}.mcop small{font-size:10.5px;opacity:.8}
-.mccats{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.mccats .pb{min-height:30px;padding:3px 8px;font-size:12px}.mcall{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:2px;max-height:240px;overflow:auto;margin:4px 0}.mcall .mcs{padding:0;border:0;cursor:pointer}.mcall img{width:24px;height:24px;image-rendering:pixelated}
+.mccats{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.mccats .pb{min-height:30px;padding:3px 8px;font-size:12px}#gChat{display:none;position:absolute;left:calc(8px + var(--sl));top:44%;width:40px;height:40px;z-index:61;align-items:center;justify-content:center;background:rgba(16,14,34,.72);color:#fff;border:0;box-shadow:0 0 0 2px #0d0b18;cursor:pointer;padding:0}
+#gChat svg{width:22px;height:22px}#app.ingame #gChat{display:flex!important}#app.ingame.pnl #gChat,#app.ingame.pnl #chatLog{display:none!important}
+#app.ingame #chatLog{display:flex!important;left:calc(56px + var(--sl))!important;top:calc(44% - 4px);bottom:auto!important;width:min(300px,52%);z-index:60}
+#app.ingame #chatForm{z-index:80;top:calc(8px + var(--st,0px));bottom:auto}#app.ingame #chatForm.on{display:flex!important}
+.mcall{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:2px;max-height:240px;overflow:auto;margin:4px 0}.mcall .mcs{padding:0;border:0;cursor:pointer}.mcall img{width:24px;height:24px;image-rendering:pixelated}
 .mcbrew{display:flex;gap:16px;justify-content:center;align-items:flex-start}.mcrow{display:flex;gap:4px}.mcrow .mcs,.mcbrew .mccol>.mcs{width:44px}.mcarrow.down{width:12px;height:30px;position:relative;background:#5a5a6c;margin:4px auto}.mcarrow.down i{position:absolute;left:0;right:0;top:0;background:#fff}.mcbrew small{font-size:11px;color:#ffd23f}
 .mcplus{font-size:22px;color:#fff;margin:0 4px}.mccraft>.mcs{width:46px}.mccraft>.mcs.big{width:58px}.mcench .mccol small{display:block}.mcarm .mcs{width:40px}
 .obgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.obit{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.05);padding:4px 6px;font-size:12px}
@@ -473,7 +477,7 @@ body:not(.x) .land-only{}
 <div id="topb"><button class="ib glass" id="bMenu" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div id="menuDrop"></div>
 <div id="netBar"><button class="nb glass" id="bOnline"><i></i><span id="onTxt">연결 중…</span></button><button class="nb glass" id="bChat" aria-label="채팅"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>채팅</span></button></div>
-<div id="chatLog"></div>
+<div id="chatLog"></div><button id="gChat" aria-label="채팅"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
 <form id="chatForm" class="glass" autocomplete="off"><input id="chatIn" class="tin" maxlength="80" placeholder="메시지를 입력하세요" enterkeyhint="send"><button class="pb main" type="submit">보내기</button></form>
 <div id="joy"><div id="knob"></div></div>
 <div id="acts">
@@ -963,14 +967,15 @@ async function netInit(){updateNetBadge();if(!netAvailable()){if(wsBase()){wsIni
 function netPeer(p){const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number')return;let r=NET.remotes.get(p.peer);const isNew=!r;
  if(!r){r={peer:p.peer,x:s.x,y:s.y,saySeq:null,bubble:null};NET.remotes.set(p.peer,r)}
  r.by=p.by||null;r.tx=clamp(s.x,0,PLAZA.w);r.ty=clamp(s.y,0,PLAZA.h);r.sc=s.sc==='plaza'?'plaza':String(s.sc||'').slice(0,12);r.nick=String(s.n||'모찌').replace(/[\u0000-\u001f]/g,'').slice(0,12)||'모찌';
- r.dx=clamp(+s.dx||0,-1,1);r.dy=clamp(+s.dy||0,-1,1);r.walk=!!s.wk;r.look={hat:'sprout'};
+ r.g=String(s.g||'plaza').slice(0,12);r.dx=clamp(+s.dx||0,-1,1);r.dy=clamp(+s.dy||0,-1,1);r.walk=!!s.wk;r.look={hat:'sprout'};
  r.body=FRIEND_BODY[[...r.nick].reduce((a,c)=>a+c.charCodeAt(0),0)%FRIEND_BODY.length];
  if(isNew)addChat('',`${r.nick}님이 광장에 왔어요`,'sys');
  if(s.obi&&s.obi.c&&+s.obi.t!==r.inv&&Date.now()-(+s.obi.t||0)<120000&&!G.guest){r.inv=+s.obi.t;const c=String(s.obi.c).slice(0,16),wn=String(s.obi.n||'월드').slice(0,12),hn=String(s.obi.h||r.nick).slice(0,12);
   if(G.scene==='plaza'&&!G.paused)showDialog('원블록 초대장',`${hn}님이 "${wn}" 원블록 서버에 초대했어요!`,[{label:'나중에'},{label:'참가하기',main:true,fn:()=>G.OneBlock&&G.OneBlock.joinServer(c,p.peer)}]);else addChat('',`${hn}님이 원블록 서버 "${wn}"에 초대했어요 (원블록 포탈 → 친구 서버)`,'sys')}
  if(Array.isArray(s.say)&&s.say[0]!==r.saySeq){const fresh=r.saySeq!==null||Math.abs(Date.now()-(+s.say[2]||0))<15000;r.saySeq=s.say[0];const text=String(s.say[1]||'').replace(/[\u0000-\u001f]/g,'').slice(0,80);
-  if(fresh&&text){addChat(r.nick,text,'');r.bubble={text,t:5}}}}
-function netSend(force){if(!NET.room||!NET.on||!G.started||G.guest)return;const o={n:G.settings.nick||'모찌',sc:G.scene==='plaza'?G.mapId:'castle',x:Math.round(P.x),y:Math.round(P.y),dx:+P.dir.x.toFixed(2),dy:+P.dir.y.toFixed(2),wk:(P.walk||P.dashT>0)?1:0};
+  if(fresh&&text){addChat(r.nick+(r.g&&r.g!=='plaza'&&GAMEN[r.g]?' · '+GAMEN[r.g]:''),text,'');r.bubble={text,t:5}}}}
+const GAMEN={oneblock:'원블록',kart:'카트',race:'레이스',tag:'술래잡기',jump:'점프 타워',castle:'성벽',curl:'컬링',balloon:'풍선',draw:'그림',rhythm:'리듬'};
+function netSend(force){if(!NET.room||!NET.on||!G.started||G.guest)return;const o={n:G.settings.nick||'모찌',g:G.scene,sc:G.scene==='plaza'?G.mapId:'castle',x:Math.round(P.x),y:Math.round(P.y),dx:+P.dir.x.toFixed(2),dy:+P.dir.y.toFixed(2),wk:(P.walk||P.dashT>0)?1:0};
  if(NET.lastSay)o.say=NET.lastSay;const js=JSON.stringify(o);if(!force&&js===NET.last)return;NET.last=js;NET.room.presence(o).catch(()=>{})}
 function netTick(dt){for(const r of NET.remotes.values()){const d=Math.hypot(r.tx-r.x,r.ty-r.y);if(d>360){r.x=r.tx;r.y=r.ty}else{const k=Math.min(1,dt*12);r.x+=(r.tx-r.x)*k;r.y+=(r.ty-r.y)*k}
   if(r.bubble){r.bubble.t-=dt;if(r.bubble.t<=0)r.bubble=null}}
@@ -988,6 +993,13 @@ function closeChat(){$('chatForm').classList.remove('on');renderChat()}
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.replace(/[\u0000-\u001f]/g,'').trim().slice(0,80);if(!t){closeChat();$('chatIn').blur();return}
  NET.saySeq++;NET.lastSay=[NET.saySeq,t,Date.now()];netSend(true);addChat(G.settings.nick||'나',t,'me');P.bubble={text:t,t:5};$('chatIn').value='';closeChat();$('chatIn').blur()});
 $('bChat').onclick=()=>{if($('chatForm').classList.contains('on'))closeChat();else openChat()};
+$('gChat').onclick=e=>{e.preventDefault();e.stopPropagation();if($('chatForm').classList.contains('on')){closeChat();$('chatIn').blur()}else openChat()};
+for(const ev of ['pointerdown','touchstart','mousedown'])for(const id of ['gChat','chatForm'])$(id).addEventListener(ev,e=>e.stopPropagation());
+// 게임 안에서도 채팅: 글씨를 쓰는 동안에는 게임 키가 움직이지 않게 막아요
+addEventListener('keydown',e=>{if(!G.started||G.scene==='plaza')return;const tg=e.target&&e.target.tagName;
+ if(tg==='INPUT'||tg==='TEXTAREA'){e.stopPropagation();if(e.key==='Escape'&&e.target.id==='chatIn'){closeChat();e.target.blur()}return}
+ if(e.key==='Enter'&&!e.isComposing&&G.scene!=='draw'){e.preventDefault();e.stopPropagation();if($('chatForm').classList.contains('on'))closeChat();else openChat()}},true);
+setInterval(()=>{const ing=!!G.started&&G.scene!=='plaza';$('app').classList.toggle('ingame',ing);$('app').classList.toggle('pnl',ing&&getComputedStyle($('panel')).display!=='none')},250);
 $('bOnline').onclick=()=>{closeMenu();if(G.paused)closePanel();openPlayers()};
 // ---- 친구·온라인 (게시판) ----
 function openPlayers(){openPanel('players','모찌 광장 게시판','<div id="plb"></div>',renderPlayers)}
