@@ -5,6 +5,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
+const WELCOME_COINS = 300;
 
 const PORT = process.env.PORT || 10000;
 const ROOT = path.join(__dirname, '..');
@@ -232,7 +234,7 @@ function api(req, res, p, u) {
       if (nickTaken(nick, id)) { json(res, 409, { error: 'nicktaken' }); return; }
       if (Object.keys(DB.users).length > 20000) { json(res, 503, { error: 'full' }); return; }
       const salt = crypto.randomBytes(16).toString('hex');
-      DB.users[id] = { nick, salt, hash: hashPw(pw, salt), created: Date.now(), lastSeen: Date.now() }; markDirty();
+      DB.users[id] = { nick, salt, hash: hashPw(pw, salt), created: Date.now(), lastSeen: Date.now(), coins: WELCOME_COINS, gw: 1, inbox: [{ f: '모찌 광장', k: 'coins', v: WELCOME_COINS, m: '처음 온 걸 환영해요! 환영 선물이에요', t: Date.now() }] }; markDirty();
       json(res, 200, pub(id, DB.users[id])); return;
     }
     if (p === '/api/login') {
@@ -359,6 +361,20 @@ function cors(res) {
 }
 function json(res, code, obj) { cors(res); res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); }
 
+// 게임 파일을 한 번 압축해서 기억해 둬요 (처음 여는 속도가 빨라져요)
+const FCACHE = new Map();
+function loadFile(f) { const fp = path.join(ROOT, f); let st; try { st = fs.statSync(fp); } catch (e) { return null; }
+  const c = FCACHE.get(f); if (c && c.mtime === st.mtimeMs) return c;
+  const data = fs.readFileSync(fp), etag = '"' + crypto.createHash('sha1').update(data).digest('base64').slice(0, 20) + '"', text = /\.(html|js)$/.test(f);
+  const e = { mtime: st.mtimeMs, data, etag, br: text ? zlib.brotliCompressSync(data, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }) : null, gz: text ? zlib.gzipSync(data, { level: 9 }) : null };
+  FCACHE.set(f, e); return e; }
+function sendFile(req, res, f) { const e = loadFile(f); if (!e) { res.writeHead(404); res.end('not found'); return; }
+  cors(res); const h = { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': f.endsWith('.html') ? 'no-cache' : 'public, max-age=86400', ETag: e.etag, Vary: 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === e.etag) { res.writeHead(304, h); res.end(); return; }
+  const ae = String(req.headers['accept-encoding'] || ''); let body = e.data;
+  if (e.br && /\bbr\b/.test(ae)) { h['Content-Encoding'] = 'br'; body = e.br; } else if (e.gz && /\bgzip\b/.test(ae)) { h['Content-Encoding'] = 'gzip'; body = e.gz; }
+  h['Content-Length'] = body.length; res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : body); }
+for (const f of FILES) setTimeout(() => { try { loadFile(f); } catch (e) {} }, 100);
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   const p = decodeURIComponent(u.pathname);
@@ -369,12 +385,7 @@ const server = http.createServer((req, res) => {
   let f = p === '/' ? 'index.html' : p.slice(1);
   if (!f.includes('.') && /^[\w/-]{1,40}$/.test(f)) f = 'index.html'; // /1 같은 주소도 게임으로 열기
   if (!FILES.has(f)) { res.writeHead(404); res.end('not found'); return; }
-  fs.readFile(path.join(ROOT, f), (err, data) => {
-    if (err) { res.writeHead(404); res.end('not found'); return; }
-    cors(res);
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': f.endsWith('.html') ? 'no-cache' : 'max-age=3600' });
-    res.end(data);
-  });
+  sendFile(req, res, f);
 });
 
 // ---------------- 웹소켓 (직접 구현) ----------------
@@ -496,3 +507,10 @@ setInterval(() => {
 }, 25000);
 
 server.listen(PORT, () => console.log('모찌 서버 시작: ' + PORT));
+// Render 무료 서버는 15분 동안 아무도 안 오면 잠들어요. 10분마다 스스로 주소를 불러서 깨워 둬요.
+// (끄려면 Render 환경 변수 KEEP_AWAKE=0)
+const SELF_URL = process.env.RENDER_EXTERNAL_URL || '';
+if (SELF_URL && process.env.KEEP_AWAKE !== '0' && typeof fetch === 'function') {
+  setInterval(() => { fetch(SELF_URL.replace(/\/+$/, '') + '/health').catch(() => {}); }, 10 * 60 * 1000);
+  console.log('깨워 두기 켜짐: ' + SELF_URL);
+}
