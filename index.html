@@ -1066,7 +1066,8 @@ function renderOverlay(){const o=octx,dpr=G.odpr||1,Z=G.zoom||1,keep=ctx;o.setTr
 function sizeBg(){const d=G.dpr(2);G.bdpr=d;bg.width=Math.round(VW*d);bg.height=Math.round(VH*d);bg.style.width=VW+'px';bg.style.height=VH+'px'}
 
 // ---------------- 위쪽 표시 ----------------
-function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;$('hNick').textContent=(G.soc&&G.soc.me?'Lv.'+G.soc.me.lv+' ':'')+(G.settings.nick||'모찌');{const x=$('hXp');if(x){const m=G.soc&&G.soc.me;x.parentNode.style.display=m?'block':'none';if(m)x.style.width=Math.round(m.cur/m.need*100)+'%'}}$('hPlace').textContent=MAP.title||'모찌 광장';{const c=$('hCoin');if(c)c.textContent='코인 '+(G.wallet?G.wallet.coins:0)}
+const coinTxt=n=>n>=9e6?'무한 ∞':String(n);G.coinTxt=coinTxt;
+function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;$('hNick').textContent=(G.soc&&G.soc.me?'Lv.'+G.soc.me.lv+' ':'')+(G.settings.nick||'모찌');{const x=$('hXp');if(x){const m=G.soc&&G.soc.me;x.parentNode.style.display=m?'block':'none';if(m)x.style.width=Math.round(m.cur/m.need*100)+'%'}}$('hPlace').textContent=MAP.title||'모찌 광장';{const c=$('hCoin');if(c)c.textContent='코인 '+coinTxt(G.wallet?G.wallet.coins:0)}
  const s=G.started&&nearSpot(),tb=$('bTalk');tb.style.display=s?'flex':'none';if(s)tb.querySelector('span').textContent=s.label}
 
 // ---------------- 메뉴 ----------------
@@ -1287,7 +1288,7 @@ function walLocal(){try{return JSON.parse(localStorage.getItem(walKey())||'null'
 async function walSync(){G.walletServer=!!canRec();walSet(walLocal()||G.wallet);if(!canRec())return;try{walSet(await api('/api/wallet',{id:G.account.id,key:G.account.key}))}catch(e){}}
 function coinReward(g,place,n,v){if(g==='castle')return Math.min(60,Math.max(0,(v|0)*3));if(g==='rhythm')return v?30:20;if(n<=1)return 20;if(place===1)return 50;if(place===n)return 10;if(place===2)return 30;if(place===3)return 20;return 10}
 G.earn=(g,place,n,v)=>{const add=coinReward(g,place,n,v);if(!add)return;
- if(canRec()){api('/api/earn',{id:G.account.id,key:G.account.key,g,place,n,v}).then(r=>{walSet(r.wallet);toast(`코인 +${r.add}! (모두 ${r.wallet.coins})`);setTimeout(()=>G.emit('earned',r),2300)}).catch(e=>{if(e.code==='wait')return;})}
+ if(canRec()){api('/api/earn',{id:G.account.id,key:G.account.key,g,place,n,v}).then(r=>{walSet(r.wallet);toast(`코인 +${r.add}! (모두 ${coinTxt(r.wallet.coins)})`);setTimeout(()=>G.emit('earned',r),2300)}).catch(e=>{if(e.code==='wait')return;})}
  else{walSet({...G.wallet,coins:G.wallet.coins+add});setTimeout(()=>toast(`코인 +${add}! (모두 ${G.wallet.coins})`),400)}};
 // 게임에서 돌아올 때 벽에 끼지 않게 포탈 앞의 빈 자리를 찾아요
 G.placeAt=p=>{const ok=(x,y)=>!blocked(x,y,P.r+2)&&!blocked(x,y+6,P.r)&&!blocked(x,y-6,P.r);
@@ -2552,7 +2553,7 @@ const _emp={};function emoPrev(id){if(_emp[id])return _emp[id];const c=document.
 function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coins:0,own:['basic'],eq:{k:'basic',p:'',s:''}},C=shopCats(w);if(!C[shopTab])shopTab='kart';const [,list0,slot,prev]=C[shopTab];
  const login=G.walletServer?'':'<p class="txt" style="font-size:12px;opacity:.8">로그인하지 않으면 코인은 이 기기에만 저장돼요.</p>';
  const eqOf=it=>shopTab==='kart'?w.eq.k===it.id||(!w.eq.k&&it.id==='basic'):shopTab==='kdeco'?(w.eq[KD[it.id].s]||'')===it.id:slot?(w.eq[slot]||'')===it.id:false;
- el.innerHTML=`<div class="info" style="font-size:16px">코인 <b style="color:#ffe08a">${w.coins}</b> <small style="opacity:.8">· 게임에서 1등 50, 2등 30, 3등 20, 참가 10</small></div>${login}
+ el.innerHTML=`<div class="info" style="font-size:16px">코인 <b style="color:#ffe08a">${G.coinTxt(w.coins)}</b> <small style="opacity:.8">· 게임에서 1등 50, 2등 30, 3등 20, 참가 10</small></div>${login}
  <div class="rktabs">${Object.entries(C).map(([k,v])=>`<button class="pb${shopTab===k?' main':''}" data-st="${k}">${v[0]}</button>`).join('')}</div>
  ${shopTab==='lucky'?`<div class="shlist"><div class="shit"><img src="${luckyPrev()}" alt=""><div class="shtx"><b>럭키 블록</b><small>원블록 섬에 놓고 캐면 보통은 얻을 수 없는 신기한 물건이 나와요 · 가진 개수 ${w.lucky||0}</small></div><button class="pb${w.coins>=20?' main':''}" data-lk="1">20 코인</button></div>
   <div class="shit"><img src="${luckyPrev()}" alt=""><div class="shtx"><b>럭키 블록 5개</b><small>한 번에 5개 사기</small></div><button class="pb${w.coins>=100?' main':''}" data-lk="5">100 코인</button></div></div>`:''}
@@ -4211,7 +4212,7 @@ function renderBook(){const tb=$('bkTabs'),el=$('bkBody');if(!tb||!el)return;con
   <div class="sec">무엇을?</div><div class="rktabs"><button class="pb${giftKind==='coins'?' main':''}" data-gk="coins">코인</button><button class="pb${giftKind==='item'?' main':''}" data-gk="item">물건 사서 보내기</button></div>
   ${giftKind==='coins'?`<div class="rktabs">${[50,100,300,500,1000].map(n=>`<button class="pb${giftAmt===n?' main':''}" data-ga="${n}">${n}코인</button>`).join('')}</div>`:`<select id="gfItem" class="tin" style="width:100%">${items.map(it=>`<option value="${it.id}"${giftItem===it.id?' selected':''}>${esc(it.n)} · ${it.p}코인</option>`).join('')}</select>`}
   <div class="sec">한마디 (선택)</div><div class="seg"><input id="gfMsg" class="tin" maxlength="40" placeholder="예: 생일 축하해!"></div>
-  <div class="btns"><button class="pb main" id="gfGo">선물 보내기</button></div><p class="txt" style="font-size:12px">내 코인: ${G.wallet.coins}</p>`;
+  <div class="btns"><button class="pb main" id="gfGo">선물 보내기</button></div><p class="txt" style="font-size:12px">내 코인: ${G.coinTxt(G.wallet.coins)}</p>`;
   const keepTo=()=>{giftTo=$('gfTo').value.trim();const s=$('gfItem');if(s)giftItem=s.value};
   el.querySelectorAll('[data-gto]').forEach(b=>b.onclick=()=>{giftTo=b.dataset.gto;renderBook()});el.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{keepTo();giftKind=b.dataset.gk;renderBook()});el.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{keepTo();giftAmt=+b.dataset.ga;renderBook()});
   $('gfGo').onclick=async()=>{keepTo();const to=giftTo;if(to.length<2){toast('친구 닉네임을 써 주세요');return}if(to===G.settings.nick){toast('나에게는 보낼 수 없어요');return}

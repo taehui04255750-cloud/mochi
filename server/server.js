@@ -132,8 +132,12 @@ function gifts(u) { for (const g of GIFTS) if (u && u.nick === g.nick && !u[g.fl
   if (g.equip) u.eq = Object.assign({ k: 'basic', p: '', s: '' }, u.eq || {}, { s: g.equip });
   u[g.flag] = 1; markDirty(); console.log('선물 지급', g.nick, g.flag); } }
 // ---------------- 레벨 · 일일 퀘스트 · 업적 · 선물 · 관리자 ----------------
-const ADMIN_ID = '이태희'; // 이 아이디로 로그인한 계정만 관리자 명령을 쓸 수 있어요 (비밀번호는 계정에 저장된 것으로 확인해요)
-const isAdmin = id => id === ADMIN_ID;
+// 관리자 아이디 (로그인 아이디 기준 · 비밀번호는 계정에 저장된 것으로 확인해요)
+const ADMIN_IDS = ['이태희', '정성윤'];
+const isAdmin = id => ADMIN_IDS.includes(id);
+// 관리자는 코인이 무한이에요: 요청할 때마다 가득 채워요
+const INF_COINS = 9999999;
+function admFill(id, u) { if (u && isAdmin(id) && (u.coins || 0) < INF_COINS) { u.coins = INF_COINS; markDirty(); } }
 DB.sys = DB.sys || {};
 const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 function lvOf(xp) { xp = Math.max(0, xp | 0); let L = 1, need = 100; while (xp >= need && L < 99) { xp -= need; L++; need = 100 + (L - 1) * 40; } return { lv: L, cur: xp, need }; }
@@ -199,7 +203,7 @@ function adminCmd(id, u, d, res) {
     const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }
   json(res, 400, { error: '모르는 명령어예요' });
 }
-function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { gifts(u); return [id, u]; } return null; }
+function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { gifts(u); admFill(id, u); return [id, u]; } return null; }
 function api(req, res, p, u) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (req.method === 'GET') {
@@ -242,7 +246,7 @@ function api(req, res, p, u) {
       const id = normId(d.id), x = DB.users[id];
       if (!x) { addFail(ip); json(res, 401, { error: 'noid' }); return; }
       if (!eqHex(hashPw(d.pw, x.salt), x.hash)) { addFail(ip); json(res, 401, { error: 'badpw' }); return; }
-      x.lastSeen = Date.now(); gifts(x); markDirty(); json(res, 200, pub(id, x)); return;
+      x.lastSeen = Date.now(); gifts(x); admFill(id, x); markDirty(); json(res, 200, pub(id, x)); return;
     }
     if (p === '/api/restore') { // 이 기기에 저장된 계정으로 다시 확인 (서버가 지워졌으면 되살려요)
       const id = normId(d.id), x = DB.users[id];
