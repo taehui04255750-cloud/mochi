@@ -102,7 +102,7 @@ async function ghLoad() {
     for (const [id, u] of Object.entries(d.users || {})) if (!DB.users[id]) DB.users[id] = u;
     for (const [g, R] of Object.entries(d.rec || {})) for (const [id, x] of Object.entries(R)) { const cur = (DB.rec[g] || {})[id]; if (!cur) { (DB.rec[g] || (DB.rec[g] = {}))[id] = x; } else setRec(id, g, x.v, x.x); }
     for (const [c, w] of Object.entries(d.worlds || {})) if (!DB.worlds[c]) DB.worlds[c] = w;
-    for (const u of Object.values(DB.users)) gifts(u);
+    for (const u of Object.values(DB.users)) gifts(u); resetAll();
     GH.ready = true; dbDirty = true; console.log('GitHub 보관: 계정 ' + Object.keys(DB.users).length + '개 불러옴');
   } catch (e) { console.log('GitHub 보관 오류', e.message); setTimeout(ghLoad, 60000); }
 }
@@ -126,6 +126,14 @@ function readBody(req, res, cb, max) {
 const ALL_SKINS = ['sk_strawberry', 'sk_pineapple', 'sk_tangerine', 'sk_grape', 'sk_watermelon', 'sk_peach', 'sk_blueberry', 'sk_melon', 'sk_choco', 'sk_sakura', 'sk_king'];
 const GIFTS = [{ nick: '이태희', coins: 10000, flag: 'g10000' }, { nick: '이태희(관리자)', coins: 10000, flag: 'g10000' },
   { nick: '이태희', items: ALL_SKINS, equip: 'sk_king', flag: 'gking' }, { nick: '이태희(관리자)', items: ALL_SKINS, equip: 'sk_king', flag: 'gking' }];
+// 계정 초기화 (한 번만): 아이디·닉네임·비밀번호만 남기고 코인·물건·레벨·기록을 모두 지워요
+const RESETS = [{ id: '정성윤', flag: 'rs1' }];
+function resetAcc(id, u) { for (const r of RESETS) if (u && id === r.id && u.rst !== r.flag) {
+  const keep = { nick: u.nick, salt: u.salt, hash: u.hash, created: u.created, lastSeen: u.lastSeen };
+  for (const k of Object.keys(u)) delete u[k]; Object.assign(u, keep, { coins: 0, own: ['basic'], rst: r.flag, gw: 1, g10000: 1, gking: 1 });
+  for (const g of Object.keys(DB.rec || {})) { const b = DB.rec[g]; if (b && typeof b === 'object') for (const k of Object.keys(b)) if (k === id || (b[k] && b[k].id === id)) delete b[k]; }
+  markDirty(); console.log('계정 초기화:', id); } }
+function resetAll() { for (const [id, u] of Object.entries(DB.users)) resetAcc(id, u); }
 function gifts(u) { for (const g of GIFTS) if (u && u.nick === g.nick && !u[g.flag]) {
   if (g.coins) u.coins = Math.min(1e7, (u.coins || 0) + g.coins);
   if (g.items) { u.own = u.own || ['basic']; for (const it of g.items) if (!u.own.includes(it)) u.own.push(it); }
@@ -133,7 +141,7 @@ function gifts(u) { for (const g of GIFTS) if (u && u.nick === g.nick && !u[g.fl
   u[g.flag] = 1; markDirty(); console.log('선물 지급', g.nick, g.flag); } }
 // ---------------- 레벨 · 일일 퀘스트 · 업적 · 선물 · 관리자 ----------------
 // 관리자 아이디 (로그인 아이디 기준 · 비밀번호는 계정에 저장된 것으로 확인해요)
-const ADMIN_IDS = ['이태희', '정성윤'];
+const ADMIN_IDS = ['이태희'];
 const isAdmin = id => ADMIN_IDS.includes(id);
 // 관리자는 코인이 무한이에요: 요청할 때마다 가득 채워요
 const INF_COINS = 9999999;
@@ -203,7 +211,7 @@ function adminCmd(id, u, d, res) {
     const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }
   json(res, 400, { error: '모르는 명령어예요' });
 }
-function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { gifts(u); admFill(id, u); return [id, u]; } return null; }
+function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { resetAcc(id, u); gifts(u); admFill(id, u); return [id, u]; } return null; }
 function api(req, res, p, u) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (req.method === 'GET') {
@@ -246,7 +254,7 @@ function api(req, res, p, u) {
       const id = normId(d.id), x = DB.users[id];
       if (!x) { addFail(ip); json(res, 401, { error: 'noid' }); return; }
       if (!eqHex(hashPw(d.pw, x.salt), x.hash)) { addFail(ip); json(res, 401, { error: 'badpw' }); return; }
-      x.lastSeen = Date.now(); gifts(x); admFill(id, x); markDirty(); json(res, 200, pub(id, x)); return;
+      x.lastSeen = Date.now(); resetAcc(id, x); gifts(x); admFill(id, x); markDirty(); json(res, 200, pub(id, x)); return;
     }
     if (p === '/api/restore') { // 이 기기에 저장된 계정으로 다시 확인 (서버가 지워졌으면 되살려요)
       const id = normId(d.id), x = DB.users[id];
@@ -511,6 +519,7 @@ setInterval(() => {
 }, 25000);
 
 server.listen(PORT, () => console.log('모찌 서버 시작: ' + PORT));
+setTimeout(() => { try { resetAll(); } catch (e) {} }, 1500);
 // Render 무료 서버는 15분 동안 아무도 안 오면 잠들어요. 10분마다 스스로 주소를 불러서 깨워 둬요.
 // (끄려면 Render 환경 변수 KEEP_AWAKE=0)
 const SELF_URL = process.env.RENDER_EXTERNAL_URL || '';
