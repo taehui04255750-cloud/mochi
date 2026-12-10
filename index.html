@@ -4413,7 +4413,7 @@ G.House=House;
 //  술래가 도망자보다 빨라요 · 숨는 시간 20초 → 찾는 시간 2분 30초
 // =====================================================================
 const Hide=(()=>{
-const AW=1600,AH=1000,T=44,HIDE_T=20,SEEK_T=150,SP_H=170,SP_S=215,SW_R=72,SW_ARC=1.9,SW_CD=.65,MISS_STUN=.5;
+const AW=1600,AH=1000,T=44,HIDE_T=20,SEEK_T=150,SP_H=170,SP_S=215,SW_R=72,SW_ARC=1.9,SW_CD=.65,MISS_STUN=.1;
 const WALLS=[[0,0,AW,24],[0,AH-24,AW,24],[0,0,24,AH],[AW-24,0,24,AH],[520,24,24,330],[520,520,24,250],[1060,230,24,330],[1060,700,24,276],[24,620,300,24],[1280,420,296,24]];
 const TYPES=FURN.filter(f=>!f.rug).map(f=>f.id);
 let cv,cx,VW=0,VH=0,dpr=1,running=false,raf=0,S=null,R=null,resShown=false,last=0,floorC=null;
@@ -4536,7 +4536,7 @@ function start(mp){cv=$('hkCv');cx=cv.getContext('2d');resShown=false;floorC=nul
  S.st=mp?0:Date.now()+3000;R=mpRoom(mp,peer,id=>{const q=S.list.find(x=>x.id===id);if(q)q.left=true});if(mp&&mp.host)S.st=Date.now()+4000;
  $('app').classList.add('ing2');$('hideg').style.display='block';({VW,VH,d:dpr}=fitCanvas(cv));G.scene='hide';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
 function stop(restart){R&&R.leave();running=false;cancelAnimationFrame(raf);for(const k in keys)keys[k]=false;joy=null;if(restart)return;$('hideg').style.display='none';$('app').classList.remove('ing2');backToCave(1)}
-const LB=makeLobby({key:'hq',title:'모찌 숨바꼭질',desc:`<p class="txt">한 명은 <b>술래</b>, 나머지는 <b>도망자</b>예요 (술래는 무작위).<br>도망자: 20초 안에 숨어요. <b>변신</b> 버튼을 누르면 가까운 가구로 변해요. 한 번 더 누르면 다른 가구로 바뀌어요.<br>술래: 20초 동안 눈을 감은 뒤, <b>칼</b>로 가구를 쳐요. 도망자면 잡히고 관전 모드가 돼요. 진짜 가구를 치면 잠깐 멈춰요. 술래가 도망자보다 빨라요!<br>2분 30초 안에 모두 잡으면 술래 승리, 한 명이라도 남으면 도망자 승리.</p>`,solo:'혼자 (컴퓨터 3명)',start});
+const LB=makeLobby({key:'hq',title:'모찌 숨바꼭질',desc:`<p class="txt">한 명은 <b>술래</b>, 나머지는 <b>도망자</b>예요 (술래는 무작위).<br>도망자: 20초 안에 숨어요. <b>변신</b> 버튼을 누르면 가까운 가구로 변해요. 한 번 더 누르면 다른 가구로 바뀌어요.<br>술래: 20초 동안 눈을 감은 뒤, <b>칼</b>로 가구를 쳐요. 도망자면 잡히고 관전 모드가 돼요. 진짜 가구를 치면 0.1초 멈춰요. 술래가 도망자보다 빨라요!<br>2분 30초 안에 모두 잡으면 술래 승리, 한 명이라도 남으면 도망자 승리.</p>`,solo:'혼자 (컴퓨터 3명)',start});
 // ---- 입력 연결 ----
 addEventListener('resize',()=>{if(running)setTimeout(()=>{({VW,VH,d:dpr}=fitCanvas(cv))},60)});
 addEventListener('keydown',e=>{if(!running)return;if(document.activeElement&&/input|textarea/i.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();keys[k]=true;const me=S.me;if(e.repeat)return;
