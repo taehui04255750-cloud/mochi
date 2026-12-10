@@ -399,6 +399,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 #hsAtk.off{filter:grayscale(.6) brightness(.8)}#hideg .specbar{display:none}
 .duw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.duwb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-family:Galmuri11,system-ui,sans-serif;cursor:pointer}
 .duwb.on{border-color:#ffe08a;background:rgba(255,224,138,.18)}.duwb img{width:48px;height:48px}.duwb b{font-size:16px;color:#ffe08a}.duwb small{font-size:10.5px;opacity:.85;text-align:center;line-height:1.35}
+.rksub{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px;padding:8px;border-radius:12px;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.35)}.rksub .pb{padding:6px 10px;font-size:12px}
 /* 관전 */
 .specbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));z-index:5;display:none;gap:8px;align-items:center;padding:8px 12px!important;color:#ffe08a;font:700 13px Galmuri11,system-ui,sans-serif}
 #kart.spec .kb,#kart.spec #ktSel{display:none!important}#jump.spec .rcbtns{display:none!important}#jump.spec #jtSpec{display:flex}
@@ -1321,8 +1322,11 @@ G.buyLucky=async(n)=>{n=n||1;if(canRec()){try{const r=await api('/api/buy',{id:G
 G.useLucky=()=>{if((G.wallet.lucky||0)<=0)return false;walSet({...G.wallet,lucky:G.wallet.lucky-1});if(canRec())api('/api/uselucky',{id:G.account.id,key:G.account.key}).then(r=>walSet(r.wallet)).catch(()=>{});return true};
 G.equip=async(o)=>{const eq={...G.wallet.eq,...o};if(canRec()){try{const r=await api('/api/equip',{id:G.account.id,key:G.account.key,...o});walSet(r.wallet);return}catch(e){toast('장착하지 못했어요');return}}walSet({...G.wallet,eq})};
 function renderRank(){const el=$('rkList'),tb=$('rkTabs');if(!el||!tb)return;
- tb.innerHTML=Object.entries(RANK).map(([k,[n]])=>`<button class="pb${k===rankTab?' main':''}" data-rk="${k}">${n}</button>`).join('');
- tb.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{rankTab=b.dataset.rk;renderRank()});
+ // 카트는 "모찌 카트" 버튼 하나로 묶고, 누르면 아래에 맵 고르기가 나와요
+ const isK=k=>/^kart\d+$/.test(k),inK=isK(rankTab),main=[];let kAdded=false;for(const [k,[n]] of Object.entries(RANK)){if(isK(k)){if(!kAdded){main.push(['@kart','모찌 카트']);kAdded=true}}else main.push([k,n])}
+ tb.innerHTML=main.map(([k,n])=>`<button class="pb${(k==='@kart'?inK:k===rankTab)?' main':''}" data-rk="${k}">${n}${k==='@kart'?' ▾':''}</button>`).join('')+
+  (inK?`<div class="rksub">${Object.entries(RANK).filter(([k])=>isK(k)).map(([k,[n]])=>`<button class="pb${k===rankTab?' main':''}" data-rk="${k}">${n.replace(/^카트 · /,'')}</button>`).join('')}</div>`:'');
+ tb.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;rankTab=k==='@kart'?(inK?rankTab:'kart1'):k;renderRank()});
  if(!wsBase()||NET.mode==='claude'){el.textContent='순위는 Render 게임 링크(mochi-vjh7.onrender.com)에서 볼 수 있어요.';return}
  el.textContent='불러오는 중…';const g=rankTab;
  api('/api/rank?g='+g,null,15000).then(list=>{if(rankTab!==g||!$('rkList'))return;const R=RANK[g];
