@@ -375,7 +375,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 .bkq{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 11px;margin:6px 0}.bkq>div{flex:1}.bkq small{display:block;font-size:11px;opacity:.8}.bkq.done{opacity:.7}.bkq .ok{color:#7dff8a;font-weight:700;font-size:12px;white-space:nowrap}
 /* 설정 · 안내 · 서버 깨우기 */
 .strow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}.strow>span{width:104px;flex:none;font-weight:700;color:#ffe08a;font-size:13px}.strow>div{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.strow input[type=range]{flex:1;min-width:120px;accent-color:#ffd23f}.strow b{width:30px;text-align:right;font-size:13px}.stseg{display:flex;gap:6px}.stseg .pb{padding:6px 12px;font-size:12px}.stn{display:block;width:100%;font-size:11px;opacity:.7}.stq{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 4px}.stq .pb{padding:4px 2px;font-size:12px;min-height:38px}#panel .stgrid .stseg .pb{min-height:32px;padding:3px 10px}.stq .pb{text-align:center;justify-content:center;white-space:nowrap}.stgrid .strow{padding:3px 0}.stgrid .strow>span{width:70px}.stgrid .pb{white-space:nowrap}.stgrid input[type=range]{min-width:80px}
+.strow input[type=range]{flex:1;min-width:120px;accent-color:#ffd23f}.strow b{width:30px;text-align:right;font-size:13px}.stseg{display:flex;gap:6px}.stseg .pb{padding:6px 12px;font-size:12px}.stn{display:block;width:100%;font-size:11px;opacity:.7}.gmg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gmg .pb{min-height:40px;padding:4px 4px;font-size:12px;text-align:center;justify-content:center}.gmn{font-size:11px;opacity:.75;margin:8px 0 0}.stq{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 4px}.stq .pb{padding:4px 2px;font-size:12px;min-height:38px}#panel .stgrid .stseg .pb{min-height:32px;padding:3px 10px}.stq .pb{text-align:center;justify-content:center;white-space:nowrap}.stgrid .strow{padding:3px 0}.stgrid .strow>span{width:70px}.stgrid .pb{white-space:nowrap}.stgrid input[type=range]{min-width:80px}
 #wake{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--sb));z-index:80;display:none;align-items:center;gap:10px;padding:10px 16px!important;color:#fff;font:600 13px Galmuri11,system-ui,sans-serif}#wake.on{display:flex}
 #wake i{width:16px;height:16px;border:3px solid rgba(255,255,255,.25);border-top-color:#ffd23f;border-radius:50%;animation:wk 1s linear infinite}@keyframes wk{to{transform:rotate(360deg)}}
 #tut{position:absolute;inset:0;z-index:70;display:none;pointer-events:none}#tut.on{display:block}#tut.hide{display:none}
@@ -1404,7 +1404,16 @@ function renderSens(only){const el=$('snb');if(!el)return;const o=G.settings.sen
 G.openSens=openSens;
 // ---- 게임 안 메뉴: 새로고침 · 화면 전환 ----
 function orientNext(){const o=['auto','land','port'];setOrient(o[(o.indexOf(G.settings.orient)+1)%3]);setTimeout(()=>dispatchEvent(new Event('resize')),30);toast('화면: '+ORIENT_NAME[G.settings.orient])}
-function gameMenu(){showDialog('게임 메뉴','새로고침하면 지금 게임에서 나가고 처음 화면부터 다시 시작해요.',[{label:'새로고침',main:true,fn:()=>location.reload()},{label:'화면 전환 · 지금 '+ORIENT_NAME[G.settings.orient],sub:'자동 → 가로 → 세로 순서로 바뀌어요',fn:orientNext},{label:(document.fullscreenElement||document.webkitFullscreenElement)?'전체 화면 끄기':'전체 화면 켜기',fn:()=>{toggleFull();setTimeout(()=>dispatchEvent(new Event('resize')),300)}},{label:G.Music&&G.Music.on?'배경 음악 끄기':'배경 음악 켜기',fn:()=>G.Music&&G.Music.toggle()},{label:'터치 감도',sub:'전체 감도 · 이 게임만 따로',fn:()=>openSens(SENS_GAMES.some(([k])=>k===G.scene)?G.scene:null)},{label:'닫기'}])}
+function gameMenu(){const fs=!!(document.fullscreenElement||document.webkitFullscreenElement),mo=!!(G.Music&&G.Music.on),only=SENS_GAMES.some(([k])=>k===G.scene)?G.scene:null;
+ const B=[['fs',fs?'전체 화면 끄기':'전체 화면',1],['mu',mo?'배경 음악 끄기':'배경 음악 켜기'],['sn','터치 감도'],['or','화면 전환 · '+ORIENT_NAME[G.settings.orient]],['hp','조작법'],['rl','새로고침']];
+ openPanel('gmenu','게임 메뉴',`<div class="gmg">${B.map(([k,n,m])=>`<button class="pb${m?' main':''}" data-gm="${k}">${n}</button>`).join('')}</div><p class="txt gmn">새로고침하면 게임에서 나가 처음 화면부터 다시 시작해요 · 화면 전환: 자동 → 가로 → 세로</p>`,p=>{
+  p.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{const k=b.dataset.gm;
+   if(k==='fs'){toggleFull();setTimeout(()=>{dispatchEvent(new Event('resize'));if(panelKind==='gmenu')gameMenu()},300)}
+   else if(k==='mu'){G.Music&&G.Music.toggle();gameMenu()}
+   else if(k==='sn')openSens(only,()=>gameMenu());
+   else if(k==='or'){orientNext();setTimeout(()=>{if(panelKind==='gmenu')gameMenu()},120)}
+   else if(k==='hp')showHelp();
+   else if(k==='rl')showDialog('새로고침','지금 게임에서 나가고 처음 화면부터 다시 시작할까요?',[{label:'취소',fn:()=>setTimeout(gameMenu,30)},{label:'새로고침',main:true,fn:()=>location.reload()}])})})}
 {const gt=$('gTools'),chk=()=>{gt.style.display=/\bin(3d|ob|race|kart|tag|jump|rhythm|curl|balloon|draw|ts|hs|g2)\b/.test($('app').className)?'flex':'none'};new MutationObserver(chk).observe($('app'),{attributes:true,attributeFilter:['class']});chk();gt.onclick=gameMenu}
 // ---------------- 저장 (닉네임·설정만 이 기기에) ----------------
 function save(){try{localStorage.setItem(CFG.SAVE_KEY,JSON.stringify({settings:G.settings}))}catch(e){}}
