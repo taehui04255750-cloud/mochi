@@ -2516,10 +2516,13 @@ function step(dt){const t=raceT();if(!S.st)S.t+=dt;shake=Math.max(0,shake-dt);if
 function results(){if(!running)return;const list=rankList(),me=S.me,n=list.length,pl=list.indexOf(me)+1,tr=S.tr;
  if(S.spec){const rows=list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)} <span style="float:right">${q.fin!=null?fmt(q.fin):'리타이어'}</span></div>`).join('');openPanel('ktres',`${TRACKS[S.tk].nm} 결과 (관전)`,`<div class="rcres">${rows}</div><div class="btns"><button class="pb main" id="ktBack">광장으로</button></div>`,p=>{p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}});return}
  if(me.fin!=null&&G.rec&&S.laps===tr.laps)G.rec(tr.id,me.fin);if(G.earn)G.earn('kart',pl,n);
- const rows=list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)}${q.me?' (나)':''} <span style="float:right">${q.fin!=null?fmt(q.fin):'리타이어'}</span></div>`).join('');
- openPanel('ktres',`${TRACKS[S.tk].nm} 결과`,`<p class="txt" style="font-size:22px;text-align:center;color:#ffe08a;margin:4px 0">${me.fin==null?'리타이어':pl===1?'우승!':pl+'등'}</p><div class="rcres">${rows}</div>
+ const gt=S.gOnly&&S.ghost?S.ghost.t:null,gWin=gt!=null&&me.fin!=null&&me.fin<gt;
+ const rows=S.gOnly?(gt!=null?[[me.name+' (나)',me.fin],['고스트 (내 최고 기록)',gt]].sort((a,b)=>(a[1]==null?1e9:a[1])-(b[1]==null?1e9:b[1])):[[me.name+' (나)',me.fin]]).map((r,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(r[0])} <span style="float:right">${r[1]!=null?fmt(r[1]):'리타이어'}</span></div>`).join('')
+  :list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)}${q.me?' (나)':''} <span style="float:right">${q.fin!=null?fmt(q.fin):'리타이어'}</span></div>`).join('');
+ const head=S.gOnly?(me.fin==null?'리타이어':gt==null?'첫 고스트 기록!':gWin?`고스트를 이겼어요! (${(gt-me.fin).toFixed(2)}초 빨라요)`:`고스트에게 졌어요 (${(me.fin-gt).toFixed(2)}초 느려요)`):me.fin==null?'리타이어':pl===1?'우승!':pl+'등';
+ openPanel('ktres',`${TRACKS[S.tk].nm} 결과${S.gOnly?' · 고스트 대결':''}`,`<p class="txt" style="font-size:${S.gOnly?18:22}px;text-align:center;color:#ffe08a;margin:4px 0">${head}</p><div class="rcres">${rows}</div>
  <div class="btns">${MP.on?'':'<button class="pb main" id="ktAgain">다시 달리기</button><button class="pb" id="ktOther">다른 코스</button>'}<button class="pb${MP.on?' main':''}" id="ktBack">광장으로</button></div>`,
-  p=>{const a=p.querySelector('#ktAgain');if(a)a.onclick=()=>{closePanel();const lp=S.laps;stop(true);start(S.tk,null,lp)};const o=p.querySelector('#ktOther');if(o)o.onclick=()=>{closePanel();backToLobby()};p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}})}
+  p=>{const a=p.querySelector('#ktAgain');if(a)a.onclick=()=>{closePanel();const lp=S.laps;const go=S.gOnly;stop(true);start(S.tk,null,lp,go?{ghostOnly:true}:null)};const o=p.querySelector('#ktOther');if(o)o.onclick=()=>{closePanel();backToLobby()};p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}})}
 function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;try{if(!G.paused||MP.on){const n=window.__ktSpeed||1;for(let i=0;i<n;i++)step(dt)}mpTick(dt);draw()}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
 
 // ---------------- 온라인 ----------------
@@ -2558,7 +2561,7 @@ function openLobby(){lobbyStop();const on=lobbyOn();
  <div class="sec">고스트 레이스 <small style="opacity:.75">(혼자 달릴 때 내 최고 기록이 반투명 카트로 같이 달려요)</small></div><div class="rktabs"><button class="pb${ghostOn?' main':''}" data-gh="1">고스트 켜기</button><button class="pb${ghostOn?'':' main'}" data-gh="0">끄기</button><span class="txt" id="ktGhInfo" style="align-self:center;font-size:12px"></span></div>
  <div class="sec">내 카트</div><div class="info" style="display:flex;align-items:center;gap:8px"><span id="ktGear" style="flex:1">${esc(myGear())}</span><button class="pb" id="ktShop">상점 · 차고</button></div>
  <div class="sec">친구 방에서</div><div class="rktabs"><button class="pb${fillBots?' main':''}" data-fill="1">컴퓨터 채워서 8명</button><button class="pb${fillBots?'':' main'}" data-fill="0">친구끼리만</button></div>
- <div class="c3pp" style="margin-top:8px"><button class="pb main" data-n="1">혼자 (컴퓨터 7대와)</button>${[2,3,4,6,8].map(n=>`<button class="pb" data-n="${n}" ${on?'':'disabled'}>${n}명 방</button>`).join('')}</div>
+ <div class="c3pp" style="margin-top:8px"><button class="pb main" data-n="1">혼자 (컴퓨터 7대와)</button><button class="pb main" id="ktGhOnly">고스트랑 둘이서</button>${[2,3,4,6,8].map(n=>`<button class="pb" data-n="${n}" ${on?'':'disabled'}>${n}명 방</button>`).join('')}</div>
  ${on?'<div id="ktrooms"></div>':'<p class="txt" style="opacity:.75;font-size:12px">친구와 같이 하기는 온라인으로 접속했을 때만 돼요.</p>'}`,
  p=>{p.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{pickTk=+b.dataset.tk;p.querySelectorAll('[data-tk]').forEach(x=>x.classList.toggle('main',+x.dataset.tk===pickTk))});
   const ghInfo=()=>{const g=ghostLoad(TRACKS[pickTk].id,lapsOf(pickTk)),el=p.querySelector('#ktGhInfo');if(el)el.textContent=g?`이 코스 ${lapsOf(pickTk)}바퀴 고스트: ${fmt(g.t)}`:'이 코스·바퀴 수의 고스트 기록이 아직 없어요'};ghInfo();
@@ -2567,6 +2570,7 @@ function openLobby(){lobbyStop();const on=lobbyOn();
   p.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('click',()=>setTimeout(ghInfo,0)));
   p.querySelector('#ktShop').onclick=()=>openShop(()=>openLobby());
   p.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{fillBots=b.dataset.fill==='1';p.querySelectorAll('[data-fill]').forEach(x=>x.classList.toggle('main',(x.dataset.fill==='1')===fillBots))});
+  p.querySelector('#ktGhOnly').onclick=()=>{const g=ghostLoad(TRACKS[pickTk].id,lapsOf(pickTk));closePanel();setTimeout(()=>{start(pickTk,null,lapsOf(pickTk),{ghostOnly:true});toast(g?`고스트(${fmt(g.t)})랑 둘이서 달려요!`:'아직 고스트 기록이 없어서 혼자 달려요. 이번 기록이 고스트가 돼요!')},50)};
   p.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n===1){closePanel();setTimeout(()=>start(pickTk,null,lapsOf(pickTk)),50)}else hostWait(n)})});
  if(on){renderRooms();LB.timer=setInterval(()=>{if(panelKind!=='ktparty'){clearInterval(LB.timer);LB.timer=0;return}renderRooms()},500)}}
 function renderRooms(){const el=$('ktrooms');if(!el)return;const ps=lobbyPeers(),rooms=ps.filter(p=>p.presence&&p.presence.kq&&p.presence.kq.h&&!p.presence.kq.go);
@@ -2629,13 +2633,13 @@ function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coi
  const bk=$('shBack');if(bk)bk.onclick=()=>{closePanel();back()};$('shClose').onclick=()=>closePanel()}
 
 // ---------------- 시작 · 끝 ----------------
-function start(tk,mp,laps){cv=$('ktCv');cx=cv.getContext('2d');if(!glInit()){toast('이 기기는 3D 화면을 지원하지 않아요');return}const nick=G.settings.nick||'모찌',w=G.wallet||{eq:{}},mk=(w.eq&&w.eq.k)||'basic',mpet=(w.eq&&w.eq.p)||'';
+function start(tk,mp,laps,opt){const gOnly=!mp&&!!(opt&&opt.ghostOnly);cv=$('ktCv');cx=cv.getContext('2d');if(!glInit()){toast('이 기기는 3D 화면을 지원하지 않아요');return}const nick=G.settings.nick||'모찌',w=G.wallet||{eq:{}},mk=(w.eq&&w.eq.k)||'basic',mpet=(w.eq&&w.eq.p)||'';
  const meK=newKart({name:nick,me:true,kart:mk,pet:mpet,deco:myDeco(),body:P.body||'#fff4e2',stat:statOf(mk,mpet)});let list=[meK];const spec=!!(mp&&mp.spec);
- if(!mp){const BODY=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7','#ffd9c2'];for(let i=0;i<7;i++){const k=BOTK[i];list.push(newKart({name:BOTN[i],bot:true,kart:k,body:BODY[i],stat:statOf('basic',''),skill:.86+Math.random()*.1-(i>4?.03:0),lane:[-1,0,1][i%3],err:.15+Math.random()*.25}))}
+ if(gOnly){}else if(!mp){const BODY=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7','#ffd9c2'];for(let i=0;i<7;i++){const k=BOTK[i];list.push(newKart({name:BOTN[i],bot:true,kart:k,body:BODY[i],stat:statOf('basic',''),skill:.86+Math.random()*.1-(i>4?.03:0),lane:[-1,0,1][i%3],err:.15+Math.random()*.25}))}
   list=[list[7],list[5],list[3],list[1],meK,list[2],list[4],list[6]].filter(Boolean)}
  else{MP.mem=mp.mem;const idx=Math.max(0,mp.mem.indexOf(mp.me));list=spec?[]:[meK];meK._k=spec?0:idx}
  const nb=mp&&mp.fill?Math.max(0,8-mp.mem.length):0;
- S=setup(tk,list);S.laps=clamp(+laps||TRACKS[tk].laps,1,10);Object.assign(S,{nanas:[],myNanas:[],nanaHit:[],nSeq:0,hbSeq:0,hb:null,mp:!!mp,spec,gRec:mp?null:[],ghost:!mp&&ghostOn?ghostLoad(TRACKS[tk].id,S.laps):null});if(spec)S.me=meK;for(const b of S.tr.ibox)b.t=-99;if(mp){const g=grid(S.tr,meK._k);Object.assign(meK,{x:g.x,y:g.y,ang:g.ang,i:g.i,px:g.x,py:g.y});locate(S.tr,meK,true);meK.prog=meK.s-S.tr.len}
+ S=setup(tk,list);S.laps=clamp(+laps||TRACKS[tk].laps,1,10);Object.assign(S,{nanas:[],myNanas:[],nanaHit:[],nSeq:0,hbSeq:0,hb:null,mp:!!mp,spec,gRec:mp?null:[],gOnly,ghost:!mp&&(ghostOn||gOnly)?ghostLoad(TRACKS[tk].id,S.laps):null});if(spec)S.me=meK;for(const b of S.tr.ibox)b.t=-99;if(mp){const g=grid(S.tr,meK._k);Object.assign(meK,{x:g.x,y:g.y,ang:g.ang,i:g.i,px:g.x,py:g.y});locate(S.tr,meK,true);meK.prog=meK.s-S.tr.len}
  S.bots=[];if(nb){const BODY=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7','#ffd9c2'];for(let i=0;i<nb;i++){const g=grid(S.tr,mp.mem.length+i);const b=newKart({...g,px:g.x,py:g.y,pid:'b'+i,name:BOTN[i],bot:!!mp.host,remote:!mp.host,kart:BOTK[i],body:BODY[i],stat:statOf('basic',''),skill:.86+Math.random()*.1,lane:[-1,0,1][i%3],err:.15+Math.random()*.25});locate(S.tr,b,true);b.prog=b.s-S.tr.len;S.bots.push(b);S.list.push(b)}}
  mpSetup(mp);if(mp){MP.mem=mp.mem;if(mp.host)S.st=Date.now()+5500;else{S.st=0;S.t=-99}}
  camA=S.me.ang;boostTap=false;itemBtn();G.playing=mp&&!spec&&mp.name?{g:'race',r:String(mp.name).slice(0,40),tk,lp:S.laps,f:mp.fill?1:0,m:mp.mem.slice(0,8),h:mp.hostPeer}:null;$('ktSpec').style.display=spec?'flex':'none';$('kart').classList.toggle('spec',spec);Object.keys(K).forEach(k=>K[k]=false);
