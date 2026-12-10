@@ -43,9 +43,9 @@ const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, 
   // 이모티콘 · 춤
   em_love: 100, em_cool: 120, em_cry: 100, em_party: 150, dn_wave: 200, dn_spin: 300, dn_jump: 250,
   // 카트 꾸미기
-  kc_red: 150, kc_blue: 150, kc_green: 150, kc_pink: 200, kc_black: 250, kc_rainbow: 600, kw_gold: 300, kw_star: 350, kw_flame: 400, kf_heart: 150, kf_star: 150, kf_mochi: 200, kf_pirate: 250,
-  // 내 집 가구 (여러 개 살 수 있어요)
-  fu_bed: 200, fu_table: 120, fu_chair: 60, fu_sofa: 250, fu_lamp: 80, fu_plant: 50, fu_rug: 100, fu_shelf: 150, fu_tv: 300, fu_clock: 90, fu_piano: 500, fu_aquarium: 400, fu_window: 70, fu_bear: 120, fu_cake: 80, fu_tree: 350 };
+  kc_red: 150, kc_blue: 150, kc_green: 150, kc_pink: 200, kc_black: 250, kc_rainbow: 600, kw_gold: 300, kw_star: 350, kw_flame: 400, kf_heart: 150, kf_star: 150, kf_mochi: 200, kf_pirate: 250 };
+// 내 집 꾸미기는 없어졌어요. 예전에 산 가구는 이 값으로 코인을 돌려줘요
+const FURN_REFUND = { fu_bed: 200, fu_table: 120, fu_chair: 60, fu_sofa: 250, fu_lamp: 80, fu_plant: 50, fu_rug: 100, fu_shelf: 150, fu_tv: 300, fu_clock: 90, fu_piano: 500, fu_aquarium: 400, fu_window: 70, fu_bear: 120, fu_cake: 80, fu_tree: 350 };
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
 const EARN_GAMES = ['castle', 'tag', 'jump', 'rhythm', 'curl', 'balloon', 'draw', 'kart', 'timestop', 'duel', 'hide'];
 function reward(g, place, n, v) {
@@ -59,7 +59,7 @@ function reward(g, place, n, v) {
   if (place === 3) return 20;
   return 10;
 }
-const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '', a: '', kc: '', kw: '', kf: '' }, u.eq || {}), lucky: u.lucky || 0, furn: u.furn || {} });
+const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '', a: '', kc: '', kw: '', kf: '' }, u.eq || {}), lucky: u.lucky || 0 });
 const LUCKY_PRICE = 20;
 function setRec(id, g, v, x) {
   const dir = GAMES[g]; v = Math.round(+v * 100) / 100;
@@ -128,7 +128,10 @@ const GIFTS = [{ nick: '이태희', coins: 10000, flag: 'g10000' }, { nick: '이
   { nick: '이태희', items: ALL_SKINS, equip: 'sk_king', flag: 'gking' }, { nick: '이태희(관리자)', items: ALL_SKINS, equip: 'sk_king', flag: 'gking' }];
 // 계정 초기화 (한 번만): 아이디·닉네임·비밀번호만 남기고 코인·물건·레벨·기록을 모두 지워요
 const RESETS = [{ id: '정성윤', flag: 'rs1' }];
-function resetAcc(id, u) { for (const r of RESETS) if (u && id === r.id && u.rst !== r.flag) {
+function furnRefund(u) { if (!u || u.fuRef) return; let c = 0; for (const [k, n] of Object.entries(u.furn || {})) c += (FURN_REFUND[k] || 0) * Math.max(0, n | 0);
+  delete u.furn; delete u.home; delete u.homeWall; delete u.homeFloor; u.fuRef = 1;
+  if (c > 0) { u.coins = Math.min(1e7, (u.coins || 0) + c); inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: '내 집 꾸미기가 없어져서 가구 값을 돌려드려요' }); } markDirty(); }
+function resetAcc(id, u) { furnRefund(u); for (const r of RESETS) if (u && id === r.id && u.rst !== r.flag) {
   const keep = { nick: u.nick, salt: u.salt, hash: u.hash, created: u.created, lastSeen: u.lastSeen };
   for (const k of Object.keys(u)) delete u[k]; Object.assign(u, keep, { coins: 0, own: ['basic'], rst: r.flag, gw: 1, g10000: 1, gking: 1 });
   for (const g of Object.keys(DB.rec || {})) { const b = DB.rec[g]; if (b && typeof b === 'object') for (const k of Object.keys(b)) if (k === id || (b[k] && b[k].id === id)) delete b[k]; }
@@ -157,9 +160,9 @@ const QPOOL = [
   { k: 'play', n: 3, t: '아무 게임이나 3판 하기', c: 60 }, { k: 'play', n: 5, t: '아무 게임이나 5판 하기', c: 100 },
   ...Object.entries(GNAME).map(([g, nm]) => ({ k: 'g:' + g, n: 1, t: nm + ' 1판 하기', c: 60 })),
   { k: 'top3', n: 2, t: '여럿이 하는 게임에서 3등 안에 2번 들기', c: 90 }, { k: 'win', n: 1, t: '여럿이 하는 게임에서 1등 하기', c: 120 },
-  { k: 'coin', n: 150, t: '게임으로 코인 150개 벌기', c: 80 }, { k: 'gift', n: 1, t: '친구에게 선물 1번 보내기', c: 70 }, { k: 'home', n: 1, t: '내 집 꾸미고 저장하기', c: 50 }];
+  { k: 'coin', n: 150, t: '게임으로 코인 150개 벌기', c: 80 }, { k: 'gift', n: 1, t: '친구에게 선물 1번 보내기', c: 70 }];
 function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-const QV = 2; // 퀘스트 목록이 바뀌면 숫자를 올려서 오늘 퀘스트를 새로 뽑아요
+const QV = 3; // 퀘스트 목록이 바뀌면 숫자를 올려서 오늘 퀘스트를 새로 뽑아요
 function quests(id, u) { const d = kstDay(); if (!u.q || u.q.d !== d || u.q.v !== QV || u.q.i.some(i => !QPOOL[i])) { let h = hashStr(id + d); const pick = [], used = new Set();
     while (pick.length < 3) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const i = h % QPOOL.length, q = QPOOL[i]; if (used.has(i) || pick.some(j => QPOOL[j].k === q.k || (QPOOL[j].k.startsWith('g:') && q.k.startsWith('g:')))) continue; used.add(i); pick.push(i); }
     u.q = { d, v: QV, i: pick, p: [0, 0, 0], c: [0, 0, 0], all: 0 }; }
@@ -180,7 +183,6 @@ const ACH = [
   { id: 'a_gift', t: '나눔 천사', d: '선물 5번 보내기', c: 200, f: u => ST(u).gift >= 5 },
   { id: 'a_quest', t: '퀘스트 마스터', d: '일일 퀘스트 20개 끝내기', c: 400, f: u => ST(u).quest >= 20 },
   { id: 'a_fashion', t: '패셔니스타', d: '스킨·액세서리 6개 모으기', c: 200, f: u => (u.own || []).filter(x => /^(sk|ac)_/.test(x)).length >= 6 },
-  { id: 'a_home', t: '인테리어 장인', d: '내 집에 가구 10개 놓기', c: 200, f: u => (u.home || []).length >= 10 },
   { id: 'a_dance', t: '댄스 스타', d: '춤 2개 모으기', c: 150, f: u => (u.own || []).filter(x => /^dn_/.test(x)).length >= 2 }];
 function checkAch(u, out) { u.ach = u.ach || []; for (const a of ACH) if (!u.ach.includes(a.id) && a.f(u)) { u.ach.push(a.id); u.coins = Math.min(1e7, (u.coins || 0) + a.c); if (out) out.push({ k: 'ach', t: a.t, c: a.c }); } }
 function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }]).slice(-20); }
@@ -189,7 +191,7 @@ function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'adm
 function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.title = 'admin'; markDirty(); } const L = lvOf(u.xp || 0), q = quests(id, u);
   const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
     quests: q.i.map((qi, k) => ({ t: QPOOL[qi].t, n: QPOOL[qi].n, p: q.p[k], c: QPOOL[qi].c, done: !!q.c[k] })), qall: !!q.all,
-    ach: ACH.map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), furn: u.furn || {}, home: u.home || [], wallet: wallet(u) };
+    ach: ACH.map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), wallet: wallet(u) };
   if (take) { out.inbox = u.inbox || []; if (u.inbox && u.inbox.length) { u.inbox = []; markDirty(); } }
   return out; }
 // ---- 이벤트 (관리자가 시작) ----
@@ -227,8 +229,6 @@ function api(req, res, p, u) {
       json(res, 200, { code: wc, s: shortCode(wc), name: w.name, data: w.data, o: w.o, on: (DB.users[w.o] || {}).nick || '모찌', t: w.t }); return;
     }
     if (p === '/api/sys') { json(res, 200, sysState()); return; }
-    if (p === '/api/home/load') { const nick = String(u.searchParams.get('nick') || ''); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
-      if (!t) { json(res, 404, { error: 'nouser' }); return; } const v = t[1]; json(res, 200, { nick: v.nick, items: v.home || [], wall: v.homeWall || '', floor: v.homeFloor || '', lv: lvOf(v.xp || 0).lv, tt: titleText(t[0], v) }); return; }
     if (p === '/api/users') {
       const list = Object.values(DB.users).map(x => ({ nick: x.nick, lastSeen: x.lastSeen || 0, lv: lvOf(x.xp || 0).lv })).sort((a, b) => b.lastSeen - a.lastSeen);
       json(res, 200, list.slice(0, Math.min(50, +u.searchParams.get('limit') || 30))); return;
@@ -297,8 +297,6 @@ function api(req, res, p, u) {
     if (p === '/api/buy') {
       const it = String(d.item); if (!(it in ITEMS)) { json(res, 400, { error: 'item' }); return; }
       if (ITEMS[it] >= 1e9) { json(res, 400, { error: 'item' }); return; }
-      if (/^fu_/.test(it)) { if ((x.coins || 0) < ITEMS[it]) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; } x.furn = x.furn || {}; if ((x.furn[it] || 0) >= 99) { json(res, 400, { error: 'max', wallet: wallet(x) }); return; }
-        x.coins -= ITEMS[it]; x.furn[it] = (x.furn[it] || 0) + 1; markDirty(); json(res, 200, { wallet: wallet(x), furn: x.furn }); return; }
       x.own = x.own || ['basic']; if (x.own.includes(it)) { json(res, 200, { wallet: wallet(x) }); return; }
       if ((x.coins || 0) < ITEMS[it]) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
       x.coins -= ITEMS[it]; x.own.push(it); const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { wallet: wallet(x), ev }); return;
@@ -323,15 +321,10 @@ function api(req, res, p, u) {
       if (d.coins != null) { const n = Math.floor(+d.coins); if (!(n >= 10 && n <= 1000)) { json(res, 400, { error: 'amount' }); return; } if (x.gd.n + n > 3000) { json(res, 400, { error: 'daily' }); return; } if ((x.coins || 0) < n) { json(res, 400, { error: 'coins' }); return; }
         x.coins -= n; x.gd.n += n; v.coins = Math.min(1e7, (v.coins || 0) + n); ok = { k: 'coins', v: n }; }
       else { const it = String(d.item || ''); if (!(it in ITEMS) || ITEMS[it] <= 0 || ITEMS[it] >= 1e9 || KART_IDS.includes(it) && it === 'basic') { json(res, 400, { error: 'item' }); return; }
-        const furn = /^fu_/.test(it); if (!furn && (v.own || []).includes(it)) { json(res, 400, { error: 'has' }); return; } if ((x.coins || 0) < ITEMS[it]) { json(res, 400, { error: 'coins' }); return; }
-        x.coins -= ITEMS[it]; if (furn) { v.furn = v.furn || {}; v.furn[it] = Math.min(99, (v.furn[it] || 0) + 1); } else { v.own = v.own || ['basic']; v.own.push(it); } ok = { k: 'item', v: it }; }
+        if ((v.own || []).includes(it)) { json(res, 400, { error: 'has' }); return; } if ((x.coins || 0) < ITEMS[it]) { json(res, 400, { error: 'coins' }); return; }
+        x.coins -= ITEMS[it]; v.own = v.own || ['basic']; v.own.push(it); ok = { k: 'item', v: it }; }
       inbox(v, { f: x.nick, ...ok, m: msg }); const ev = []; ST(x).gift++; qAdd(id, x, 'gift', 1); checkAch(x, ev); checkAch(v, null); markDirty(); sysAll({ k: 'inbox', to: v.nick });
       json(res, 200, { ok: true, ev, wallet: wallet(x) }); return; }
-    if (p === '/api/home/save') { const items = Array.isArray(d.items) ? d.items.slice(0, 60) : [], cnt = {}, out = [];
-      for (const it of items) { if (!Array.isArray(it)) continue; const k = String(it[0]), gx = it[1] | 0, gy = it[2] | 0, r = (it[3] | 0) & 3; if (!/^fu_/.test(k) || !(k in ITEMS) || gx < 0 || gy < 0 || gx > 11 || gy > 8) continue;
-        cnt[k] = (cnt[k] || 0) + 1; if (cnt[k] > ((x.furn || {})[k] || 0)) continue; out.push([k, gx, gy, r]); }
-      x.home = out; x.homeWall = /^#[0-9a-f]{6}$/i.test(d.wall) ? d.wall : x.homeWall; x.homeFloor = /^#[0-9a-f]{6}$/i.test(d.floor) ? d.floor : x.homeFloor;
-      const ev = []; qAdd(id, x, 'home', 1); checkAch(x, ev); markDirty(); json(res, 200, { ok: true, n: out.length, ev }); return; }
     if (p === '/api/event/pick') { const e = EV.cur, now = Date.now(); if (!e || e.k !== 'rain' || now < e.st - 500 || now > e.end + 3000) { json(res, 400, { error: 'none' }); return; }
       const i = d.i | 0; if (i < 0 || i >= e.n || EV.taken.has(i)) { json(res, 409, { error: 'taken' }); return; } const got = EV.picks.get(id) || 0; if (got >= RAIN_CAP) { json(res, 400, { error: 'cap' }); return; }
       EV.taken.add(i); EV.picks.set(id, got + 1); const c = RAIN_COIN * ((DB.sys.dbl || 0) > now ? 2 : 1); x.coins = Math.min(1e7, (x.coins || 0) + c); markDirty(); sysAll({ k: 'take', i, nick: x.nick });
