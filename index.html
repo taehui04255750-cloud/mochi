@@ -375,7 +375,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 .bkq{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 11px;margin:6px 0}.bkq>div{flex:1}.bkq small{display:block;font-size:11px;opacity:.8}.bkq.done{opacity:.7}.bkq .ok{color:#7dff8a;font-weight:700;font-size:12px;white-space:nowrap}
 /* 설정 · 안내 · 서버 깨우기 */
 .strow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}.strow>span{width:104px;flex:none;font-weight:700;color:#ffe08a;font-size:13px}.strow>div{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.strow input[type=range]{flex:1;min-width:120px;accent-color:#ffd23f}.strow b{width:30px;text-align:right;font-size:13px}.stseg{display:flex;gap:6px}.stseg .pb{padding:6px 12px;font-size:12px}.stn{display:block;width:100%;font-size:11px;opacity:.7}
+.strow input[type=range]{flex:1;min-width:120px;accent-color:#ffd23f}.strow b{width:30px;text-align:right;font-size:13px}.stseg{display:flex;gap:6px}.stseg .pb{padding:6px 12px;font-size:12px}.stn{display:block;width:100%;font-size:11px;opacity:.7}.stq{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 4px}.stq .pb{padding:4px 2px;font-size:12px;min-height:38px}#panel .stgrid .stseg .pb{min-height:32px;padding:3px 10px}.stq .pb{text-align:center;justify-content:center;white-space:nowrap}.stgrid .strow{padding:3px 0}.stgrid .strow>span{width:70px}.stgrid .pb{white-space:nowrap}.stgrid input[type=range]{min-width:80px}
 #wake{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--sb));z-index:80;display:none;align-items:center;gap:10px;padding:10px 16px!important;color:#fff;font:600 13px Galmuri11,system-ui,sans-serif}#wake.on{display:flex}
 #wake i{width:16px;height:16px;border:3px solid rgba(255,255,255,.25);border-top-color:#ffd23f;border-radius:50%;animation:wk 1s linear infinite}@keyframes wk{to{transform:rotate(360deg)}}
 #tut{position:absolute;inset:0;z-index:70;display:none;pointer-events:none}#tut.on{display:block}#tut.hide{display:none}
@@ -731,6 +731,21 @@ function fsFail(){toast('이 화면에선 전체 화면을 쓸 수 없어요. �
 function setOrient(o){G.settings.orient=o;const so=screen.orientation;
  try{if(so&&so.lock&&o!=='auto'&&(document.fullscreenElement||document.webkitFullscreenElement))so.lock(o==='land'?'landscape':'portrait').catch(()=>{});else if(so&&so.unlock&&o==='auto')so.unlock()}catch(e){}
  layout();save(true)}
+// 화면을 90도 돌린 가로 모드에서는 브라우저가 손가락 스크롤을 못 따라가요 → 손가락 움직임을 돌려서 직접 스크롤해요 (관성 포함)
+(()=>{let T=null,fl=0,blockClick=0;
+ const canS=(e,ax)=>{const cs=getComputedStyle(e),ov=ax==='y'?cs.overflowY:cs.overflowX;return(ov==='auto'||ov==='scroll')&&(ax==='y'?e.scrollHeight>e.clientHeight+1:e.scrollWidth>e.clientWidth+1)};
+ const find=(el,ax)=>{for(let e=el;e&&e!==document.body;e=e.parentElement)if(e.nodeType===1&&canS(e,ax))return e;return null};
+ const loc=(t)=>({x:t.clientY,y:-t.clientX});// 화면 → 돌린 화면 좌표 (시계 방향 90도)
+ addEventListener('touchstart',e=>{if(!G.rot||e.touches.length!==1){T=null;return}const t=e.target;if(t&&t.closest&&t.closest('input[type=range],canvas'))return;cancelAnimationFrame(fl);
+  const p=loc(e.touches[0]);T={el:t,x:p.x,y:p.y,sx:p.x,sy:p.y,tgt:null,ax:null,v:0,lt:performance.now(),moved:false}},{passive:true,capture:true});
+ addEventListener('touchmove',e=>{if(!T||!G.rot)return;const p=loc(e.touches[0]),dx=p.x-T.x,dy=p.y-T.y;
+  if(!T.ax){if(Math.hypot(p.x-T.sx,p.y-T.sy)<6)return;T.ax=Math.abs(p.y-T.sy)>=Math.abs(p.x-T.sx)?'y':'x';T.tgt=find(T.el,T.ax);T.moved=true}
+  if(!T.tgt)return;e.preventDefault();const d=T.ax==='y'?dy:dx;if(T.ax==='y')T.tgt.scrollTop-=d;else T.tgt.scrollLeft-=d;
+  const n=performance.now(),dt=Math.max(1,n-T.lt);T.v=T.v*.6+(-d/dt)*.4;T.lt=n;T.x=p.x;T.y=p.y},{passive:false,capture:true});
+ addEventListener('touchend',()=>{if(!T)return;const t=T;T=null;if(t.moved){blockClick=performance.now()}if(!t.tgt||Math.abs(t.v)<.05)return;let v=t.v*16,last=performance.now();
+  const step=()=>{const n=performance.now(),k=(n-last)/16;last=n;if(t.ax==='y')t.tgt.scrollTop+=v*k;else t.tgt.scrollLeft+=v*k;v*=Math.pow(.94,k);if(Math.abs(v)>.3)fl=requestAnimationFrame(step)};fl=requestAnimationFrame(step)},{capture:true});
+ // 쓸어 넘긴 뒤 손을 뗄 때 버튼이 눌리지 않게
+ addEventListener('click',e=>{if(G.rot&&performance.now()-blockClick<250){e.stopPropagation();e.preventDefault()}},true)})();
 const cv=$('c');let ctx=cv.getContext('2d');const ov=$('ov'),octx=ov.getContext('2d');let VW=0,VH=0;const cam={x:0,y:0};
 function layout(){const ww=innerWidth,wh=innerHeight,o=G.settings.orient,app=$('app');const rot=(o==='land'&&wh>ww)||(o==='port'&&ww>wh);G.rot=rot;
  VW=rot?wh:ww;VH=rot?ww:wh;app.classList.toggle('port',VH>VW);app.style.width=VW+'px';app.style.height=VH+'px';app.style.transform=rot?`translateX(${ww}px) rotate(90deg)`:'';
@@ -1091,7 +1106,7 @@ function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;$('hNick').textContent=(G.soc
 // ---------------- 메뉴 ----------------
 const ORIENT_NAME={auto:'자동',land:'가로',port:'세로'};
 function openMenu(){const d=$('menuDrop');if(d.classList.contains('on')){closeMenu();return}if(G.paused)closePanel();
-  const items=[['모찌 수첩 (레벨·퀘스트·업적·선물)',()=>G.soc.openBook()],['설정 (소리·감도·화면·조작법)',()=>G.openSettings()],['관전하기',()=>G.Spectate&&G.Spectate.open()],['새로고침',()=>location.reload()],['채팅',openChat],
+  const items=[['설정 (소리·감도·화면·조작법)',()=>G.openSettings()],['관전하기',()=>G.Spectate&&G.Spectate.open()],['새로고침',()=>location.reload()],['채팅',openChat],
   ...(NET.mode==='fb'&&G.account?[['로그아웃',fbSignOut]]:[]),...(NET.mode==='ws'?[[G.guest||!G.account?'로그인하기':'로그아웃',wsLogout]]:[])];
  d.innerHTML=items.map((it,i)=>`<button class="mi" data-i="${i}" style="animation-delay:${i*16}ms">${esc(it[0])}</button>`).join('')+(location.protocol==='file:'?`<a class="mi" href="${CFG.LATEST_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">최신 버전 열기</a>`:'');
  d.querySelectorAll('button.mi').forEach(b=>b.onclick=()=>{closeMenu();items[+b.dataset.i][1]()});d.classList.add('on');$('bMenu').classList.add('on')}
@@ -4706,17 +4721,17 @@ const isAdminMe=()=>!!(SOC.me&&SOC.me.admin);
 
 // ---------------- 내 정보 불러오기 ----------------
 async function socLoad(){if(!canRec()||SOC.loading)return;SOC.loading=true;try{const r=await api('/api/me',sAcc());SOC.me=r;if(r.wallet)walSet(r.wallet);socInbox(r.inbox||[]);netSend(true);if(panelKind==='book')renderBook()}catch(e){}SOC.loading=false;SOC.loadT=60}
-function socInbox(list){if(!list.length)return;const lines=list.map(m=>`${m.f}님 → ${m.k==='coins'?m.v+'코인':itemName(m.v)}${m.m?` ("${m.m}")`:''}`);
+function socInbox(list){if(!list.length)return;const lines=list.map(m=>`${m.f}님 → ${m.k==='coins'?m.v+'코인':m.k==='xp'?'경험치 '+m.v:itemName(m.v)}${m.m?` ("${m.m}")`:''}`);
  const show=()=>showDialog('선물이 왔어요!',lines.join('\n'),[{label:'고마워요!',main:true}]);if(G.scene==='plaza'&&!G.paused)show();else{toast('선물이 도착했어요! 광장에서 확인해요');SOC.pendInbox=show}}
 function itemName(id){const all=[...(G.KARTS||[]),...(G.PETS||[]),...SKINS,...ACCS,...EMOS,...DANCES,...(G.KDECO||[])];const it=all.find(x=>x.id===id);return it?it.n:id}
 setInterval(()=>{if(!G.started)return;if(canRec()){SOC.loadT-=1;if(!SOC.me||SOC.loadT<=0)socLoad()}if(SOC.pendInbox&&G.scene==='plaza'&&!G.paused){const f=SOC.pendInbox;SOC.pendInbox=null;f()}},1000);
 // 게임에서 코인을 받으면 경험치·레벨·업적 알림
 G.on('earned',r=>{const ev=r.ev||[];let d=0;const say=s=>{setTimeout(()=>toast(s),d);d+=2300};
- if(ev.some(e=>e.k==='lv'))G.vib([60,40,60]);if(r.xp)say(`경험치 +${r.xp}${r.dbl?' · 코인 두 배 이벤트!':''}`);for(const e of ev){if(e.k==='lv')say(`레벨 업! Lv.${e.lv} (+${e.c}코인)`);else if(e.k==='ach')say(`업적 달성: ${e.t} (+${e.c}코인)`);else if(e.k==='quest')say(`퀘스트 완료 보상 +${e.c}코인`);else if(e.k==='qall')say(`오늘의 퀘스트 모두 완료! +${e.c}코인`)}
+ if(ev.some(e=>e.k==='lv'))G.vib([60,40,60]);if(r.xp)say(`경험치 +${r.xp}${r.dbl?' · 코인 두 배 이벤트!':''}`);for(const e of ev){if(e.k==='lv')say(`레벨 업! Lv.${e.lv} (+${e.c}코인)`);else if(e.k==='lvb')say(`레벨 ${e.lv} 달성 보상! +${e.c}코인`);else if(e.k==='ach')say(`업적 달성: ${e.t} (+${e.c}코인)`);else if(e.k==='quest')say(`퀘스트 완료 보상 +${e.c}코인`);else if(e.k==='qall')say(`오늘의 퀘스트 모두 완료! +${e.c}코인`)}
  SOC.loadT=Math.min(SOC.loadT,2)});
 
 // ---------------- 모찌 수첩 ----------------
-let bookTab='me',giftTo='',giftKind='coins',giftAmt=100,giftItem='';
+let bookTab='me',giftTo='',giftKind='coins',giftAmt=100,giftItem='',giftXp=500;
 function openBook(tab){if(tab)bookTab=tab;if(NET.mode!=='ws'){G.needRender('모찌 수첩');return}if(!canRec()){showDialog('모찌 수첩','레벨·퀘스트·업적·선물은 로그인하면 쓸 수 있어요.',[{label:'확인',main:true}]);return}
  openPanel('book','모찌 수첩','<div class="rktabs" id="bkTabs"></div><div id="bkBody"><p class="txt">불러오는 중…</p></div>',()=>{renderBook()});if(!SOC.me)socLoad()}
 function bar(p,col){return`<div class="bkbar"><i style="width:${Math.round(Math.max(0,Math.min(1,p))*100)}%;background:${col||'#ffd23f'}"></i></div>`}
@@ -4739,20 +4754,21 @@ function renderBook(){const tb=$('bkTabs'),el=$('bkBody');if(!tb||!el)return;con
  if(bookTab==='gift'){const online=[...NET.remotes.values()].map(r=>r.nick);const items=[...SKINS.filter(k=>!k.only),...ACCS,...EMOS,...DANCES,...(G.KDECO||[])];
   el.innerHTML=`<p class="txt" style="font-size:12px;opacity:.85">닉네임을 쓰고 코인이나 물건을 보내요. 받는 친구는 다음 접속 때 알림을 받아요. 코인은 하루 3000개까지 보낼 수 있어요.</p>
   <div class="sec">누구에게?</div><div class="seg"><input id="gfTo" class="tin" maxlength="10" placeholder="친구 닉네임" value="${esc(giftTo)}"></div>${online.length?`<div class="rktabs">${online.slice(0,12).map(n=>`<button class="pb" data-gto="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
-  <div class="sec">무엇을?</div><div class="rktabs"><button class="pb${giftKind==='coins'?' main':''}" data-gk="coins">코인</button><button class="pb${giftKind==='item'?' main':''}" data-gk="item">물건 사서 보내기</button></div>
-  ${giftKind==='coins'?`<div class="rktabs">${[50,100,300,500,1000].map(n=>`<button class="pb${giftAmt===n?' main':''}" data-ga="${n}">${n}코인</button>`).join('')}</div>`:`<select id="gfItem" class="tin" style="width:100%">${items.map(it=>`<option value="${it.id}"${giftItem===it.id?' selected':''}>${esc(it.n)} · ${it.p}코인</option>`).join('')}</select>`}
+  <div class="sec">무엇을?</div><div class="rktabs"><button class="pb${giftKind==='coins'?' main':''}" data-gk="coins">코인</button><button class="pb${giftKind==='item'?' main':''}" data-gk="item">물건 사서 보내기</button>${isAdminMe()?`<button class="pb${giftKind==='xp'?' main':''}" data-gk="xp">경험치 (관리자)</button>`:''}</div>
+  ${giftKind==='xp'&&isAdminMe()?`<div class="rktabs">${[100,500,1000,5000].map(n=>`<button class="pb${giftXp===n?' main':''}" data-gx="${n}">경험치 ${n}</button>`).join('')}</div><div class="seg"><input id="gfXp" class="tin" inputmode="numeric" maxlength="6" placeholder="직접 쓰기 (1~100000)" value="${giftXp}"></div>`:giftKind==='coins'?`<div class="rktabs">${[50,100,300,500,1000].map(n=>`<button class="pb${giftAmt===n?' main':''}" data-ga="${n}">${n}코인</button>`).join('')}</div>`:`<select id="gfItem" class="tin" style="width:100%">${items.map(it=>`<option value="${it.id}"${giftItem===it.id?' selected':''}>${esc(it.n)} · ${it.p}코인</option>`).join('')}</select>`}
   <div class="sec">한마디 (선택)</div><div class="seg"><input id="gfMsg" class="tin" maxlength="40" placeholder="예: 생일 축하해!"></div>
   <div class="btns"><button class="pb main" id="gfGo">선물 보내기</button></div><p class="txt" style="font-size:12px">내 코인: ${G.coinTxt(G.wallet.coins)}</p>`;
-  const keepTo=()=>{giftTo=$('gfTo').value.trim();const s=$('gfItem');if(s)giftItem=s.value};
-  el.querySelectorAll('[data-gto]').forEach(b=>b.onclick=()=>{giftTo=b.dataset.gto;renderBook()});el.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{keepTo();giftKind=b.dataset.gk;renderBook()});el.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{keepTo();giftAmt=+b.dataset.ga;renderBook()});
+  const keepTo=()=>{giftTo=$('gfTo').value.trim();const s=$('gfItem');if(s)giftItem=s.value;const x=$('gfXp');if(x&&+x.value>0)giftXp=Math.min(100000,Math.floor(+x.value))};
+  el.querySelectorAll('[data-gto]').forEach(b=>b.onclick=()=>{giftTo=b.dataset.gto;renderBook()});el.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{keepTo();giftKind=b.dataset.gk;renderBook()});el.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{keepTo();giftXp=+b.dataset.gx;renderBook()});el.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{keepTo();giftAmt=+b.dataset.ga;renderBook()});
   $('gfGo').onclick=async()=>{keepTo();const to=giftTo;if(to.length<2){toast('친구 닉네임을 써 주세요');return}if(to===G.settings.nick){toast('나에게는 보낼 수 없어요');return}
+   if(giftKind==='xp'&&isAdminMe()){keepTo();const n=giftXp,msg=($('gfMsg')||{}).value||'';showDialog('경험치 선물',`${to}님에게 경험치 ${n}을(를) 보낼까요?`,[{label:'취소',fn:()=>setTimeout(()=>openBook('gift'),30)},{label:'보내기',main:true,fn:async()=>{await adminRun({cmd:'givexp',nick:to,n,msg});setTimeout(()=>openBook('gift'),30)}}]);return}
    const what=giftKind==='coins'?`${giftAmt}코인`:itemName(giftItem||items[0].id);
    showDialog('선물 보내기',`${to}님에게 ${what}을(를) 보낼까요?`,[{label:'취소',fn:()=>setTimeout(()=>openBook('gift'),30)},{label:'보내기',main:true,fn:async()=>{try{const body={...sAcc(),to,msg:($('gfMsg')||{}).value||''};if(giftKind==='coins')body.coins=giftAmt;else body.item=giftItem||items[0].id;
      const r=await api('/api/gift',body);walSet(r.wallet);toast(`${to}님에게 ${what}을(를) 보냈어요!`);G.emit('earned',{ev:r.ev||[]})}catch(e){toast({nouser:'그 닉네임을 찾지 못했어요',coins:'코인이 모자라요',daily:'오늘은 코인을 더 보낼 수 없어요 (하루 3000개)',has:'친구가 이미 가지고 있어요',self:'나에게는 보낼 수 없어요',amount:'10~1000코인만 보낼 수 있어요'}[e.code]||'보내지 못했어요')}setTimeout(()=>openBook('gift'),30)}}])};return}}
 
 // ---------------- 관리자 명령어 (채팅에 / 로 시작) ----------------
 const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
- ['/황금 모찌','광장에 숨은 황금 모찌 찾기 (먼저 찾으면 500코인)'],['/코인 두배 [분]','게임 코인 두 배 이벤트 (기본 30분)'],['/이벤트','이벤트 목록 보기'],['/이벤트 끝','진행 중인 이벤트 끝내기']];
+ ['/경험치 지급 닉네임 500','그 닉네임에게 경험치 보내기 (1~100000)'],['/황금 모찌','광장에 숨은 황금 모찌 찾기 (먼저 찾으면 500코인)'],['/코인 두배 [분]','게임 코인 두 배 이벤트 (기본 30분)'],['/이벤트','이벤트 목록 보기'],['/이벤트 끝','진행 중인 이벤트 끝내기']];
 async function adminRun(body){try{const r=await api('/api/admin',{...sAcc(),...body});addChat('','[관리자] '+(r.msg||'완료'),'sys');toast(r.msg||'완료')}catch(e){const m=typeof e.code==='string'&&/[가-힣]/.test(e.code)?e.code:'명령을 실행하지 못했어요';addChat('','[관리자] '+m,'sys');toast(m)}}
 function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws'){G.needRender('관리자 명령어');return}
  if(!isAdminMe()){toast('/ 명령어는 관리자만 쓸 수 있어요');addChat('','/ 명령어는 관리자만 쓸 수 있어요','sys');return}
@@ -4763,6 +4779,7 @@ function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws')
  if((m=s.match(/^\/공지 (.+)$/))){adminRun({cmd:'notice',text:m[1]});return}
  if((m=s.match(/^\/코인 ?비(?: (\d+))?(?: ?초)?$/))){adminRun({cmd:'rain',sec:+m[1]||40});return}
  if((m=s.match(/^\/코인 ?(?:지급|지금|주기) ['"‘’“”]?(.+?)['"‘’“”]? (\d+) ?(?:코인|개)?$/))){adminRun({cmd:'give',nick:m[1].trim(),n:+m[2]});return}
+ if((m=s.match(/^\/(?:경험치|exp|xp) ?(?:지급|지금|주기|선물) ['"‘’“”]?(.+?)['"‘’“”]? (\d+) ?(?:경험치|xp)?$/i))){adminRun({cmd:'givexp',nick:m[1].trim(),n:+m[2]});return}
  if(/^\/황금 ?모찌$/.test(s)){adminRun({cmd:'gold'});return}
  if((m=s.match(/^\/코인 ?두 ?배(?: (\d+))?(?: ?분)?$/))){adminRun({cmd:'double',min:+m[1]||30});return}
  if(/^\/이벤트 ?(끝|종료|멈춤)$/.test(s)){adminRun({cmd:'end'});return}
@@ -4875,18 +4892,15 @@ function setVal(k,v){G.settings[k]=v;save(true)}
 function openSettings(){closeMenu&&closeMenu();const S=G.settings,mv=S.mv==null?100:S.mv,sv=S.sv==null?100:S.sv;
  const row=(label,html)=>`<div class="strow"><span>${label}</span><div>${html}</div></div>`;
  const seg=(k,opts,cur)=>`<div class="stseg">${opts.map(([v,n])=>`<button class="pb${String(cur)===String(v)?' main':''}" data-sk="${k}" data-sv="${v}">${n}</button>`).join('')}</div>`;
+ const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),mOn=!!(G.Music&&G.Music.on),mvv=mOn?mv:0;
  openPanel('settings','설정',
-  row('배경 음악',`<div class="stseg"><button class="pb${G.Music&&G.Music.on?' main':''}" data-mo="1">켜기</button><button class="pb${G.Music&&G.Music.on?'':' main'}" data-mo="0">끄기</button></div>`)+
-  row('음악 크기',`<input type="range" min="0" max="100" step="5" value="${G.Music&&!G.Music.on?0:mv}" id="stMv"><b id="stMvT">${G.Music&&!G.Music.on?0:mv}</b>`)+
+  `<div class="stq"><button class="pb main" id="stFs">${fsOn()?'전체 화면 끄기':'전체 화면'}</button><button class="pb" id="stSens">터치 감도</button><button class="pb" id="stHelp">조작법</button><button class="pb" id="stTut">처음 안내</button></div><div class="stgrid">`+
+  row('배경 음악',`<div class="stseg"><button class="pb${mOn?' main':''}" data-mo="1">켜기</button><button class="pb${mOn?'':' main'}" data-mo="0">끄기</button></div><input type="range" min="0" max="100" step="5" value="${mvv}" id="stMv"><b id="stMvT">${mvv}</b>`)+
   row('효과음',`<input type="range" min="0" max="100" step="5" value="${sv}" id="stSv"><b id="stSvT">${sv}</b>`)+
-  row('진동',seg('vib',[[1,'켜기'],[0,'끄기']],S.vib===0?0:1)+(navigator.vibrate?'':'<small class="stn">이 기기는 진동을 지원하지 않아요</small>'))+
-  row('화질',seg('gq',[['high','높음'],['low','낮음 (가벼움)']],S.gq==='low'?'low':'high')+'<small class="stn">폰이 느리거나 뜨거우면 "낮음"을 골라 보세요</small>')+
-  row('다른 사람 이름표',seg('tags',[[1,'보이기'],[0,'숨기기']],S.tags===0?0:1))+
-  row('터치 감도',`<button class="pb" id="stSens">조절하기</button>`)+
-  row('전체 화면',`<button class="pb" id="stFs">${document.fullscreenElement||document.webkitFullscreenElement?'끄기':'켜기'}</button>`)+
-  row('조작법',`<button class="pb" id="stHelp">보기</button>`)+
-  row('처음 안내',`<button class="pb" id="stTut">다시 보기</button>`)+
-  `<div class="btns"><button class="pb main" id="stClose">닫기</button></div>`,
+  row('진동',seg('vib',[[1,'켜기'],[0,'끄기']],S.vib===0?0:1)+(navigator.vibrate?'':'<small class="stn">이 기기는 진동이 안 돼요</small>'))+
+  row('화질',seg('gq',[['high','높음'],['low','낮음 (가벼움)']],S.gq==='low'?'low':'high'))+
+  row('이름표',seg('tags',[[1,'보이기'],[0,'숨기기']],S.tags===0?0:1))+
+  `</div>`,
  p=>{const mvI=p.querySelector('#stMv'),svI=p.querySelector('#stSv');
   mvI.oninput=()=>{const v=+mvI.value;p.querySelector('#stMvT').textContent=v;G.settings.mv=v;if(G.Music){if(v===0&&G.Music.on)G.Music.setOn(false);else if(v>0&&!G.Music.on)G.Music.setOn(true);G.Music.setVol()}};mvI.onchange=()=>save(true);
   svI.oninput=()=>{const v=+svI.value;p.querySelector('#stSvT').textContent=v;G.settings.sv=v;G.applySfx()};svI.onchange=()=>{save(true);if(G.Music)G.Music.beep(660,.15)};
@@ -4896,9 +4910,9 @@ function openSettings(){closeMenu&&closeMenu();const S=G.settings,mv=S.mv==null?
   p.querySelectorAll('[data-mo]').forEach(x=>x.onclick=()=>{if(!G.Music)return;const want=x.dataset.mo==='1';if(want&&!G.settings.mv)G.settings.mv=100;if(want!==G.Music.on)G.Music.setOn(want);G.Music.setVol&&G.Music.setVol();mSync()});
   const _mi=mvI.oninput;mvI.oninput=()=>{_mi();p.querySelectorAll('[data-mo]').forEach(x=>x.classList.toggle('main',(x.dataset.mo==='1')===!!(G.Music&&G.Music.on)))};
   p.querySelector('#stSens').onclick=()=>{closePanel();setTimeout(()=>G.openSens(null),150)};
-  p.querySelector('#stFs').onclick=()=>{G.toggleFull();setTimeout(()=>{const b=p.querySelector('#stFs');if(b)b.textContent=document.fullscreenElement||document.webkitFullscreenElement?'끄기':'켜기'},300)};
+  p.querySelector('#stFs').onclick=()=>{G.toggleFull();setTimeout(()=>{const b=p.querySelector('#stFs');if(b)b.textContent=document.fullscreenElement||document.webkitFullscreenElement?'전체 화면 끄기':'전체 화면'},300)};
   p.querySelector('#stHelp').onclick=()=>G.showHelp();
-  p.querySelector('#stTut').onclick=()=>{closePanel();setTimeout(()=>Tut.start(true),200)};p.querySelector('#stClose').onclick=()=>closePanel()})}
+  p.querySelector('#stTut').onclick=()=>{closePanel();setTimeout(()=>Tut.start(true),200)}})}
 G.openSettings=openSettings;
 
 // ---------------- Claude 아티팩트 버전 안내 ----------------

@@ -154,7 +154,12 @@ const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10
 function lvOf(xp) { xp = Math.max(0, xp | 0); let L = 1, need = 100; while (xp >= need && L < 99) { xp -= need; L++; need = 100 + (L - 1) * 40; } return { lv: L, cur: xp, need }; }
 const ST = u => (u.st = u.st || { play: 0, win: 0, top3: 0, earned: 0, gift: 0, quest: 0, g: {} });
 function addXp(u, n, out) { const before = lvOf(u.xp || 0).lv; u.xp = (u.xp || 0) + n; const after = lvOf(u.xp).lv;
-  for (let L = before + 1; L <= after; L++) { const c = L * 20; u.coins = Math.min(1e7, (u.coins || 0) + c); if (out) out.push({ k: 'lv', lv: L, c }); } }
+  for (let L = before + 1; L <= after; L++) { const c = L * 20; u.coins = Math.min(1e7, (u.coins || 0) + c); if (out) out.push({ k: 'lv', lv: L, c }); } lvBonus(u, out); }
+// 5레벨마다 보너스 코인: Lv5 300 · Lv10 400 · Lv15 500 … (5레벨마다 100씩 늘어나요). 받은 단계는 u.lvR에 적어 둬서 두 번 받지 않아요
+const lvBonusOf = L => 200 + (L / 5) * 100;
+function lvBonus(u, out) { const L = lvOf(u.xp || 0).lv; let r = u.lvR | 0, got = 0;
+  for (let m = r + 5 - (r % 5); m <= L; m += 5) { const c = lvBonusOf(m); u.coins = Math.min(1e7, (u.coins || 0) + c); r = m; got++; inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `레벨 ${m} 달성 보상` }); if (out) out.push({ k: 'lvb', lv: m, c }); }
+  if (got) { u.lvR = r; markDirty(); } }
 const GNAME = { kart: '모찌 카트', jump: '점프 타워', timestop: '타임 스톱', balloon: '물풍선 전쟁', curl: '모찌 컬링', rhythm: '리듬 게임', castle: '성벽 방어', tag: '술래잡기', draw: '그림 맞히기', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어' };
 const QPOOL = [
   { k: 'play', n: 3, t: '아무 게임이나 3판 하기', c: 60 }, { k: 'play', n: 5, t: '아무 게임이나 5판 하기', c: 100 },
@@ -212,9 +217,13 @@ function adminCmd(id, u, d, res) {
   if (cmd === 'give') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
     if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 1000000)) { json(res, 400, { error: '코인은 1 ~ 1000000 사이로 써 주세요' }); return; }
     const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }
+  if (cmd === 'givexp') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n), msg = cleanStr(d.msg, 40).trim(); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
+    if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 100000)) { json(res, 400, { error: '경험치는 1 ~ 100000 사이로 써 주세요' }); return; }
+    const v = t[1], before = lvOf(v.xp || 0).lv; inbox(v, { f: '관리자', k: 'xp', v: n, m: msg }); addXp(v, n, null); checkAch(v, null); const after = lvOf(v.xp).lv; markDirty(); sysAll({ k: 'inbox', to: v.nick });
+    json(res, 200, { ok: true, msg: `${v.nick}님에게 경험치 ${n}을(를) 보냈어요 (Lv.${before}${after > before ? ' → Lv.' + after : ''})` }); return; }
   json(res, 400, { error: '모르는 명령어예요' });
 }
-function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { resetAcc(id, u); gifts(u); admFill(id, u); return [id, u]; } return null; }
+function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(String(d.key || ''), u.hash)) { resetAcc(id, u); gifts(u); admFill(id, u); lvBonus(u, null); return [id, u]; } return null; }
 function api(req, res, p, u) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (req.method === 'GET') {
@@ -255,7 +264,7 @@ function api(req, res, p, u) {
       const id = normId(d.id), x = DB.users[id];
       if (!x) { addFail(ip); json(res, 401, { error: 'noid' }); return; }
       if (!eqHex(hashPw(d.pw, x.salt), x.hash)) { addFail(ip); json(res, 401, { error: 'badpw' }); return; }
-      x.lastSeen = Date.now(); resetAcc(id, x); gifts(x); admFill(id, x); markDirty(); json(res, 200, pub(id, x)); return;
+      x.lastSeen = Date.now(); resetAcc(id, x); gifts(x); admFill(id, x); lvBonus(x, null); markDirty(); json(res, 200, pub(id, x)); return;
     }
     if (p === '/api/restore') { // 이 기기에 저장된 계정으로 다시 확인 (서버가 지워졌으면 되살려요)
       const id = normId(d.id), x = DB.users[id];
