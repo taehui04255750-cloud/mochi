@@ -744,6 +744,12 @@ function setOrient(o){G.settings.orient=o;const so=screen.orientation;
   const n=performance.now(),dt=Math.max(1,n-T.lt);T.v=T.v*.6+(-d/dt)*.4;T.lt=n;T.x=p.x;T.y=p.y},{passive:false,capture:true});
  addEventListener('touchend',()=>{if(!T)return;const t=T;T=null;if(t.moved){blockClick=performance.now()}if(!t.tgt||Math.abs(t.v)<.05)return;let v=t.v*16,last=performance.now();
   const step=()=>{const n=performance.now(),k=(n-last)/16;last=n;if(t.ax==='y')t.tgt.scrollTop+=v*k;else t.tgt.scrollLeft+=v*k;v*=Math.pow(.94,k);if(Math.abs(v)>.3)fl=requestAnimationFrame(step)};fl=requestAnimationFrame(step)},{capture:true});
+ // 돌린 화면의 슬라이더(음악 크기·효과음·터치 감도): 손가락 위치를 돌려서 값을 직접 맞춰요
+ let RG=null;const setR=t=>{const r=RG.getBoundingClientRect(),f=Math.max(0,Math.min(1,(t.clientY-r.top)/Math.max(1,r.height))),mn=+RG.min||0,mx=RG.max===''?100:+RG.max,st=+RG.step||1;
+  const v=Math.max(mn,Math.min(mx,mn+Math.round(f*(mx-mn)/st)*st));if(String(v)!==RG.value){RG.value=v;RG.dispatchEvent(new Event('input',{bubbles:true}))}};
+ addEventListener('touchstart',e=>{if(!G.rot||e.touches.length!==1)return;const r=e.target&&e.target.closest&&e.target.closest('input[type=range]');if(!r||r.disabled)return;e.preventDefault();RG=r;setR(e.touches[0])},{passive:false,capture:true});
+ addEventListener('touchmove',e=>{if(!RG)return;e.preventDefault();setR(e.touches[0])},{passive:false,capture:true});
+ const endR=()=>{if(!RG)return;const r=RG;RG=null;r.dispatchEvent(new Event('change',{bubbles:true}))};addEventListener('touchend',endR,{capture:true});addEventListener('touchcancel',endR,{capture:true});
  // 쓸어 넘긴 뒤 손을 뗄 때 버튼이 눌리지 않게
  addEventListener('click',e=>{if(G.rot&&performance.now()-blockClick<250){e.stopPropagation();e.preventDefault()}},true)})();
 const cv=$('c');let ctx=cv.getContext('2d');const ov=$('ov'),octx=ov.getContext('2d');let VW=0,VH=0;const cam={x:0,y:0};
@@ -1380,7 +1386,8 @@ $('tPw').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.ke
 // ---- 터치 감도: 전체 감도 + 게임마다 따로 ----
 const SENS_GAMES=[['plaza','모찌 광장'],['oneblock','모찌 원블록'],['castle','성벽 방어'],['kart','모찌 카트'],['tag','술래잡기'],['jump','점프 타워'],['balloon','물풍선 전쟁'],['curl','모찌 컬링']];
 G.sens=g=>{const o=G.settings.sensG||{};const v=o[g]!=null?o[g]:G.settings.sens;return clamp(+v||1,.3,3)};
-function openSens(only){openPanel('sens','터치 감도','<div id="snb"></div>',()=>renderSens(only))}
+let sensBack=null;// 설정 창에서 왔으면 닫을 때 설정 창으로 돌아가요
+function openSens(only,back){sensBack=back||null;openPanel('sens','터치 감도','<div id="snb"></div>',()=>renderSens(only))}
 function renderSens(only){const el=$('snb');if(!el)return;const o=G.settings.sensG||(G.settings.sensG={}),g0=G.settings.sens||1;const pct=v=>Math.round(v*100)+'%';
  const row=(k,n)=>{const own=o[k]!=null;return`<div class="snr${own?' on':''}"><div class="snh"><b>${n}</b><button class="pb${own?' main':''}" data-own="${k}">${own?'따로 설정 중':'전체 감도 사용'}</button></div>
   <div class="sns"><input type="range" min="30" max="300" step="10" value="${Math.round((own?o[k]:g0)*100)}" data-g="${k}" ${own?'':'disabled'}><span>${pct(own?o[k]:g0)}</span></div></div>`};
@@ -1393,7 +1400,7 @@ function renderSens(only){const el=$('snb');if(!el)return;const o=G.settings.sen
  $('snAll').oninput=e=>{G.settings.sens=+e.target.value/100;e.target.nextElementSibling.textContent=pct(G.settings.sens);el.querySelectorAll('[data-g]').forEach(r=>{if(o[r.dataset.g]==null){r.value=e.target.value;r.nextElementSibling.textContent=pct(G.settings.sens)}})};$('snAll').onchange=sv;
  el.querySelectorAll('[data-g]').forEach(r=>{r.oninput=()=>{o[r.dataset.g]=+r.value/100;r.nextElementSibling.textContent=pct(o[r.dataset.g])};r.onchange=sv});
  el.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{const k=b.dataset.own;if(o[k]!=null)delete o[k];else o[k]=G.settings.sens||1;sv();renderSens(only)});
- $('snReset').onclick=()=>{G.settings.sens=1;G.settings.sensG={};sv();renderSens(only)};$('snOk').onclick=()=>closePanel();const m=$('snMore');if(m)m.onclick=()=>renderSens(null)}
+ $('snReset').onclick=()=>{G.settings.sens=1;G.settings.sensG={};sv();renderSens(only)};$('snOk').onclick=()=>sensBack?sensBack():closePanel();if(sensBack){$('snOk').textContent='설정으로 돌아가기';const x=$('panel').querySelector('[data-close]');if(x){x.removeAttribute('data-close');x.onclick=e=>{e.stopPropagation();sensBack()}}}const m=$('snMore');if(m)m.onclick=()=>renderSens(null)}
 G.openSens=openSens;
 // ---- 게임 안 메뉴: 새로고침 · 화면 전환 ----
 function orientNext(){const o=['auto','land','port'];setOrient(o[(o.indexOf(G.settings.orient)+1)%3]);setTimeout(()=>dispatchEvent(new Event('resize')),30);toast('화면: '+ORIENT_NAME[G.settings.orient])}
@@ -4909,7 +4916,7 @@ function openSettings(){closeMenu&&closeMenu();const S=G.settings,mv=S.mv==null?
   const mSync=()=>{const on=!!(G.Music&&G.Music.on);p.querySelectorAll('[data-mo]').forEach(x=>x.classList.toggle('main',(x.dataset.mo==='1')===on));const v=on?(G.settings.mv==null?100:G.settings.mv):0;mvI.value=v;p.querySelector('#stMvT').textContent=v};
   p.querySelectorAll('[data-mo]').forEach(x=>x.onclick=()=>{if(!G.Music)return;const want=x.dataset.mo==='1';if(want&&!G.settings.mv)G.settings.mv=100;if(want!==G.Music.on)G.Music.setOn(want);G.Music.setVol&&G.Music.setVol();mSync()});
   const _mi=mvI.oninput;mvI.oninput=()=>{_mi();p.querySelectorAll('[data-mo]').forEach(x=>x.classList.toggle('main',(x.dataset.mo==='1')===!!(G.Music&&G.Music.on)))};
-  p.querySelector('#stSens').onclick=()=>{closePanel();setTimeout(()=>G.openSens(null),150)};
+  p.querySelector('#stSens').onclick=()=>G.openSens(null,()=>openSettings());
   p.querySelector('#stFs').onclick=()=>{G.toggleFull();setTimeout(()=>{const b=p.querySelector('#stFs');if(b)b.textContent=document.fullscreenElement||document.webkitFullscreenElement?'전체 화면 끄기':'전체 화면'},300)};
   p.querySelector('#stHelp').onclick=()=>G.showHelp();
   p.querySelector('#stTut').onclick=()=>{closePanel();setTimeout(()=>Tut.start(true),200)}})}
