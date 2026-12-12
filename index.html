@@ -6590,10 +6590,145 @@ function overlay(m,sk){const x=o2;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,
  x.font='700 11px Galmuri11,system-ui,sans-serif';for(const q of mobList()){const M=MOB[q.t];if(!M)continue;const s=project(m,[q.x,q.y+1.35,q.z]);if(!s||(s[2]>5.5&&!q.name))continue;if(q.name){x.fillStyle='#ffe08a';x.lineWidth=3;x.strokeStyle='#100e22';x.strokeText(q.name,s[0],s[1]-12);x.fillText(q.name,s[0],s[1]-12)}if(s[2]>5.5)continue;x.fillStyle=M.pass?'#fff':'#ff8a8a';x.lineWidth=3;x.strokeStyle='#100e22';x.strokeText(M.n,s[0],s[1]);x.fillText(M.n,s[0],s[1])}
  if(sk.night){x.font='700 11px Galmuri11,system-ui,sans-serif';x.fillStyle='rgba(200,210,255,.8)';x.fillText('밤이에요',VW/2,(window.__sat||0)+20)}}
 let hotSig='';const icons={};
+// ================= 아이템 그림 (마크처럼 16×16 픽셀, 테두리 + 명암) =================
+const mixC=(a,b,t)=>{const p=parseInt(a.slice(1,7),16),q=parseInt(b.slice(1,7),16),f=s=>Math.round(((p>>s)&255)*(1-t)+((q>>s)&255)*t);return'#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)};
+const RAMP=c=>({o:mixC(shade(c,.35),'#120f1c',.35),d:shade(c,.66),m:c,l:mixC(c,'#ffffff',.28),h:mixC(c,'#ffffff',.55),w:'#ffffff'});
+const STICKP={S:'#8a5a2b',T:'#5e3a1a',U:'#b07a45'};
+// 16줄짜리 그림. 글자 = 색 (o 테두리, d 어둡게, m 기본, l 밝게, h 더 밝게, w 하양, 그 밖은 pal에서)
+function spr(x,map,pal){let x0=99,x1=-1,y0=99,y1=-1;map.forEach((r,y)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.'&&r[i]!==' '){x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,y);y1=Math.max(y1,y)}});if(x1<0)return;const ox=Math.floor((16-(x1-x0+1))/2)-x0,oy=Math.floor((16-(y1-y0+1))/2)-y0;
+ for(let y=0;y<map.length;y++){const r=map[y];for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.'||ch===' ')continue;const col=pal[ch];if(!col)continue;x.fillStyle=col;x.fillRect(i+ox,y+oy,1,1)}}}
+const SP={
+ ingot:['.........oooo...','.......oohhhlo..','.....oohhhllldo.','...oohhhllllmdo.','.oohhhllllldmmo.','.olllllllldmmo..','.ommmmmmmdmmo...','.odddddddmmo....','.odddddddmo.....','.oooooooooo.....'],
+ gem:['','','....oooooooo....','...ohhwhllllo...','..ohwhhlllmmmo..','.ohhhhllllmmmdo.','.olllllllmmmmdo.','..ommllllmmmdo..','...ommmmmmmdo...','....ommmmmddo...','.....ommmddo....','......ommdo.....','.......odo......','........o.......'],
+ emerald:['.......oo.......','......ohho......','.....ohwhlo.....','....ohhhlmdo....','....ohhllmdo....','...ohhlllmmdo...','...ohllllmmdo...','...ollllmmmdo...','...ollmmmmddo...','....olmmmmdo....','....ommmmddo....','.....ommddo.....','......omdo......','.......oo.......'],
+ raw:['','','......ooo.......','.....ohhlo.oo...','....ohllmdoldo..','...ohllmmmdlmdo.','..ohllmlmmmmddo.','..olllmmmmmdddo.','..olmmmdmmddddo.','..ommmmddmdddo..','...oddmdddddo...','....oodddddo....','......ooooo.....'],
+ nugget:['','','','','','.......ooo......','......ohhlo.....','.....ohllmdo....','....ohllmmmdo...','....olmmmmddo...','.....oddddddo...','......oooooo....'],
+ lump:['','','......ooooo.....','....oommlllo....','...omddmmlmmo...','..omdddmmmmddo..','..omdmddddmmdo..','..oddmmdddmddo..','..odddddmddddo..','...oddmddddmo...','....oodddddo....','......ooooo.....'],
+ flint:['','','......oo........','.....ohlo.......','....ohllmo......','....olllmdo.....','...ohllmmmdo....','...ollmmmmddo...','..ohlmmmmmmddo..','..ollmmmddmddo..','...odmmmddddo...','....odddddoo....','.....ooooo......'],
+ lapis:['','','......oo.oo.....','.....ohlohldo...','....ohlmmolmo...','...ohhlmmmmdo...','..oolllmmmmddo..','..ohllmmlmmddo..','..olmmmmlmmdo...','...oommmmmddo...','.....oddmddo....','......oooddo....','.........oo.....'],
+ quartz:['','','','......oooo......','....oohhhloo....','..oohhllllmmoo..','.ohhlllllllmmdo.','.ollllllllmmmdo.','..oollllmmmdoo..','....oommmddo....','......oooo......'],
+ shard:['','','..........oo....','.........ohdo...','........ohlmo...','.......ohlmdo...','......ohlmmo....','.....ohlmdo.....','....ohlmmo......','...ohlmdo.......','..ohlmmo........','..olmdo.........','..oddo..........','...oo...........'],
+ dust:['','','','','','.......l........','....l..hl..m....','.....lhlml.l....','...m.lhmllmd....','..l.mlhmmlmdm...','..mlmmlmdmmdd...','.mdmmdmmdmdmdm..','..ddmdddmdddd...','...dddd.dddd....'],
+ ball:['','','.....oooooo.....','....ohhllmmo....','...ohwhllmmmo...','..ohhhllmmmmdo..','..ohllmmmmmmdo..','..ollmmmmmmddo..','..ommmmmmmmddo..','..ommmmmmmdddo..','...odmmmddddo...','....oddddddo....','.....oooooo.....'],
+ tear:['','.......oo.......','......ohlo......','.....ohllmo.....','.....ohlmmo.....','....ohwllmmo....','....ohhllmmo....','...ohlllmmmdo...','...ollllmmmdo...','...olllmmmddo...','....olmmmddo....','.....oddddo.....','......oooo......'],
+ star:['','.......oo.......','......ohho......','......ohlo......','..ooooohlmoooo..','..ohhhhwllmmmo..','...ohhlllllmo...','....ohlllmmo....','....ollmlmmo....','...ollmoomlmo...','...olmo..omdo...','..odmo....omdo..','..ooo......ooo..'],
+ hide:['','','...oooooooooo...','..ohhllllllmmo..','..ohllllllmmmo..','...ollllllmmo...','...olllmmmmmdo..','..ollllmmmmmdo..','..olllmmmmmddo..','..ollmmmmmmddo..','..ommmmmmmddo...','...odddmmddo....','....oooooooo....'],
+ meat:['','','.....ooooooo....','...oommmmllloo..','..odmmlllllllmo.','.odmmllwwlllllmo','.odmmllwwllllmdo','.odmmmllllllmddo','.oddmmmmmmmmmddo','..oddddmmmmdddo.','...ooodddddddo..','......oooooooo..'],
+ drum:['','','.......oooo.....','.....oohllmo....','....ohllllmmo...','....ollllmmmdo..','....olllmmmmdo..','....olmmmmmddo..','.....ommmmddo...','......oddddo....','.....owwoooo....','....owwo........','...owwo.........','..owwwo.........','..owo...........','..oo............'],
+ fish:['','','','','..........ooo...','.....oooooohho..','...oohllllllmo..','.ooohlwlllllmdo.','ohhohllollllmdo.','olmoolllllllmo..','oddoommmmmmddo..','.ooo.ooddddooo..','......ooooo.....'],
+ carrot:['','............oo..','..........oogoo.','...........ogo..','..........oogo..','........ooooo...','.......ohllo....','......ohlmdo....','.....ohlmdo.....','....ohlmdo......','...ohlmdo.......','...olmdo........','..olmdo.........','..odo...........','..oo............'],
+ potato:['','','','.....oooooo.....','...oohllllmoo...','..ohllllllmmmo..','.ohllmlllllmmdo.','.olllllllmmmddo.','.ollllmllmmmddo.','.ommmlllmmmdddo.','..oommmmmddddo..','....ooodddooo...','.......ooo......'],
+ beet:['','.....o..o.......','....ogoogo......','.....ogogo......','......ogo.......','.....ooooo......','....ohllmmo.....','...ohllmmmdo....','...olllmmmdo....','...olmmmmddo....','....ommmddo.....','.....odddo......','......odo.......','.......o........'],
+ seeds:['','','','','','','....l....m......','.....m.......l..','..........m.....','...l..m.l.......','........m...m...','..m.l........l..','.......l..m.....','....m.......m...'],
+ bowl:['','','','','','','','.oooooooooooooo.','.occcccccccccco.','.oCCCcccccCCCco.','..ommmmmmmmmmo..','..ohllmmmmmmdo..','...olmmmmmmdo...','....oddddddo....','.....oooooo.....'],
+ bottle:['','......oooo......','......occo......','.......oo.......','......ogwo......','......ogwo......','.....oghllo.....','....ogllllmo....','...ogllmmmmmo...','...owlmmmmmmo...','...ohlmmmmmdo...','...olmmmmmmdo...','....odmmmmdo....','.....oooooo.....'],
+ splash:['','......oooo......','......occo......','......owgo......','.....owggo......','....owlllmo.....','...owlhlmmmo....','..oglhlmmmmmo...','..ohlhlmmmmmdo..','..ollmmmmmmmdo..','..olmmmmmmmddo..','...odmmmmmddo...','....oodddddo....','......ooooo.....'],
+ disc:['','.....oooooo.....','...ooKKKKKKoo...','..oKKkkkkkkKKo..','..oKkkLLLLkkKo..','.oKkkLLhLLLkkKo.','.oKkLLLooLLLkKo.','.oKkLLooooLLkKo.','.oKkLLLooLLLkKo.','.oKkkLLLLLLkkKo.','..oKkkLLLLkkKo..','..oKKkkkkkkKKo..','...ooKKKKKKoo...','.....oooooo.....'],
+ dye:['','','.......oo.......','......ohlo......','.....ohllmo.....','....ohlllmmo....','...ohllllmmmo...','...ohllmmmmdo...','..ohllmmmmmmdo..','..ollmmmmmmddo..','..ommmmmmmmddo..','...oddmmmmddo...','....oodddddo....','......oooo......'],
+ helm:['','','','','...oooooooooo...','..ohhlllllllmo..','.ohhllllllllmdo.','.ohllooooooomdo.','.olmo......omdo.','.olmo......omdo.','.oddo......oddo.','..oo........oo..'],
+ chest:['','..ooo......ooo..','.ohlmooooooomdo.','.ohlllllllllmdo.','.ohllllllllmmdo.','..oolllllllmoo..','....ollllllmo...','....ollllmmmo...','....olllmmmdo...','....ollmmmmdo...','....olmmmmddo...','....oddddddo....','.....oooooo.....'],
+ legs:['','','...oooooooooo...','...ohhllllmmo...','...ohllllllmo...','...olllooolmo...','...ollo..olmo...','...ollo..olmo...','...olmo..olmo...','...olmo..ommo...','...olmo..ommo...','...oddo..oddo...','...oooo..oooo...'],
+ feet:['..ooo.....ooo...','..ohlo....ohlo..','..ohlo....ohlo..','..olmo....olmo..','.ohllo...ohllo..','ohllmo..ohllmo..','oddddo..oddddo..','oooooo..oooooo..'],
+ pick:['','.....oooooo.....','....ohhhhllo....','.....oooomllo...','.........omldo..','.........oSomdo.','........oSo.odo.','.......oSo...oo.','......oSo.......','.....oSo........','....oSo.........','...oSo..........','..oTo...........','..oo............'],
+ axe:['........ooo.....','.......ohhlo....','......ohhllmo...','......ohllmSo...','.......olmSmo...','........oSodo...','.......oSo.o....','......oSo.......','.....oSo........','....oSo.........','...oSo..........','..oTo...........','..oo............'],
+ shovel:['','..........ooo...','.........ohlmo..','........ohlmmdo.','........ollmddo.','.........omddo...','........oSoo....','.......oSo......','......oSo.......','.....oSo........','....oSo.........','...oSo..........','..oTo...........','..oo............'],
+ hoe:['','......oooooo....','.....ohhlllmo...','......ooooSmdo..','.........oSoo...','........oSo.....','.......oSo......','......oSo.......','.....oSo........','....oSo.........','...oSo..........','..oTo...........','..oo............'],
+ sword:['.............ooo','............ohho','...........ohlmo','..........ohlmo.','.........ohlmo..','........ohlmo...','.......ohlmo....','..oo..ohlmo.....','..oGoohlmo......','...oGolmo.......','....oGoo........','....oSoGo.......','...oSo.oGo......','..oSo...oo......','.oTo............','.oo.............'],
+ bucket:['','','','..oooooooooooo..','.oddddddddddddo.','.odccccccccccdo.','.ohoooooooooomo.','..ohllllllmmdo..','..ohllllllmmdo..','..olllllllmmdo..','...ollllmmmdo...','...olllmmmmdo...','....oddddddo....','.....oooooo.....'],
+ map:['','.oooooooooooooo.','.oppppppppppppo.','.opGGpppbbbpppo.','.opGGGppbbbbppo.','.oppGpppppbbppo.','.opppprrrpppppo.','.oppprrrrrppGpo.','.oppppprrppGGpo.','.obbppppppGGGpo.','.obbbpppppppppo.','.opppppppppppPo.','.oPPPPPPPPPPPPo.','.oooooooooooooo.'],
+ compass:['','.....oooooo.....','...ooggggggoo...','..oggpppppppgo..','..ogpppprpppgo..','.ogpppprrrpppgo.','.ogppppprpppPgo.','.ogppppoooppPgo.','.ogpppppbpppPgo.','.ogpppppbbppPgo.','..ogppppbpppgo..','..oggPPPPPPggo..','...ooggggggoo...','.....oooooo.....'],
+ clock:['','.....oooooo.....','...ooggggggoo...','..oggyyyyyyggo..','..ogyyyyyyyygo..','.ogyyyyyyyyyygo.','.ogyyyyyyyyyygo.','.ogbbbyyyyyybgo.','.ogbbbbbbbbbbgo.','.ogbbbbbbbbbbgo.','..ogbbbbbbbbgo..','..oggbbbbbbggo..','...ooggggggoo...','.....oooooo.....'],
+ nametag:['','','','','..........oo....','.........oSSo...','....oooooooSo...','...ohllllllmo...','..ohlllllllmdo..','.ooolldddllmdo..','.o.ollllllmmdo..','.ooolllllllmdo..','...ommmmmmmdo...','....oooooooo....'],
+ lead:['','','.......ooo......','......oSSSo.....','.....oSoooSo....','.....oSo.oSo....','......oSSSo.....','.......oSo......','........oSo.....','.........oSo....','..........oSo...','...........oSo..','............oo..'],
+ saddle:['','','','....ooooooo.....','...ohlllllmo....','..ohllllllllo...','..olllmmmmmlmo..','.ommmmmmmmmmmdo.','.oddmmmmmmmmddo.','..ooodddddddoo..','....oo.....oo...','....ogo....ogo..','....ogo....ogo..','.....o......o...'],
+ cart:['','','','','','.oooooooooooooo.','.oddddddddddddo.','.ohllllllllllmo.','.ollllllllllmmo.','..ommmmmmmmmmo..','..oddddddddddo..','...ooooooooooo..','...oKo....oKo...','....o......o....'],
+ boat:['','','','','','','','.oo..........oo.','.oloooooooooolo.','.ohllllllllllmo.','.ollllllllllmmo.','..ommmmmmmmmdo..','...odddddddddo..','....ooooooooo...'],
+ shell:['','','......oooo......','....oohhhloo....','...ohhllllmmo...','..ohlllmmlmmdo..','..ollommmlmddo..','.ollmmmmmmmmddo.','.oooooooooooooo.','.oddddddddddddo.','..oddddddddddo..','...oooooooooo...'],
+ firework:['','','.....r.y........','...y..b..r......','.....rro........','....o.oSo.......','.......oSo......','......ohllo.....','......ohllmo....','......olllmo....','......ollmmo....','......olmmdo....','......oddddo....','.......oooo.....'],
+ crystal:['','.......oo.......','......owwo......','.....owhhlo.....','....ohhhllmo....','....ohhllmmo....','.....ohlmmo.....','......omdo......','....oooddooo....','...oRRRRRRRRo...','...oRrrrrrrRo...','...oRRRRRRRRo...','....oooooooo....'],
+ fstee:['','','..ooo...........','.ohlmo..........','.ollmo..........','..ooo...........','.....oo.........','....ohho........','.....ollo.......','......omlo......','.......omlo.....','........oddooo..','.........ooddo..','............oo..'],
+ rod:['............o...','...........oSo..','..........oSos..','.........oSo.s..','........oSo..s..','.......oSo...s..','......oSo....s..','.....oSo.....s..','....oSo......s..','...oSo.......s..','..oSo.......ooo.','.oTo........oco.','.oo..........o..'],
+ quill:['','','.oooooooooo.....','.ohhhhhhhhoo....','.oaaaaaaaaoo..o.','.oaaaaaaaaoo.owo','.oaaaggaaaoo.ow.','.oaaaaaaaaooow..','.oaaaaaaaaoowo..','.oaaaaaaaaoow...','.oaaaaaaaaooo...','.oooooooooo.....'],
+ foot:['','','........ooo.....','.......ohhlo....','......ohlllmo...','......olllmmo...','.....ohllmmo....','.....olllmdo....','....ohllmmo.....','...ohllmmdo.....','..ohhlmmddo.....','..oddooodo......','...oo...oo......'],
+ inksac:['','','.....oooooo.....','....ohhllmmo....','...ohllmmmmdo...','...olllmmmmdo...','...ollmmmmmdo...','...ommmmmmddo...','....ommmmddo....','.....ommddo.....','....o.odo.o.....','...o.o.o.o.o....','..o...o...o.....'],
+ rodb:['','','............oo..','...........ohho.','..........ohlmo.','.........ohlmo..','........ohlmo...','.......ohlmo....','......ohlmo.....','.....ohlmo......','....ohlmo.......','...ohlmo........','..ohlmo.........','..oddo..........','...oo...........'],
+ elytra:['','','..ooooo..ooooo..','.ohhllo..ohhllo.','.ohllmo..ohllmo.','.ollmmo..ollmmo.','.olmmmo..olmmmo.','.ommmdo..ommmdo.','..ommdo..ommdo..','..omddo..omddo..','...odo....odo...','...oo......oo...'],
+ apple:['.......o........','......oSo.gg....','.......oSgg.....','...ooooSoooo....','..ohhllmllmmo...','.ohwhllllmmmdo..','.ohhllllmmmmdo..','.ollllllmmmmdo..','.olllllmmmmddo..','.ommmmmmmmmddo..','..ommmmmmmddo...','...oommmmddo....','.....oo.oo......'],
+ cookie:['....oooooo....','..oohllllmoo..','.ohllDllllmmo.','.ollllllDlmmo.','ollDlllllllmdo','olllllllDllmdo','ollllDlllllmdo','.olllllllmmdo.','.oDmmmmmmmddo.','..oommmmmddo..','....oooooo....'],
+ pie:['....oooooooo....','..ooppppppppoo..','.oppPPPPPPPPppo.','.opPPPPPPPPPPpo.','.oCCCCCCCCCCCCo.','.ocCCCCCCCCCCco.','..occcccccccco..','...oooooooooo...'],
+ melon:['','','','','..oooooooooooo..','..oGGGGGGGGGGo..','..oggggggggggo..','...ohhkhhhkhho...','...olllllllllo...','....ollkllklo....','.....ommmmmo.....','......ommmo......','.......ooo.......'],
+};
+// 물약 색
+const POTC=k=>{const it=ITEM[k];return it&&it.c||'#3478e0'};
+function itemSprite(k,x,it){const c=it.c||'#cccccc',R=RAMP(c),P=(o)=>Object.assign({},R,STICKP,o||{});let m=null,pal=null;
+ const TOOL={wood:'#a8783f',stone:'#8a8f9a',iron:'#e3e3e8',gold:'#ffd23f',crystal:'#4fe3ea'};
+ const toolMat=k=>/1$/.test(k)?TOOL.wood:/2$/.test(k)?TOOL.stone:/3$/.test(k)?TOOL.iron:/4$/.test(k)?TOOL.crystal:/_g$/.test(k)?TOOL.gold:c;
+ if(/^(pick|axe|shovel|hoe|sword)(\d|_g)$/.test(k)){const t=k.replace(/(\d|_g)$/,'');const mc=toolMat(k);m=SP[t==='pick'?'pick':t];pal=P({...RAMP(mc),G:shade(mc,.55)})}
+ else if(it.kind==='armor'){const mat=k.split('_')[1];const mc=mat==='leather'?'#a0643a':mat==='chain'?'#9aa0ad':mat==='iron'?'#e3e3e8':mat==='gold'?'#ffd23f':mat==='crystal'?'#4fe3ea':c;m=SP[['helm','chest','legs','feet'][it.part]];pal=RAMP(mc);if(mat==='chain'){spr(x,m,pal);x.fillStyle='rgba(20,18,30,.45)';for(let yy=0;yy<16;yy++)for(let xx=(yy%2);xx<16;xx+=2){const d=x.getImageData(xx,yy,1,1).data;if(d[3]>0&&!(d[0]<60&&d[1]<60))x.fillRect(xx,yy,1,1)}return true}}
+ else if(['iron','gold','brick','nether_brick'].includes(k)){m=SP.ingot;pal=RAMP(k==='iron'?'#dcdce2':k==='gold'?'#f8c81e':k==='brick'?'#b4553a':'#4e2228')}
+ else if(k==='crystal'){m=SP.gem;pal=RAMP('#4fe3ea')}else if(k==='emerald'){m=SP.emerald;pal=RAMP('#22c35a')}
+ else if(k==='raw_iron'||k==='raw_gold'){m=SP.raw;pal=RAMP(k==='raw_iron'?'#d0a585':'#e8b428')}
+ else if(k==='iron_nugget'||k==='gold_nugget'){m=SP.nugget;pal=RAMP(k==='iron_nugget'?'#d8d8de':'#f8c81e')}
+ else if(k==='coal'){m=SP.lump;pal={o:'#0e0c14',d:'#1f1f26',m:'#34343e',l:'#4a4a56'}}
+ else if(k==='flint'){m=SP.flint;pal=RAMP('#4a4a52')}else if(k==='lapis'){m=SP.lapis;pal=RAMP('#2850c8')}
+ else if(k==='quartz'){m=SP.quartz;pal=RAMP('#e8ddd2')}else if(k==='prismarine_shard'){m=SP.shard;pal=RAMP('#5aa89a')}
+ else if(k==='prismarine_crystals'){m=SP.dust;pal=RAMP('#b8e8d8')}else if(k==='nether_star'){m=SP.star;pal=RAMP('#e8e8f8')}
+ else if(['sugar','glowstone_dust','gunpowder','bone_meal','blaze_powder'].includes(k)){m=SP.dust;pal=RAMP(k==='gunpowder'?'#5c5c62':k==='bone_meal'?'#e8e8f0':k==='sugar'?'#f4f4f8':c)}
+ else if(['snowball','slimeball','jelly','magma_cream','ender_pearl','clay_ball','spider_eye','fermented_eye','chorus_fruit','popped_chorus','ender_eye'].includes(k)){m=SP.ball;pal=RAMP(k==='ender_pearl'?'#1f7a68':k==='ender_eye'?'#3aa86a':k==='slimeball'||k==='jelly'?'#6fd86a':c);spr(x,m,pal);
+   if(k==='ender_eye'){x.fillStyle='#0e2a1a';x.fillRect(6,6,4,5);x.fillStyle='#bff0a8';x.fillRect(6,6,1,1)}
+   else if(k==='spider_eye'||k==='fermented_eye'){x.fillStyle='#1a0a10';x.fillRect(7,7,3,3)}else if(k==='magma_cream'){x.fillStyle='#ffd86a';for(const [a,b] of [[5,6],[9,5],[10,9],[6,10]])x.fillRect(a,b,2,1)}
+   else if(k==='chorus_fruit'||k==='popped_chorus'){x.fillStyle=shade(c,.55);for(const [a,b] of [[5,5],[9,7],[6,9],[10,10]])x.fillRect(a,b,1,1)}return true}
+ else if(k==='ghast_tear'){m=SP.tear;pal=RAMP('#d8ecff')}
+ else if(k==='leather'||k==='rabbit_hide'){m=SP.hide;pal=RAMP(c)}
+ else if(['raw_beef','steak','raw_mutton','cooked_mutton','raw_meat','cooked_meat','rotten_flesh','raw_rabbit','cooked_rabbit'].includes(k)){m=SP.meat;pal=P({...RAMP(c),w:k==='rotten_flesh'?'#5a7a3a':mixC(c,'#ffffff',.65)})}
+ else if(k==='raw_chicken'||k==='cooked_chicken'){m=SP.drum;pal=P({...RAMP(c),w:'#f4ecdc'})}
+ else if(['raw_fish','cooked_fish','raw_salmon','cooked_salmon','clownfish','pufferfish'].includes(k)){if(k==='pufferfish'){m=SP.ball;pal=RAMP('#e8c83a');spr(x,m,pal);x.fillStyle='#5a4a1a';for(const [a,b] of [[3,6],[12,6],[7,2],[7,13],[4,11],[11,11]])x.fillRect(a,b,1,1);x.fillStyle='#111';x.fillRect(5,6,1,1);return true}m=SP.fish;pal=RAMP(c);spr(x,m,pal);if(k==='clownfish'){x.fillStyle='#fff';x.fillRect(6,5,1,7);x.fillRect(10,5,1,7)}x.fillStyle='#111';x.fillRect(12,7,1,1);return true}
+ else if(k==='carrot'||k==='golden_carrot'){m=SP.carrot;pal=P({...RAMP(k==='carrot'?'#f0801a':'#f8c81e'),g:'#3f9a3a'})}
+ else if(['potato','baked_potato','poison_potato'].includes(k)){m=SP.potato;pal=RAMP(c)}
+ else if(k==='beetroot'){m=SP.beet;pal=P({...RAMP('#a8203a'),g:'#3f9a3a'})}
+ else if(['seeds','beet_seeds','pumpkin_seeds','melon_seeds','cocoa','nether_wart'].includes(k)){m=SP.seeds;pal=RAMP(k==='seeds'?'#5fb83a':k==='melon_seeds'?'#2a2a20':c);if(k==='melon_seeds'){pal.l='#5a5a40';pal.m='#2a2a20'}if(k==='cocoa'||k==='nether_wart'){m=SP.nugget;spr(x,m,pal);x.fillStyle=pal.d;x.fillRect(4,9,3,2);x.fillRect(10,4,3,2);return true}}
+ else if(['bowl','mushroom_stew','beet_soup','rabbit_stew'].includes(k)){const b=RAMP('#8a5a2b');m=SP.bowl;pal={...b,c:k==='bowl'?b.d:k==='mushroom_stew'?'#c8a07a':k==='beet_soup'?'#a81a3a':'#a8703a',C:k==='bowl'?b.o:k==='mushroom_stew'?'#9a6a4a':k==='beet_soup'?'#7a1428':'#7a4a20'}}
+ else if(/^(potion|splash)_/.test(k)||k==='glass_bottle'||k==='xp_bottle'){const sp=k.startsWith('splash_');m=sp?SP.splash:SP.bottle;const lc=k==='glass_bottle'?null:k==='xp_bottle'?'#7dff3a':POTC(k);const L=lc?RAMP(lc):null;pal={o:'#2a2a3a',c:'#8a5a2b',g:'#c8e4f4',w:'#ffffff',h:L?L.h:'#e8f6ff',l:L?L.l:'#d8eef8',m:L?L.m:'#c8e4f4',d:L?L.d:'#a8c8dc'};if(!lc){pal.h=pal.l=pal.m=pal.d='rgba(200,228,244,.35)'}}
+ else if(k==='jukebox_disc'||k.startsWith('disc_')){m=SP.disc;pal={o:'#0a0a10',K:'#1c1c24',k:'#2c2c36',L:k==='jukebox_disc'?'#5a5a66':c,h:'#ffffff'}}
+ else if(k.startsWith('dye_')){m=SP.dye;pal=RAMP(c)}
+ else if(['bucket','milk','water_bucket','lava_bucket'].includes(k)){m=SP.bucket;pal={...RAMP('#c9ccd6'),c:k==='bucket'?'#4a4d56':k==='milk'?'#f8f8f8':k==='water_bucket'?'#3478e0':'#ff7a1a'}}
+ else if(k==='map'){m=SP.map;pal={o:'#3a2a1a',p:'#e8dcb8',P:'#c8b890',G:'#5aa84a',b:'#5a8ae0',r:'#c84a3a'}}
+ else if(k==='compass'){m=SP.compass;pal={o:'#1a1a24',g:'#8a8a96',p:'#d8d8e0',P:'#b8b8c4',r:'#e03a3a',b:'#3a3a48'}}
+ else if(k==='clock'){m=SP.clock;pal={o:'#3a2a00',g:'#c89a10',y:'#5ab8f0',b:'#3a3a48'}}
+ else if(k==='name_tag'){m=SP.nametag;pal=P(RAMP('#e8dcb8'))}else if(k==='lead'){m=SP.lead;pal=P({S:'#c8a87a'})}
+ else if(k==='saddle'){m=SP.saddle;pal=P({...RAMP('#8a4a2a'),g:'#9aa0ad'})}else if(k==='minecart'){m=SP.cart;pal={...RAMP('#9a9aa4'),K:'#3a3a44'}}
+ else if(k==='boat'){m=SP.boat;pal=RAMP('#a0703c')}else if(k==='shulker_shell'){m=SP.shell;pal=RAMP(c)}
+ else if(k==='firework'){m=SP.firework;pal=P({...RAMP('#d84a3a'),r:'#ff5a5a',y:'#ffd23f',b:'#5aa8ff'})}
+ else if(k==='end_crystal'){m=SP.crystal;pal={...RAMP('#e8c8ff'),R:'#3a2a4a',r:'#6a4a8a'}}
+ else if(k==='flint_steel'){m=SP.fstee;pal=RAMP('#9a9aa4')}else if(k==='fishing_rod'){m=SP.rod;pal=P({s:'#e6e6ee',c:'#9aa0ad'})}
+ else if(k==='book_quill'){m=SP.quill;pal={o:'#2a1a10',h:'#c88a5a',a:'#8a4a2a',g:'#3a2a1a',w:'#ffffff'}}
+ else if(k==='rabbit_foot'){m=SP.foot;pal=RAMP('#e0c8a0')}else if(k==='ink_sac'){m=SP.inksac;pal=RAMP('#2a2a3a')}
+ else if(k==='blaze_rod'){m=SP.rodb;pal=RAMP('#ffb020')}else if(k==='elytra'){m=SP.elytra;pal=RAMP('#8a8ab8')}
+ else if(k==='apple'||k==='golden_apple'){m=SP.apple;pal=P({...RAMP(k==='apple'?'#d42a2a':'#f8c81e'),g:'#4aa845',S:'#6b4423'})}
+ else if(k==='cookie'){m=SP.cookie;pal={...RAMP('#c8864a'),D:'#4a2a14'}}else if(k==='pumpkin_pie'){m=SP.pie;pal={o:'#4a2a10',p:'#f0a040',P:'#d8802a',C:'#e8c078',c:'#c8984a'}}
+ else if(k==='glistering_melon'){m=SP.melon;pal={o:'#3a2a00',G:'#3f9a3a',g:'#8ad86a',h:'#ffe060',l:'#ffd23f',m:'#e8b020',k:'#fff8c0'}}
+ if(!m)return false;spr(x,m,pal);return true}
+// ---- 모양 블록(반 블록·계단·버튼·감압판·울타리…)은 진짜 모양대로 입체로 ----
+const ICON_BOXES={button:[[.1875,.25,.3125,.8125,.75,.6875]],plate:[[0,0,0,1,.125,1]],carpet:[[0,0,0,1,.0625,1]],trapdoor:[[0,0,0,1,.1875,1]],stairs:[[0,0,0,1,.5,1],[0,.5,0,1,1,.5]],slab:[[0,0,0,1,.5,1]],
+ fence:[[.0625,0,.375,.3125,1,.625],[.6875,0,.375,.9375,1,.625],[.3125,.375,.4375,.6875,.5625,.5625],[.3125,.75,.4375,.6875,.9375,.5625]],
+ wall:[[0,0,.3125,1,.8125,.6875],[.25,0,.25,.75,1,.75]],gate:[[0,0,.4375,.125,1,.5625],[.875,0,.4375,1,1,.5625],[.125,.375,.4375,.875,.5625,.5625],[.125,.75,.4375,.875,.9375,.5625]],
+ bed:[[0,0,0,1,.5625,1]],farm:[[0,0,0,1,.9375,1]],cactus:[[.0625,0,.0625,.9375,1,.9375]],pot:[[.25,0,.25,.75,.5,.75]],eframe:[[0,0,0,1,.8125,1]],lamp:null};
+const FLAT_SHAPES=new Set(['door','pane','ladder','panel','banner','lever','portal']);
+function isoBoxes(x,boxes,d){const ex=[15/16,7.5/16],ez=[-15/16,7.5/16],P=(X,Y,Z)=>[16+(X-Z)*15,16+(X+Z)*7.5-Y*15];
+ const tile=t=>[(t%AT)*16,Math.floor(t/AT)*16];x.imageSmoothingEnabled=false;
+ const face=(t,M,sx,sy,sw,sh,dk)=>{x.save();x.setTransform(...M);const [tx,ty]=tile(t);x.drawImage(atlasCv,tx+sx,ty+sy,sw,sh,sx-.03,sy-.03,sw+.06,sh+.06);if(dk){x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(0,0,0,${dk})`;x.fillRect(sx,sy,sw,sh)}x.restore()};
+ const bs=[...boxes].sort((a,b)=>(a[0]+a[3]+a[2]+a[5])-(b[0]+b[3]+b[2]+b[5])||a[1]-b[1]);
+ for(const [x0,y0,z0,x1,y1,z1] of bs){const T=d.t,Sd=d.s;
+  {const o=P(0,y1,0);face(T,[ex[0],ex[1],ez[0],ez[1],o[0],o[1]],x0*16,z0*16,(x1-x0)*16,(z1-z0)*16,0)}
+  {const o=P(0,1,z1);face(Sd,[ex[0],ex[1],0,15/16,o[0],o[1]],x0*16,(1-y1)*16,(x1-x0)*16,(y1-y0)*16,.18)}
+  {const o=P(x1,1,1);face(Sd,[-ez[0],-ez[1],0,15/16,o[0],o[1]],(1-z1)*16,(1-y1)*16,(z1-z0)*16,(y1-y0)*16,.36)}}}
+
 function icon(k){if(icons[k])return icons[k];const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');const it=ITEM[k];
  if(it.b&&BD[it.b]&&!BD[it.b].shape&&!BD[it.b].fluid&&!BD[it.b].crop&&!CROSS.has(it.b)){const d=BD[it.b];c.width=c.height=32;x.imageSmoothingEnabled=false;const T=(t,a,b2,cc,dd,e,f,dk)=>{x.setTransform(a,b2,cc,dd,e,f);x.drawImage(atlasCv,(t%AT)*16,Math.floor(t/AT)*16,16,16,-.02,-.02,16.06,16.06);if(dk){x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(0,0,0,${dk})`;x.fillRect(0,0,16,16);x.globalCompositeOperation='source-over'}};
   T(d.s,15/16,7.5/16,0,15/16,1,8.5,.18);T(d.s,15/16,-7.5/16,0,15/16,16,16,.36);T(d.t,15/16,-7.5/16,15/16,7.5/16,1,8.5,0);x.setTransform(1,0,0,1,0,0)}
+ else if(it.b&&BD[it.b]&&BD[it.b].shape&&!FLAT_SHAPES.has(BD[it.b].shape)&&!CROSS.has(it.b)&&(ICON_BOXES[BD[it.b].shape]||!BD[it.b].rs)){const d=BD[it.b];let bx=ICON_BOXES[d.shape];if(!bx){try{bx=shapeBoxes(it.b,-99999,0,-99999,false)}catch(e){bx=null}}if(!bx||!bx.length)bx=[[0,0,0,1,1,1]];c.width=c.height=32;isoBoxes(x,bx,d)}
  else if(it.b){const t=BD[it.b].s;x.drawImage(atlasCv,(t%AT)*16,Math.floor(t/AT)*16,16,16,0,0,16,16)}
+ else if(itemSprite(k,x,it)){}
  else if(k.startsWith('axe')){x.fillStyle='#7a4a24';for(let i=0;i<10;i++)x.fillRect(4+i,13-i,2,2);x.fillStyle=it.c;x.fillRect(9,1,5,6);x.fillRect(8,2,2,5);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(9,6,5,1)}
  else if(k.startsWith('shovel')){x.fillStyle='#7a4a24';for(let i=0;i<9;i++)x.fillRect(3+i,13-i,2,2);x.fillStyle=it.c;x.fillRect(10,1,5,5);x.fillRect(11,5,3,2)}
  else if(k==='shears'){x.fillStyle=it.c;for(let i=0;i<9;i++){x.fillRect(3+i,3+i,2,2);x.fillRect(12-i,3+i,2,2)}x.fillStyle='#ff5a5a';x.fillRect(1,11,4,4);x.fillRect(11,11,4,4)}
@@ -6926,7 +7061,7 @@ function wire(){if(wired)return;wired=true;
  addEventListener('keydown',e=>{if(!running||G.paused)return;const k=e.key.toLowerCase();if(k>='1'&&k<='9')S.sel=+k-1;if(k==='v')$('obView').click();if(k==='e')openBag();if(k==='q'&&!S.dead){const q=S.slots[S.sel];if(q){throwOut(q,1);q.n--;if(q.n<=0)S.slots[S.sel]=null;S.invV++}}if(k==='r')S.run=!S.run;if(k==='escape'){e.stopImmediatePropagation();$('obExit').click()}},true);
  addEventListener('resize',()=>{if(running)resize()})}
 G.on('enterGame',id=>{if(id==='oneblock')openLobby()});
-return{get slots(){return S&&S.slots},get grid(){return S&&S.grid},moveTo,openInv,result:()=>S&&result(),fillRecipe:i=>fillRecipe(RCP[i]),RCP,takeResultToBag,moveSlot,cnt,mineTime,heldTier,nearTable,proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,save,openServer,get running(){return running},mineDone,renderInv:()=>renderInv(),dbg:{tameUse,openTrade,switchDim,tryLightPortal,useEyeOnFrame,checkWither,glideStep,cmpLevel,beaconLevel,dispFire,invOf,rsCompute,useJukebox,playNote,applyFx,splashAt,B,BD,WOOD,TAG,ITEM,ed,growTreeT,primeTNT,useShape,flowQ,shapeBoxes,unpackWorld,packWorld,cntT,get world(){return world},hurt:(n,w)=>{S.hurtT=0;hurt(n,w)},newMob,hitMob,edit,die,reborn,growTree,xpLevel,armorDef,snapshot,spawnDrop,useBed,trySpawn,get mobs(){return mobList()}}}})();
+return{get slots(){return S&&S.slots},get grid(){return S&&S.grid},moveTo,openInv,result:()=>S&&result(),fillRecipe:i=>fillRecipe(RCP[i]),RCP,takeResultToBag,moveSlot,cnt,mineTime,heldTier,nearTable,proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,save,openServer,get running(){return running},mineDone,renderInv:()=>renderInv(),dbg:{icon,CROSS,tameUse,openTrade,switchDim,tryLightPortal,useEyeOnFrame,checkWither,glideStep,cmpLevel,beaconLevel,dispFire,invOf,rsCompute,useJukebox,playNote,applyFx,splashAt,B,BD,WOOD,TAG,ITEM,ed,growTreeT,primeTNT,useShape,flowQ,shapeBoxes,unpackWorld,packWorld,cntT,get world(){return world},hurt:(n,w)=>{S.hurtT=0;hurt(n,w)},newMob,hitMob,edit,die,reborn,growTree,xpLevel,armorDef,snapshot,spawnDrop,useBed,trySpawn,get mobs(){return mobList()}}}})();
 G.OneBlock=OneBlock;
 
 document.querySelectorAll('#topb svg,#bDash svg,#netBar svg').forEach(e=>{e.outerHTML=pxIcon(e.outerHTML,e.closest('#bDash')?18:16)});
