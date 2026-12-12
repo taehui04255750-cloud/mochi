@@ -2938,7 +2938,13 @@ G.on('enterGame',id=>{if(id==='tag')Tag.openLobby()});
 //  발판: 풀밭(보통) · 구름(밟으면 사라져요) · 돌(좌우로 움직여요) · 얼음(미끄러워요) · 스프링(높이 튀어요)
 // =====================================================================
 const Jump=(()=>{
-const JW=360,GRAV=1550,VJ=640,SPRING=930,MOVE=165,FLOORS=64;
+const GRAV=1550,VJ=640,SPRING=930,MOVE=165,BASE_W=360,BASE_F=64;let JW=BASE_W,FLOORS=BASE_F;
+// 관리자 /가로 /세로 : 탑 크기 바꾸기 (바꾼 판은 공식 기록에 안 남아요)
+let CUS={w:null,f:null};try{CUS=JSON.parse(sessionStorage.getItem('mochi_jsize')||'{}')||{}}catch(e){}
+const KX=()=>JW/BASE_W,KW=()=>Math.max(1,JW/BASE_W);
+function mySize(){return(G.soc&&G.soc.me&&G.soc.me.admin&&(CUS.w||CUS.f))?[CUS.w||BASE_W,CUS.f||BASE_F]:null}
+function roomSize(){const m=mySize();if(m)return m;if(S&&S.list)for(const o of S.list)if(o.remote&&o.sz)return o.sz;return null}
+function applySize(z){JW=z?z[0]:BASE_W;FLOORS=z?z[1]:BASE_F}
 const COLS=['#fff4e2','#a9d4ff','#ffb3c4','#b8f0a6'];
 const clean=v=>String(v==null?'':v).replace(/[\u0000-\u001f<>&"']/g,'').slice(0,12);
 let cv,cx,VWj=0,VHj=0,dpr=1,running=false,raf=0,last=0,S=null;
@@ -2949,17 +2955,17 @@ let keysJ={};
 function makeTower(seed){const r=rng(seed),pl=[],floors=[];let y=0,cxm=JW/2;
  pl.push({f:0,x:0,y:0,w:JW,t:'ground',bx:0});floors.push(0);
  for(let k=1;k<=FLOORS;k++){const h=k/FLOORS;const gap=74+h*22+r()*6;y-=gap;floors.push(y);
-  const w=Math.round(88-h*36+r()*22);let nx=cxm+(r()-.5)*2*(70+h*32);nx=Math.max(w/2+12,Math.min(JW-w/2-12,nx));
+  const kx=KX(),kw=KW();const w=Math.round((88-h*36+r()*22)*kw);let nx=cxm+(r()-.5)*2*(70+h*32)*kx;nx=Math.max(w/2+12,Math.min(JW-w/2-12,nx));
   const roll=r();let t='grass';const pm=pl.length&&pl[pl.length-1].t==='move';
   if(k>3){if(roll<.16+h*.1)t='cloud';else if(roll<.3+h*.12&&!pm)t='move';else if(roll<.44+h*.1)t='ice';else if(roll<.5+h*.06&&k%5!==0)t='spring'}
   if(k===FLOORS)t='goal';
   const p={f:k,x:nx-w/2,y,w:t==='goal'?JW:w,t,bx:nx-w/2,amp:0,sp:0,ph:r()*6.3};
   if(t==='goal'){p.x=0;p.bx=0}
-  if(t==='move'){p.amp=Math.min(60,(JW-w-24)/2);p.sp=1.1+r()*.9;p.bx=Math.max(12+p.amp,Math.min(JW-w-12-p.amp,nx-w/2))}
-  if(t==='spring'){p.w=Math.max(56,w-20);p.x=p.bx=Math.max(12,Math.min(JW-p.w-12,nx-p.w/2))}
+  if(t==='move'){p.amp=Math.max(0,Math.min(60*kx,(JW-w-24)/2));p.sp=1.1+r()*.9;p.bx=Math.max(12+p.amp,Math.min(JW-w-12-p.amp,nx-w/2))}
+  if(t==='spring'){p.w=Math.max(Math.round(56*kw),w-Math.round(20*kw));p.x=p.bx=Math.max(12,Math.min(JW-p.w-12,nx-p.w/2))}
   pl.push(p);cxm=nx;
   // 장식용 보조 발판 (밟을 수 있어요)
-  if(k<FLOORS&&r()<.5){const w2=Math.round(52+r()*30);let x2=nx+(r()<.5?-1:1)*(110+r()*60);x2=Math.max(w2/2+12,Math.min(JW-w2/2-12,x2));if(Math.abs(x2-nx)>w2/2+w/2+20)pl.push({f:k,x:x2-w2/2,y:y-(r()<.4?26:0),w:w2,t:'grass',bx:x2-w2/2,deco:1,ph:0,amp:0,sp:0})}}
+  if(k<FLOORS&&r()<.5){const w2=Math.round((52+r()*30)*kw);let x2=nx+(r()<.5?-1:1)*(110+r()*60)*kx;x2=Math.max(w2/2+12,Math.min(JW-w2/2-12,x2));if(Math.abs(x2-nx)>w2/2+w/2+20)pl.push({f:k,x:x2-w2/2,y:y-(r()<.4?26:0),w:w2,t:'grass',bx:x2-w2/2,deco:1,ph:0,amp:0,sp:0})}}
  return{pl,floors,top:y}}
 const platX=(p,t)=>p.t==='move'?p.bx+p.amp*Math.sin(t*p.sp+p.ph):p.x;
 function crumbled(p,t){const c=p.cr;if(c==null)return false;return t>c&&t<c+3.2}
@@ -2972,7 +2978,8 @@ const hasFoes=()=>S.list.some(q=>!q.me&&q.fin==null);
 const FOE_ITEMS=['candy','swap','blizzard'];
 let itemBag=[],forcedIt=null;try{forcedIt=sessionStorage.getItem('mochi_jforce')||null}catch(e){}
 function roomForced(){if(forcedIt)return forcedIt;if(S&&S.list)for(const o of S.list)if(o.remote&&o.fi&&ITEM_NAME[o.fi])return o.fi;return null}
-function pickItem(){{const f=roomForced();if(f)return f}const foes=hasFoes();if(!itemBag.length){itemBag=['banana','chute','candy','swap','rocket','shield','feather','cloud','blizzard','boots'];for(let i=itemBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[itemBag[i],itemBag[j]]=[itemBag[j],itemBag[i]]}}
+function markCustom(){if(!S)return;const why=[];if(JW!==BASE_W)why.push('가로 '+JW);if(FLOORS!==BASE_F)why.push('세로 '+FLOORS+'층');if(roomForced())why.push('아이템 '+ITEM_NAME[roomForced()]);if(why.length){const prev=S.custom?S.custom.split(' · '):[];S.custom=[...new Set([...prev,...why])].join(' · ')}}
+function pickItem(){{const f=roomForced();if(f){markCustom();return f}}const foes=hasFoes();if(!itemBag.length){itemBag=['banana','chute','candy','swap','rocket','shield','feather','cloud','blizzard','boots'];for(let i=itemBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[itemBag[i],itemBag[j]]=[itemBag[j],itemBag[i]]}}
  let it=itemBag.pop();for(let k=0;k<12&&!foes&&FOE_ITEMS.includes(it);k++){if(!itemBag.length)itemBag=['banana','chute','rocket','shield','feather','cloud','boots'];it=itemBag.pop()}return it}
 const ITEM_NAME={banana:'바나나',chute:'낙하산',candy:'이상한 사탕',swap:'교환',rocket:'로켓',shield:'보호막',feather:'깃털',cloud:'구름 발판',blizzard:'눈보라',boots:'스프링 신발'};
 function newState(seed,list){const tw=makeTower(seed);return{seed,tw,boxes:makeBoxes(tw),got:{},bananas:[],clouds:[],list,t:-3.5,st:0,res:false,banner:null,me:list.find(q=>q.me),fx:[],finCount:0,start:0}}
@@ -2980,12 +2987,12 @@ const gt=()=>S.st?(Date.now()-S.st)/1000:S.t;
 function jumpIn(){return keysJ['w']||keysJ['arrowup']||keysJ[' ']||jbtn}
 let jbtn=false;
 function stepQ(q,dt,t){if(q.fin!=null){q.vx*=.9;q.walk=false;return}
- q.slip=Math.max(0,q.slip-dt);q.stun=Math.max(0,q.stun-dt);q.shield=Math.max(0,q.shield-dt);q.feather=Math.max(0,q.feather-dt);q.boots=Math.max(0,q.boots-dt);q.noCut=Math.max(0,q.noCut-dt);if(q.feather<=0)q.airJ=0;
+ q.slip=Math.max(0,q.slip-dt);q.stun=Math.max(0,q.stun-dt);q.shield=Math.max(0,q.shield-dt);q.feather=Math.max(0,q.feather-dt);q.boots=Math.max(0,q.boots-dt);if(q.boots<=0)q.bootsN=0;q.noCut=Math.max(0,q.noCut-dt);if(q.feather<=0)q.airJ=0;
  let ix=((keysJ['d']||keysJ['arrowright']?1:0)-(keysJ['a']||keysJ['arrowleft']?1:0))+(Math.abs(joy.x)>.15?joy.x:0);ix=Math.max(-1,Math.min(1,ix));if(q.stun>0)ix=0;
  const want=q.stun>0||q.slip>0?false:jumpIn();if(want&&!q.hold)q.buf=.13;q.hold=want;q.buf=Math.max(0,q.buf-dt);q.coy=Math.max(0,q.coy-dt);
- const ice=q.pl&&q.pl.t==='ice'&&q.on;let acc=ice?420:(q.on?2600:1500);if(q.slip>0)acc=70;if(q.stun>0)acc=900;if(q.chute&&!q.on)acc=2100;const tgt=ix*MOVE*(q.chute&&!q.on?1.25:1);
+ const ice=q.pl&&q.pl.t==='ice'&&q.on;let acc=ice?420:(q.on?2600:1500);if(q.slip>0)acc=70;if(q.stun>0)acc=900;if(q.chute&&!q.on)acc=2100;const tgt=ix*MOVE*KW()*(q.chute&&!q.on?1.25:1);
  if(Math.abs(tgt-q.vx)<acc*dt)q.vx=tgt;else q.vx+=Math.sign(tgt-q.vx)*acc*dt;if(ix!==0)q.face=ix>0?1:-1;
- if(q.buf>0&&(q.on||q.coy>0)){q.vy=-VJ*(q.boots>0?1.32:1);q.on=false;q.coy=0;q.buf=0;q.pl=null;S.fx.push({k:'puff',x:q.x,y:q.y,t:0});if(q.boots>0)S.fx.push({k:'txt',x:q.x,y:q.y-40,s:'뿅!',t:0})}
+ if(q.buf>0&&(q.on||q.coy>0)){q.vy=-VJ*(q.boots>0?1+.32*Math.max(1,q.bootsN||1):1);q.on=false;q.coy=0;q.buf=0;q.pl=null;S.fx.push({k:'puff',x:q.x,y:q.y,t:0});if(q.boots>0)S.fx.push({k:'txt',x:q.x,y:q.y-40,s:(q.bootsN||1)>1?`뿅×${q.bootsN}!`:'뿅!',t:0})}
  else if(q.buf>0&&q.airJ>0&&!q.on){q.vy=-VJ*.92;q.airJ--;q.buf=0;S.fx.push({k:'feath',x:q.x,y:q.y,t:0})}
  if(!want&&q.vy<-260&&q.noCut<=0)q.vy*=Math.pow(.02,dt);  // 짧게 누르면 낮은 점프
  const py=q.y;q.vy+=GRAV*dt;q.vy=Math.min(q.vy,900);
@@ -3029,7 +3036,7 @@ function useItem(){const q=S&&S.me;if(!running||!q||gt()<0||q.fin!=null)return;
  else if(it==='rocket'){q.vy=-1180;q.on=false;q.pl=null;q.noCut=.7;q.slip=0;say('로켓 발사!')}
  else if(it==='shield'){q.shield=8;say('보호막 8초!')}
  else if(it==='feather'){q.feather=10;q.airJ=3;say('깃털: 공중 점프 3번!')}
- else if(it==='boots'){q.boots=10;say('스프링 신발 10초!')}
+ else if(it==='boots'){q.bootsN=q.boots>0?Math.min(6,(q.bootsN||1)+1):1;q.boots=10;say(q.bootsN>1?`스프링 신발 ×${q.bootsN}! 더 높이 (10초)`:'스프링 신발 10초!')}
  else if(it==='cloud'){const w=74,c={id:q.id+':c'+(++MPJ.cSeq),x:Math.max(8,Math.min(JW-w-8,q.x-w/2)),y:Math.round(q.y+(q.on?0:6)),w,t:'magic',f:-1,ph:0,amp:0,sp:0,ts:gt(),by:q.id};c.bx=c.x;
   if(q.on){q.vy=-VJ;q.on=false;q.pl=null;c.y=Math.round(q.y-84)}S.clouds.push(c);MPJ.cl=[...MPJ.cl,c].slice(-3);say('구름 발판!')}}
 function fanfare(q){S.banner={a:`골인! ${q.place}등`,b:`기록 ${fmt(q.fin)}`,t:3};for(let i=0;i<40;i++)S.fx.push({k:'conf',x:q.x+(Math.random()-.5)*200,y:q.y-100-Math.random()*150,vx:(Math.random()-.5)*60,vy:30+Math.random()*80,c:COLS[i%4],t:0})}
@@ -3120,8 +3127,9 @@ function step(dt){const t=gt();if(!S.st)S.t+=dt;if(S.banner){S.banner.t-=dt;if(S
  for(const q of S.list){if(q.remote){if(q.tx!=null){const k=Math.min(1,dt*10);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;q.maxH=Math.max(q.maxH,-q.ty)}continue}stepQ(q,dt,t)}
  if(!S.res){const all=S.list.length>0&&S.list.every(q=>q.fin!=null);if(S.spec){if(all){S.res=true;setTimeout(results,1500)}return}const mine=S.me.fin!=null;if(!MPJ.on?mine:all||(mine&&t-S.me.fin>20)){S.res=true;setTimeout(results,mine?1800:0)}}}
 function results(){if(!running)return;const list=rankList();const me=S.me;let extra='';
- if(S.spec){openPanel('jtres','점프 타워 결과 (관전)',`<div class="rcres">${list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)} <span style="float:right">${q.fin!=null?fmt(q.fin):Math.floor(q.maxH/10)+'m'}</span></div>`).join('')}</div><div class="btns"><button class="pb main" id="jtBack">광장으로</button></div>`,p=>{p.querySelector('#jtBack').onclick=()=>{closePanel();stop()}});return}if(me.fin!=null&&G.rec)G.rec('jump',me.fin);if(G.earn&&(me.fin!=null||list.length>1))G.earn('jump',list.indexOf(me)+1,list.length);
- if(!MPJ.on&&me.fin!=null){const b=bestTime();if(!b||me.fin<b){saveBest(me.fin);extra=b?`<p class="txt" style="color:#ffd23f">새 기록! (이전 ${fmt(b)})</p>`:'<p class="txt" style="color:#ffd23f">첫 기록이에요!</p>'}else extra=`<p class="txt">내 기록 ${fmt(b)}</p>`}
+ if(S.spec){openPanel('jtres','점프 타워 결과 (관전)',`<div class="rcres">${list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)} <span style="float:right">${q.fin!=null?fmt(q.fin):Math.floor(q.maxH/10)+'m'}</span></div>`).join('')}</div><div class="btns"><button class="pb main" id="jtBack">광장으로</button></div>`,p=>{p.querySelector('#jtBack').onclick=()=>{closePanel();stop()}});return}if(me.fin!=null&&G.rec&&!S.custom)G.rec('jump',me.fin);if(G.earn&&(me.fin!=null||list.length>1))G.earn('jump',list.indexOf(me)+1,list.length);
+ if(S.custom)extra=`<p class="txt" style="color:#ffb3c4">관리자 명령어(${S.custom})를 쓴 판이라 공식 기록에 저장되지 않아요</p>`;
+ else if(!MPJ.on&&me.fin!=null){const b=bestTime();if(!b||me.fin<b){saveBest(me.fin);extra=b?`<p class="txt" style="color:#ffd23f">새 기록! (이전 ${fmt(b)})</p>`:'<p class="txt" style="color:#ffd23f">첫 기록이에요!</p>'}else extra=`<p class="txt">내 기록 ${fmt(b)}</p>`}
  const rows=list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)}${q.me?' (나)':''} <span style="float:right">${q.fin!=null?fmt(q.fin):Math.floor(q.maxH/10)+'m'}</span></div>`).join('');
  openPanel('jtres','점프 타워 결과',`${extra}<div class="rcres">${rows}</div><div class="btns">${MPJ.on?'':'<button class="pb main" id="jtAgain">다시 도전</button>'}<button class="pb${MPJ.on?' main':''}" id="jtBack">광장으로</button></div>`,
   p=>{const a=p.querySelector('#jtAgain');if(a)a.onclick=()=>{closePanel();stop(true);start()};p.querySelector('#jtBack').onclick=()=>{closePanel();stop()}})}
@@ -3138,16 +3146,16 @@ function mpPeer(p){const s=p.presence||{},a=s.jt;if(!a)return;let q=MPJ.peers.ge
  q.name=clean(s.n)||'모찌';if(Array.isArray(a.p)){q.tx=a.p[0];q.ty=a.p[1];q.face=a.p[2]||1;q.walk=!!a.w;if(q.x==null||q.y===0&&q.tx!=null&&Math.abs(q.ty)>200){q.x=q.tx;q.y=q.ty}}
  if(a.f!=null&&q.fin==null){q.fin=+a.f;S.finCount++;q.place=S.finCount}
  if(Array.isArray(a.bn)){for(const b of a.bn){if(!Array.isArray(b))continue;q.bseen=q.bseen||new Set();if(q.bseen.has(b[0]))continue;q.bseen.add(b[0]);if(q.bnInit)S.bananas.push({id:b[0],x:+b[1]||0,y:+b[2]||0,by:q.id,ts:gt()})}}
- q.fi=typeof a.fi==='string'&&ITEM_NAME[a.fi]?a.fi:null; q.bnInit=1;const fl=a.s|0;q.chute=!!(fl&1);q.shield=fl&2?1:0;q.feather=fl&4?1:0;q.boots=fl&8?1:0;if(fl&16&&Math.random()<.6)S.fx.push({k:'fire',x:q.x,y:q.y+4,t:0});
+ q.fi=typeof a.fi==='string'&&ITEM_NAME[a.fi]?a.fi:null;q.sz=Array.isArray(a.sz)&&a.sz.length===2?[Math.max(200,Math.min(1200,a.sz[0]|0)),Math.max(10,Math.min(500,a.sz[1]|0))]:null;if(q.sz&&!mySize()&&S.t<0&&(q.sz[0]!==JW||q.sz[1]!==FLOORS)){applySize(q.sz);S.tw=makeTower(S.seed);S.boxes=makeBoxes(S.tw);markCustom()} q.bnInit=1;const fl=a.s|0;q.chute=!!(fl&1);q.shield=fl&2?1:0;q.feather=fl&4?1:0;q.boots=fl&8?1:0;if(fl&16&&Math.random()<.6)S.fx.push({k:'fire',x:q.x,y:q.y+4,t:0});
  if(Array.isArray(a.cl)){q.clseen=q.clseen||new Set();for(const c of a.cl){if(!Array.isArray(c)||q.clseen.has(c[0]))continue;q.clseen.add(c[0]);if(q.clInit)S.clouds.push({id:c[0],x:+c[1]||0,bx:+c[1]||0,y:+c[2]||0,w:74,t:'magic',f:-1,ph:0,amp:0,sp:0,ts:gt(),by:q.id})}}q.clInit=1;
  if(q.cdSeq==null){q.cdSeq=Array.isArray(a.cd)?a.cd[0]:0;q.swSeq=Array.isArray(a.sw)?a.sw[0]:0}
  if(Array.isArray(a.cd)){if(a.cd[0]!==q.cdSeq){q.cdSeq=a.cd[0];const m=S.me;if((a.cd[1]===m.id||a.cd[1]==='*')&&m.fin==null){if(a.cd[1]==='*')S.fx.push({k:'snow',x:q.x,y:q.y,t:0});else S.fx.push({k:'beam',x:q.x,y:q.y-14,x2:m.x,y2:m.y-14,t:0});if(m.shield>0)S.fx.push({k:'txt',x:m.x,y:m.y-50,s:'보호막!',t:0});else{m.stun=a.cd[1]==='*'?1.3:1;S.fx.push({k:'txt',x:m.x,y:m.y-50,s:a.cd[1]==='*'?'꽁꽁!':'기절!',t:0})}}}}
  if(Array.isArray(a.sw)){if(a.sw[0]!==q.swSeq){q.swSeq=a.sw[0];const m=S.me;if(a.sw[1]===m.id&&m.fin==null&&!(m.shield>0)){S.fx.push({k:'flash',x:m.x,y:m.y,t:0});m.x=+a.sw[2]||m.x;m.y=+a.sw[3]||m.y;m.vx=0;m.vy=0;m.on=false;m.pl=null;m.maxH=Math.max(m.maxH,+a.sw[4]||0);S.fx.push({k:'flash',x:m.x,y:m.y,t:0});S.fx.push({k:'txt',x:m.x,y:m.y-50,s:'교환!',t:0})}}}
- if(!MPJ.host&&p.peer===MPJ.hostPeer&&a.st&&!S.st){S.st=+a.st;if(a.sd&&a.sd!==S.seed){S.seed=a.sd;S.tw=makeTower(a.sd)}}}
+ if(!MPJ.host&&p.peer===MPJ.hostPeer&&a.st&&!S.st){S.st=+a.st;if(a.sd&&a.sd!==S.seed){S.seed=a.sd;S.tw=makeTower(a.sd);S.boxes=makeBoxes(S.tw)}}}
 function mpTick(dt){if(!MPJ.on||S.spec)return;MPJ.sendT-=dt;if(MPJ.sendT>0)return;MPJ.sendT=.1;const q=S.me;
  const jt={p:[Math.round(q.x),Math.round(q.y),q.face],w:q.walk?1:0};if(q.fin!=null)jt.f=Math.round(q.fin*100)/100;if(MPJ.host){jt.st=S.st;jt.sd=S.seed}
  if(MPJ.bn.length)jt.bn=MPJ.bn.map(b=>[b.id,Math.round(b.x),Math.round(b.y)]);if(MPJ.cd)jt.cd=MPJ.cd;if(MPJ.sw)jt.sw=MPJ.sw;jt.s=(q.chute?1:0)|(q.shield>0?2:0)|(q.feather>0?4:0)|(q.boots>0?8:0)|(q.noCut>0?16:0);if(MPJ.cl.length)jt.cl=MPJ.cl.filter(c=>gt()-c.ts<7).map(c=>[c.id,Math.round(c.x),Math.round(c.y)]);
- if(forcedIt&&G.soc&&G.soc.me&&G.soc.me.admin)jt.fi=forcedIt;MPJ.room.presence({n:G.settings.nick||'모찌',jt}).catch(()=>{})}
+ if(forcedIt&&G.soc&&G.soc.me&&G.soc.me.admin)jt.fi=forcedIt;{const z=mySize();if(z)jt.sz=z}MPJ.room.presence({n:G.settings.nick||'모찌',jt}).catch(()=>{})}
 const LB={mode:null,timer:0,code:''};
 const lobbyOn=()=>!!(NET.room&&NET.on&&!G.guest&&typeof NET.room.join==='function'&&typeof NET.room.peers==='function');
 const lobbyMe=()=>{const m=NET.room.peers().find(p=>p.isMe&&p.sameTab);return m?m.peer:''};
@@ -3177,9 +3185,9 @@ function joinWait(hostPeer){lobbyStop();LB.mode='join';lobbySet({j:hostPeer,t:Da
    LB.mode='going';NET.room.join(String(c.go)).then(room=>{lobbyStop();closePanel();start({host:false,room,hostPeer,me,mem:[hostPeer,...c.m],name:String(c.go)})}).catch(()=>{toast('방에 들어가지 못했어요');lobbyStop();closePanel()})}},400)}
 
 // ---------------- 시작 · 끝 ----------------
-function start(mp){cv=$('jtCv');cx=cv.getContext('2d');const nick=G.settings.nick||'모찌';const seed=mp?(mp.host?(Math.random()*1e9|0):0):(Math.random()*1e9|0);
+function start(mp){applySize(mySize());cv=$('jtCv');cx=cv.getContext('2d');const nick=G.settings.nick||'모찌';const seed=mp?(mp.host?(Math.random()*1e9|0):0):(Math.random()*1e9|0);
  const spec=!!(mp&&mp.spec),li=mp&&Array.isArray(mp.mem)?Math.max(0,mp.mem.indexOf(mp.me))%4:0;const meQ=mk({id:mp?mp.me:'me',name:nick,body:P.body||COLS[0],me:!spec,x:JW/2-60+li*40,y:0});const list=spec?[]:[meQ];
- S=newState(seed,list);S.spec=spec;if(spec){S.me=meQ;meQ.spec=true}G.playing=mp&&!spec&&mp.name?{g:'jump',r:String(mp.name).slice(0,40),m:mp.mem.slice(0,8),h:mp.hostPeer}:null;$('jump').classList.toggle('spec',spec);mpSetup(mp);if(mp&&mp.host)S.st=Date.now()+5000;if(mp&&!mp.host)S.t=-99;
+ S=newState(seed,list);S.custom='';markCustom();S.spec=spec;if(spec){S.me=meQ;meQ.spec=true}G.playing=mp&&!spec&&mp.name?{g:'jump',r:String(mp.name).slice(0,40),m:mp.mem.slice(0,8),h:mp.hostPeer}:null;$('jump').classList.toggle('spec',spec);mpSetup(mp);if(mp&&mp.host)S.st=Date.now()+5000;if(mp&&!mp.host)S.t=-99;
  itemBag=[];MPJ.bn=[];MPJ.cl=[];MPJ.cSeq=0;MPJ.cd=null;MPJ.sw=null;MPJ.bSeq=0;MPJ.cdSeq=0;MPJ.swSeq=0;keysJ={};jbtn=false;$('app').classList.add('injump');$('jump').style.display='block';resize();G.scene='jump';running=true;last=performance.now();raf=requestAnimationFrame(loop);
  if(!mp)setTimeout(()=>{if(running)toast('점프(Space)는 길게 누르면 더 높이! 아이템은 E키 · 버튼')},200)}
 function stop(restart){G.playing=null;if(MPJ.on){try{MPJ.unsub&&MPJ.unsub()}catch(e){}MPJ.room&&MPJ.room.leave().catch(()=>{});MPJ.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
@@ -3193,7 +3201,8 @@ const jb=$('jtJump');jb.addEventListener('pointerdown',e=>{e.preventDefault();jb
 addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();keysJ[k]=true;if(k===' '||k==='arrowup'||k==='arrowdown')e.preventDefault();if((k==='e'||k==='k'||k==='shift')&&!e.repeat)useItem()});
 addEventListener('keyup',e=>{keysJ[e.key.toLowerCase()]=false});
 function force(id){forcedIt=id&&ITEM_NAME[id]?id:null;itemBag=[];try{if(forcedIt)sessionStorage.setItem('mochi_jforce',forcedIt);else sessionStorage.removeItem('mochi_jforce')}catch(e){}}
-return{start,stop,openLobby,step,boxPos,force,ITEM_NAME,get state(){return S},get running(){return running},get MP(){return MPJ},makeTower,JW,VJ,GRAV,MOVE,SPRING,FLOORS}})();
+function setSize(w,f){if(w!==undefined)CUS.w=w;if(f!==undefined)CUS.f=f;try{sessionStorage.setItem('mochi_jsize',JSON.stringify(CUS))}catch(e){}}
+return{start,stop,openLobby,step,boxPos,force,ITEM_NAME,setSize,get size(){return[JW,FLOORS]},get custom(){return CUS},BASE_W,BASE_F,get state(){return S},get running(){return running},get MP(){return MPJ},makeTower,get JW(){return JW},VJ,GRAV,MOVE,SPRING,get FLOORS(){return FLOORS}}})();
 G.Jump=Jump;
 G.on('enterGame',id=>{if(id==='jump')Jump.openLobby()});
 
@@ -4860,7 +4869,7 @@ function renderBook(){const tb=$('bkTabs'),el=$('bkBody');if(!tb||!el)return;con
      const r=await api('/api/gift',body);walSet(r.wallet);toast(`${to}님에게 ${what}을(를) 보냈어요!`);G.emit('earned',{ev:r.ev||[]})}catch(e){toast({nouser:'그 닉네임을 찾지 못했어요',coins:'코인이 모자라요',daily:'오늘은 코인을 더 보낼 수 없어요 (하루 3000개)',has:'친구가 이미 가지고 있어요',self:'나에게는 보낼 수 없어요',amount:'10~1000코인만 보낼 수 있어요'}[e.code]||'보내지 못했어요')}setTimeout(()=>openBook('gift'),30)}}])};return}}
 
 // ---------------- 관리자 명령어 (채팅에 / 로 시작) ----------------
-const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/로켓 · /구름 발판 …','점프 타워 상자에서 그 아이템만 나오게 (/아이템 으로 목록, /아이템 끝 으로 랜덤)'],['/게임 통계 [일수]','게임별로 들어온 횟수·사람 수 보기 (기본 7일, 적은 순)'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
+const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/가로 숫자','점프 타워 가로 길이 (기본 360, 200~1200 · /가로 기본 으로 되돌리기)'],['/세로 숫자','점프 타워 층 수 (기본 64층, 10~500 · /세로 기본)'],['/로켓 · /구름 발판 …','점프 타워 상자에서 그 아이템만 나오게 (/아이템 으로 목록, /아이템 끝 으로 랜덤)'],['/게임 통계 [일수]','게임별로 들어온 횟수·사람 수 보기 (기본 7일, 적은 순)'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
  ['/경험치 지급 닉네임 500','그 닉네임에게 경험치 보내기 (1~100000)'],['/황금 모찌','광장에 숨은 황금 모찌 찾기 (먼저 찾으면 500코인)'],['/코인 두배 [분]','게임 코인 두 배 이벤트 (기본 30분)'],['/이벤트','이벤트 목록 보기'],['/이벤트 끝','진행 중인 이벤트 끝내기']];
 async function adminRun(body){try{const r=await api('/api/admin',{...sAcc(),...body});addChat('','[관리자] '+(r.msg||'완료'),'sys');toast(r.msg||'완료')}catch(e){const m=typeof e.code==='string'&&/[가-힣]/.test(e.code)?e.code:'명령을 실행하지 못했어요';addChat('','[관리자] '+m,'sys');toast(m)}}
 async function gameStats(days){try{const r=await api('/api/admin',{...sAcc(),cmd:'stats',days});
@@ -4869,6 +4878,13 @@ async function gameStats(days){try{const r=await api('/api/admin',{...sAcc(),cmd
 function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws'){G.needRender('관리자 명령어');return}
  if(!isAdminMe()){toast('/ 명령어는 관리자만 쓸 수 있어요');addChat('','/ 명령어는 관리자만 쓸 수 있어요','sys');return}
  if(/^\/(명령어|도움말|help)$/i.test(s)){showDialog('관리자 명령어',CMDS.map(([c,d])=>`${c}\n   ${d}`).join('\n'),[{label:'확인',main:true}]);return}
+ if(G.Jump&&G.Jump.setSize){const mm=s.match(/^\/(가로|세로)(?: (.+))?$/);if(mm){const J=G.Jump,isW=mm[1]==='가로',arg=(mm[2]||'').trim();
+  if(!arg){toast(`/${mm[1]} 숫자 로 써요 (기본 ${isW?J.BASE_W:J.BASE_F}${isW?'':'층'} · 지금 ${isW?(J.custom.w||J.BASE_W):(J.custom.f||J.BASE_F)})`);return}
+  let v=/^(기본|끝|원래대로)$/.test(arg)?null:parseInt(arg,10);if(v!==null&&!(v>0)){toast('숫자를 써 주세요');return}
+  if(v!==null){const lo=isW?200:10,hi=isW?1200:500;if(v<lo||v>hi){toast(`${mm[1]}는 ${lo}~${hi} 사이로 정해요`);return}if(isW&&v===J.BASE_W||!isW&&v===J.BASE_F)v=null}
+  if(isW)J.setSize(v,undefined);else J.setSize(undefined,v);
+  const msg=v===null?`점프 타워 ${mm[1]}를 기본으로 되돌렸어요`:isW?`점프 타워 가로를 ${v}로 바꿨어요 (기본 ${J.BASE_W}) · 발판 사이 거리도 같이 바뀌어요`:`점프 타워를 ${v}층으로 바꿨어요 (기본 ${J.BASE_F}층)`;
+  toast(msg+(v!==null?' · 이 판은 공식 기록에 안 남아요':''));addChat('','[관리자] '+msg,'sys');return}}
  if(G.Jump&&G.Jump.ITEM_NAME){const IN=G.Jump.ITEM_NAME,key=s.slice(1).replace(/\s/g,'');
   if(/^(아이템|점프아이템)$/.test(key)){showDialog('점프 타워 아이템 명령어',Object.values(IN).map(n=>'/'+n).join('\n')+'\n\n/아이템 끝 (다시 랜덤으로)\n\n고르면 이 방의 상자에서 그 아이템만 나와요.',[{label:'확인',main:true}]);return}
   if(/^(아이템끝|랜덤|아이템랜덤)$/.test(key)){G.Jump.force(null);toast('점프 타워 상자가 다시 랜덤으로 나와요');addChat('','[관리자] 점프 타워 아이템: 랜덤','sys');return}
