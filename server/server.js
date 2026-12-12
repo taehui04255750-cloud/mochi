@@ -341,9 +341,17 @@ function api(req, res, p, u) {
     if (p === '/api/event/gold') { const e = EV.cur; if (!e || e.k !== 'gold' || Date.now() < e.st) { json(res, 400, { error: 'none' }); return; }
       endEvent(true); x.coins = Math.min(1e7, (x.coins || 0) + GOLD_COIN); markDirty(); sysAll({ k: 'gold', nick: x.nick, c: GOLD_COIN }); json(res, 200, { ok: true, c: GOLD_COIN, wallet: wallet(x) }); return; }
     if (p === '/api/admin') { if (!isAdmin(id)) { json(res, 403, { error: '관리자만 쓸 수 있어요' }); return; } adminCmd(id, x, d, res); return; }
+    if (p === '/api/ghost/save') { const k = String(d.k || ''), t = +d.t, pts = d.p;
+      if (!/^[a-z0-9_]{1,40}$/.test(k) || !(t > 3 && t < 3600) || !Array.isArray(pts) || pts.length < 6 || pts.length > 40000 || !pts.every(q => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite))) { json(res, 400, { error: 'bad' }); return; }
+      x.gh = x.gh || {}; const old = x.gh[k]; if (old && old.t <= t) { json(res, 200, { ok: false, t: old.t }); return; }
+      x.gh[k] = { t: Math.round(t * 1000) / 1000, p: pts.map(q => q.map(v => Math.round(v))), kt: cleanStr(d.kt, 20), dc: (() => { try { const z = JSON.stringify(d.dc || null); return z.length <= 300 ? JSON.parse(z) : null; } catch (e) { return null; } })(), at: Date.now() };
+      const ks = Object.keys(x.gh); if (ks.length > 30) { ks.sort((a, b) => x.gh[a].at - x.gh[b].at); for (const z of ks.slice(0, ks.length - 30)) delete x.gh[z]; }
+      markDirty(); json(res, 200, { ok: true, t: x.gh[k].t }); return; }
+    if (p === '/api/ghost/times') { const o = {}; for (const [k, v] of Object.entries(x.gh || {})) o[k] = v.t; json(res, 200, o); return; }
+    if (p === '/api/ghost/get') { const g = (x.gh || {})[String(d.k || '')]; json(res, 200, g ? { t: g.t, p: g.p, k: g.kt, d: g.dc } : null); return; }
     if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; json(res, 200, out); return; }
     json(res, 404, { error: 'no' });
-  }, p === '/api/world/save' ? 600000 : 4000);
+  }, p === '/api/world/save' ? 600000 : p === '/api/ghost/save' ? 900000 : 4000);
 }
 // 친구에게 알려 주기 쉬운 숫자 4자리 서버 코드
 function shortCode(code) { const w = DB.worlds[code]; if (!w) return ''; if (w.s) return w.s;
