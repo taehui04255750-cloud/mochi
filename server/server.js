@@ -66,6 +66,7 @@ function setRec(id, g, v, x) {
   const dir = GAMES[g]; v = Math.round(+v * 100) / 100;
   if (!dir || !isFinite(v) || v < 0 || v > 1e7) return false;
   const R = DB.rec[g] || (DB.rec[g] = {}), old = R[id];
+  { const dl = DB.users[id] && DB.users[id].recDel && DB.users[id].recDel[g]; if (dl && Math.abs(dl.v - v) < .005) return false; }
   if (old && (dir > 0 ? v <= old.v : v >= old.v)) return false;
   R[id] = { v, x: cleanStr(x, 30), t: Date.now() }; markDirty(); return true;
 }
@@ -221,6 +222,14 @@ function adminCmd(id, u, d, res) {
   if (cmd === 'give') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
     if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 1000000)) { json(res, 400, { error: '코인은 1 ~ 1000000 사이로 써 주세요' }); return; }
     const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }
+  if (cmd === 'delrec') { const g = String(d.g || ''), nick = cleanStr(d.nick, 12).trim(), R = DB.rec[g];
+    if (!GAMES[g] || !R) { json(res, 404, { error: '그 게임 기록이 없어요' }); return; }
+    const uid = Object.keys(R).find(k => DB.users[k] && DB.users[k].nick === nick && (d.v == null || Math.abs(R[k].v - +d.v) < .005));
+    if (!uid) { json(res, 404, { error: '그 기록을 찾지 못했어요 (이미 지워졌을 수 있어요)' }); return; }
+    const v = DB.users[uid], old = R[uid]; delete R[uid]; v.recDel = v.recDel || {}; v.recDel[g] = { t: now, v: old.v };
+    if (/^kart\d+$/.test(g) && v.gh) for (const k of Object.keys(v.gh)) if (k.startsWith(g + '_')) delete v.gh[k];
+    inbox(v, { f: '관리자', k: 'msg', m: `명예의 전당 「${GNAME[g] || g}」 기록(${old.v})이 관리자에 의해 지워졌어요` });
+    markDirty(); json(res, 200, { ok: true, msg: `${nick}님의 기록을 지웠어요` }); return; }
   if (cmd === 'stats') { const days = Math.max(1, Math.min(30, +d.days || 7)), keys = Object.keys(DB.stats).sort().slice(-days), rows = {};
     for (const g of PLAY_GAMES) rows[g] = { n: 0, u: new Set(), fin: 0, ppl: 0 };
     for (const k of keys) for (const [g, v] of Object.entries(DB.stats[k] || {})) if (rows[g]) { rows[g].n += v.n | 0; for (const w of v.u || []) rows[g].u.add(w); }
@@ -368,7 +377,7 @@ function api(req, res, p, u) {
     if (p === '/api/ghost/top') { const k = String(d.k || ''); const L = []; for (const [uid, v] of Object.entries(DB.users)) { const g = v.gh && v.gh[k]; if (g) L.push({ nick: v.nick || '모찌', t: g.t, me: uid === id }); } L.sort((a, b) => a.t - b.t); json(res, 200, L.slice(0, 20)); return; }
     if (p === '/api/ghost/of') { const k = String(d.k || ''), nick = cleanStr(d.nick, 12).trim(); const t = Object.values(DB.users).find(v => v.nick === nick); if (!t) { json(res, 404, { error: 'nouser' }); return; } const g = t.gh && t.gh[k]; if (!g) { json(res, 404, { error: 'noghost' }); return; } json(res, 200, { nick: t.nick, t: g.t, p: g.p, k: g.kt, d: g.dc }); return; }
     if (p === '/api/ghost/get') { const g = (x.gh || {})[String(d.k || '')]; json(res, 200, g ? { t: g.t, p: g.p, k: g.kt, d: g.dc } : null); return; }
-    if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; json(res, 200, out); return; }
+    if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; if (x.recDel) { out._del = {}; for (const [g, z] of Object.entries(x.recDel)) out._del[g] = z.t; } json(res, 200, out); return; }
     json(res, 404, { error: 'no' });
   }, p === '/api/world/save' ? 600000 : p === '/api/ghost/save' ? 900000 : 4000);
 }
