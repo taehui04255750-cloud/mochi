@@ -19,7 +19,8 @@ const MAX_ROOM = 40;            // 방 하나 최대 인원
 // 환경 변수 GH_TOKEN(+GH_REPO)을 넣으면 GitHub 저장소의 data 브랜치에 암호화해서 함께 보관해요.
 const DATA_FILE = path.join(__dirname, 'data.json');
 let DB = { users: {}, rec: {}, worlds: {} };
-try { const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (d && d.users) DB = { users: d.users, rec: d.rec || {}, worlds: d.worlds || {} }; } catch (e) {}
+try { const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (d && d.users) DB = { users: d.users, rec: d.rec || {}, worlds: d.worlds || {}, stats: d.stats || {} }; } catch (e) {}
+DB.stats = DB.stats || {};
 let dbDirty = false, ghDirty = false;
 const markDirty = () => { dbDirty = true; ghDirty = true; };
 setInterval(() => { if (!dbDirty) return; dbDirty = false; fs.writeFile(DATA_FILE, JSON.stringify(DB), () => {}); }, 5000);
@@ -102,6 +103,7 @@ async function ghLoad() {
     for (const [id, u] of Object.entries(d.users || {})) if (!DB.users[id]) DB.users[id] = u;
     for (const [g, R] of Object.entries(d.rec || {})) for (const [id, x] of Object.entries(R)) { const cur = (DB.rec[g] || {})[id]; if (!cur) { (DB.rec[g] || (DB.rec[g] = {}))[id] = x; } else setRec(id, g, x.v, x.x); }
     for (const [c, w] of Object.entries(d.worlds || {})) if (!DB.worlds[c]) DB.worlds[c] = w;
+    for (const [day, G2] of Object.entries(d.stats || {})) { const cur = DB.stats[day] || (DB.stats[day] = {}); for (const [g, v] of Object.entries(G2 || {})) { const c = cur[g] || (cur[g] = { n: 0, u: [] }); c.n += v.n | 0; for (const k of v.u || []) if (!c.u.includes(k) && c.u.length < 2000) c.u.push(k); } }
     for (const u of Object.values(DB.users)) gifts(u); resetAll();
     GH.ready = true; dbDirty = true; console.log('GitHub 보관: 계정 ' + Object.keys(DB.users).length + '개 불러옴');
   } catch (e) { console.log('GitHub 보관 오류', e.message); setTimeout(ghLoad, 60000); }
@@ -160,6 +162,8 @@ const lvBonusOf = L => 200 + (L / 5) * 100;
 function lvBonus(u, out) { const L = lvOf(u.xp || 0).lv; let r = u.lvR | 0, got = 0;
   for (let m = r + 5 - (r % 5); m <= L; m += 5) { const c = lvBonusOf(m); u.coins = Math.min(1e7, (u.coins || 0) + c); r = m; got++; inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `레벨 ${m} 달성 보상` }); if (out) out.push({ k: 'lvb', lv: m, c }); }
   if (got) { u.lvR = r; markDirty(); } }
+const PLAY_GAMES = ['race', 'tag', 'jump', 'curl', 'balloon', 'timestop', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock', 'castle'], PLAY_RL = new Map();
+const PNAME = { race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
 const GNAME = { kart: '모찌 카트', jump: '점프 타워', timestop: '타임 스톱', balloon: '물풍선 전쟁', curl: '모찌 컬링', rhythm: '리듬 게임', castle: '성벽 방어', tag: '술래잡기', draw: '그림 맞히기', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어' };
 const QPOOL = [
   { k: 'play', n: 3, t: '아무 게임이나 3판 하기', c: 60 }, { k: 'play', n: 5, t: '아무 게임이나 5판 하기', c: 100 },
@@ -217,6 +221,13 @@ function adminCmd(id, u, d, res) {
   if (cmd === 'give') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
     if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 1000000)) { json(res, 400, { error: '코인은 1 ~ 1000000 사이로 써 주세요' }); return; }
     const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }
+  if (cmd === 'stats') { const days = Math.max(1, Math.min(30, +d.days || 7)), keys = Object.keys(DB.stats).sort().slice(-days), rows = {};
+    for (const g of PLAY_GAMES) rows[g] = { n: 0, u: new Set(), fin: 0, ppl: 0 };
+    for (const k of keys) for (const [g, v] of Object.entries(DB.stats[k] || {})) if (rows[g]) { rows[g].n += v.n | 0; for (const w of v.u || []) rows[g].u.add(w); }
+    const EG = { race: 'kart' }; for (const u of Object.values(DB.users)) { const st = u.st && u.st.g || {}; for (const g of PLAY_GAMES) { const n = st[EG[g] || g] | 0; if (n) { rows[g].fin += n; rows[g].ppl++; } } }
+    for (const u of Object.values(DB.users)) if (u.worlds && u.worlds.length) rows.oneblock.ppl++;
+    const list = PLAY_GAMES.map(g => ({ g, name: PNAME[g], n: rows[g].n, u: rows[g].u.size, fin: rows[g].fin, ppl: rows[g].ppl })).sort((a, b) => (a.u - b.u) || (a.fin - b.fin));
+    json(res, 200, { ok: true, days, since: keys[0] || null, list, users: Object.keys(DB.users).length, msg: '게임 통계를 불러왔어요' }); return; }
   if (cmd === 'givexp') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n), msg = cleanStr(d.msg, 40).trim(); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
     if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 100000)) { json(res, 400, { error: '경험치는 1 ~ 100000 사이로 써 주세요' }); return; }
     const v = t[1], before = lvOf(v.xp || 0).lv; inbox(v, { f: '관리자', k: 'xp', v: n, m: msg }); addXp(v, n, null); checkAch(v, null); const after = lvOf(v.xp).lv; markDirty(); sysAll({ k: 'inbox', to: v.nick });
@@ -238,6 +249,7 @@ function api(req, res, p, u) {
       json(res, 200, { code: wc, s: shortCode(wc), name: w.name, data: w.data, o: w.o, on: (DB.users[w.o] || {}).nick || '모찌', t: w.t }); return;
     }
     if (p === '/api/sys') { json(res, 200, sysState()); return; }
+
     if (p === '/api/users') {
       const list = Object.values(DB.users).map(x => ({ nick: x.nick, lastSeen: x.lastSeen || 0, lv: lvOf(x.xp || 0).lv })).sort((a, b) => b.lastSeen - a.lastSeen);
       json(res, 200, list.slice(0, Math.min(50, +u.searchParams.get('limit') || 30))); return;
@@ -247,6 +259,11 @@ function api(req, res, p, u) {
   if (req.method !== 'POST') { json(res, 405, { error: 'method' }); return; }
   readBody(req, res, d => {
     if (p.startsWith('/api/world/')) { worldApi(p, d, res); return; }
+    if (p === '/api/play') { const g = String(d.g || ''); if (!PLAY_GAMES.includes(g)) { json(res, 400, { error: 'game' }); return; }
+      const who = (d.id && DB.users[normId(d.id)] && eqHex(String(d.key || ''), DB.users[normId(d.id)].hash)) ? 'u:' + normId(d.id) : 'g:' + crypto.createHash('sha1').update(ip).digest('hex').slice(0, 10);
+      const rk = who + g, nowT = Date.now(); if (nowT - (PLAY_RL.get(rk) || 0) < 15000) { json(res, 200, { ok: false }); return; } PLAY_RL.set(rk, nowT); if (PLAY_RL.size > 5000) PLAY_RL.clear();
+      const day = kstDay(), D = DB.stats[day] || (DB.stats[day] = {}), c = D[g] || (D[g] = { n: 0, u: [] }); c.n++; if (!c.u.includes(who) && c.u.length < 2000) c.u.push(who);
+      const days = Object.keys(DB.stats).sort(); while (days.length > 30) delete DB.stats[days.shift()]; markDirty(); json(res, 200, { ok: true }); return; }
     if (p === '/api/signup') {
       const id = normId(d.id), pw = String(d.pw || ''), nick = cleanStr(d.nick, 10).trim();
       if (!okId(id)) { json(res, 400, { error: 'id' }); return; }
@@ -348,6 +365,8 @@ function api(req, res, p, u) {
       const ks = Object.keys(x.gh); if (ks.length > 30) { ks.sort((a, b) => x.gh[a].at - x.gh[b].at); for (const z of ks.slice(0, ks.length - 30)) delete x.gh[z]; }
       markDirty(); json(res, 200, { ok: true, t: x.gh[k].t }); return; }
     if (p === '/api/ghost/times') { const o = {}; for (const [k, v] of Object.entries(x.gh || {})) o[k] = v.t; json(res, 200, o); return; }
+    if (p === '/api/ghost/top') { const k = String(d.k || ''); const L = []; for (const [uid, v] of Object.entries(DB.users)) { const g = v.gh && v.gh[k]; if (g) L.push({ nick: v.nick || '모찌', t: g.t, me: uid === id }); } L.sort((a, b) => a.t - b.t); json(res, 200, L.slice(0, 20)); return; }
+    if (p === '/api/ghost/of') { const k = String(d.k || ''), nick = cleanStr(d.nick, 12).trim(); const t = Object.values(DB.users).find(v => v.nick === nick); if (!t) { json(res, 404, { error: 'nouser' }); return; } const g = t.gh && t.gh[k]; if (!g) { json(res, 404, { error: 'noghost' }); return; } json(res, 200, { nick: t.nick, t: g.t, p: g.p, k: g.kt, d: g.dc }); return; }
     if (p === '/api/ghost/get') { const g = (x.gh || {})[String(d.k || '')]; json(res, 200, g ? { t: g.t, p: g.p, k: g.kt, d: g.dc } : null); return; }
     if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; json(res, 200, out); return; }
     json(res, 404, { error: 'no' });

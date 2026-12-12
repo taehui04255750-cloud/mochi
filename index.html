@@ -2455,7 +2455,7 @@ function draw(){const t=raceT(),me=S.me,tr=S.tr;const sp=Math.hypot(me.vx,me.vy)
  hud(t);extraHud(t)}
 function extraHud(t){const sat=window.__sat||0;
  if(S.spec){const n=S.me&&S.me.remote?S.me.name:'기다리는 중…';$('ktSpecN').textContent='관전 중 · '+n}
- if(S.ghost&&!S.spec){const gp=ghostPos(t);txt(`고스트 ${fmt(S.ghost.t)}`,14,VH-(VW>VH?150:220),12,'#bfe3ff')}}
+ if(S.ghost&&!S.spec){const gp=ghostPos(t);txt(`${S.fName?S.fName+'님 ':''}고스트 ${fmt(S.ghost.t)}`,14,VH-(VW>VH?150:220),12,'#bfe3ff')}}
 function txt(s,x,y,size,col,al){cx.font=`700 ${size}px Galmuri11,system-ui,sans-serif`;cx.textAlign=al||'left';cx.lineWidth=Math.max(3,size/5);cx.strokeStyle='#14162c';cx.strokeText(s,x,y);cx.fillStyle=col||'#fff';cx.fillText(s,x,y)}
 function rankList(){return[...S.list].sort((a,b)=>(a.fin!=null)!==(b.fin!=null)?(a.fin!=null?-1:1):a.fin!=null?a.fin-b.fin:b.prog-a.prog)}
 function hud(t){const me=S.me,tr=S.tr,sat=window.__sat||0,top=10+sat,land=VW>VH;
@@ -2534,12 +2534,12 @@ function results(){if(!running)return;const list=rankList(),me=S.me,n=list.lengt
  if(S.spec){const rows=list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)} <span style="float:right">${q.fin!=null?fmt(q.fin):'리타이어'}</span></div>`).join('');openPanel('ktres',`${TRACKS[S.tk].nm} 결과 (관전)`,`<div class="rcres">${rows}</div><div class="btns"><button class="pb main" id="ktBack">광장으로</button></div>`,p=>{p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}});return}
  if(me.fin!=null&&G.rec&&S.laps===tr.laps)G.rec(tr.id,me.fin);if(G.earn)G.earn('kart',pl,n);
  const gt=S.gOnly&&S.ghost?S.ghost.t:null,gWin=gt!=null&&me.fin!=null&&me.fin<gt;
- const rows=S.gOnly?(gt!=null?[[me.name+' (나)',me.fin],['고스트 (내 최고 기록)',gt]].sort((a,b)=>(a[1]==null?1e9:a[1])-(b[1]==null?1e9:b[1])):[[me.name+' (나)',me.fin]]).map((r,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(r[0])} <span style="float:right">${r[1]!=null?fmt(r[1]):'리타이어'}</span></div>`).join('')
+ const rows=S.gOnly?(gt!=null?[[me.name+' (나)',me.fin],[S.fName?`고스트 (${S.fName}님 최고 기록)`:'고스트 (내 최고 기록)',gt]].sort((a,b)=>(a[1]==null?1e9:a[1])-(b[1]==null?1e9:b[1])):[[me.name+' (나)',me.fin]]).map((r,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(r[0])} <span style="float:right">${r[1]!=null?fmt(r[1]):'리타이어'}</span></div>`).join('')
   :list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)}${q.me?' (나)':''} <span style="float:right">${q.fin!=null?fmt(q.fin):'리타이어'}</span></div>`).join('');
- const head=S.gOnly?(me.fin==null?'리타이어':gt==null?'첫 고스트 기록!':gWin?`고스트를 이겼어요! (${(gt-me.fin).toFixed(2)}초 빨라요)`:`고스트에게 졌어요 (${(me.fin-gt).toFixed(2)}초 느려요)`):me.fin==null?'리타이어':pl===1?'우승!':pl+'등';
- openPanel('ktres',`${TRACKS[S.tk].nm} 결과${S.gOnly?' · 고스트 대결':''}`,`<p class="txt" style="font-size:${S.gOnly?18:22}px;text-align:center;color:#ffe08a;margin:4px 0">${head}</p><div class="rcres">${rows}</div>
+ const head=S.gOnly?(me.fin==null?'리타이어':gt==null?'첫 고스트 기록!':gWin?`${S.fName?S.fName+'님 ':''}고스트를 이겼어요! (${(gt-me.fin).toFixed(2)}초 빨라요)`:`${S.fName?S.fName+'님 ':''}고스트에게 졌어요 (${(me.fin-gt).toFixed(2)}초 느려요)`):me.fin==null?'리타이어':pl===1?'우승!':pl+'등';
+ openPanel('ktres',`${TRACKS[S.tk].nm} 결과${S.gOnly?(S.fName?' · 친구 고스트 대결':' · 고스트 대결'):''}`,`<p class="txt" style="font-size:${S.gOnly?18:22}px;text-align:center;color:#ffe08a;margin:4px 0">${head}</p><div class="rcres">${rows}</div>
  <div class="btns">${MP.on?'':'<button class="pb main" id="ktAgain">다시 달리기</button><button class="pb" id="ktOther">다른 코스</button>'}<button class="pb${MP.on?' main':''}" id="ktBack">광장으로</button></div>`,
-  p=>{const a=p.querySelector('#ktAgain');if(a)a.onclick=()=>{closePanel();const lp=S.laps;const go=S.gOnly;stop(true);start(S.tk,null,lp,go?{ghostOnly:true}:null)};const o=p.querySelector('#ktOther');if(o)o.onclick=()=>{closePanel();backToLobby()};p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}})}
+  p=>{const a=p.querySelector('#ktAgain');if(a)a.onclick=()=>{closePanel();const lp=S.laps;const go=S.gOnly,op=S.opt;stop(true);start(S.tk,null,lp,op&&op.fGhost?op:go?{ghostOnly:true}:null)};const o=p.querySelector('#ktOther');if(o)o.onclick=()=>{closePanel();backToLobby()};p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}})}
 function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;try{if(!G.paused||MP.on){const n=window.__ktSpeed||1;for(let i=0;i<n;i++)step(dt)}mpTick(dt);draw()}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
 
 // ---------------- 온라인 ----------------
@@ -2570,6 +2570,18 @@ const lobbyMe=()=>{const m=NET.room.peers().find(p=>p.isMe&&p.sameTab);return m?
 const lobbyPeers=()=>NET.room.peers().filter(p=>p.kind==='viewer'&&!(p.isMe&&p.sameTab));
 const lobbySet=v=>{if(NET.room)NET.room.presence({kq:v}).catch(()=>{})};
 function lobbyStop(){clearInterval(LB.timer);LB.timer=0;if(LB.mode)lobbySet(null);LB.mode=null}
+// ---- 친구 고스트: 다른 사람의 최고 기록 고스트와 달려요 ----
+const ghK=(id,laps)=>(id+'_'+laps).toLowerCase().replace(/[^a-z0-9_]/g,'');
+async function openFriendGhost(){if(!ghRemote()){if(G.needRender&&NET.mode!=='ws')G.needRender('친구 고스트');else toast('친구 고스트는 로그인하면 쓸 수 있어요');return}
+ const tr=TRACKS[pickTk],L=lapsOf(pickTk),k=ghK(tr.id,L),acc={id:G.account.id,key:G.account.key};
+ const run=async nick=>{try{const g=await api('/api/ghost/of',{...acc,k,nick});if(!g||!Array.isArray(g.p)){toast('고스트를 불러오지 못했어요');return}closePanel();setTimeout(()=>{start(pickTk,null,L,{ghostOnly:true,fGhost:{nick:g.nick,g:{t:g.t,p:g.p,k:g.k,d:g.d}}});toast(`${g.nick}님 고스트(${fmt(g.t)})와 달려요!`)},50)}catch(e){toast({nouser:'그 닉네임을 찾지 못했어요',noghost:'그 친구는 이 코스·바퀴 수 고스트가 없어요'}[e.code]||'고스트를 불러오지 못했어요')}};
+ openPanel('ktfg',`친구 고스트 · ${tr.nm} ${L}바퀴`,`<p class="txt">친구의 최고 기록이 반투명 카트로 같이 달려요. 같은 코스·같은 바퀴 수의 고스트만 나와요.</p>
+ <div class="seg" style="display:flex;gap:6px"><input id="fgNick" class="tin" maxlength="10" placeholder="친구 닉네임" style="flex:1;min-width:0"><button class="pb main" id="fgGo">찾아서 달리기</button></div>
+ <div class="sec">이 코스 고스트 순위</div><div id="fgList"><p class="txt" style="opacity:.7">불러오는 중…</p></div><button class="pb" id="fgBack" style="width:100%;margin-top:10px">◀ 카트 대기실로</button>`,async p=>{
+  p.querySelector('#fgBack').onclick=()=>openLobby();const go=()=>{const n=p.querySelector('#fgNick').value.trim();if(n.length<2){toast('친구 닉네임을 써 주세요');return}run(n)};p.querySelector('#fgGo').onclick=go;p.querySelector('#fgNick').onkeydown=e=>{if(e.key==='Enter')go()};
+  try{const list=await api0('/api/ghost/top',{...acc,k},20000),el=p.querySelector('#fgList');if(!el)return;
+   el.innerHTML=list.length?list.map((x,i)=>`<div class="q" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0"><b>${i+1}등</b> · ${esc(x.nick)}${x.me?' (나)':''} · ${fmt(x.t)}</span>${x.me?'':`<button class="pb main" data-fg="${esc(x.nick)}" style="flex:0 0 auto;min-height:32px;padding:2px 14px">달리기</button>`}</div>`).join(''):'<p class="txt" style="opacity:.7">아직 이 코스·바퀴 수 고스트를 올린 사람이 없어요. 「고스트랑 둘이서」로 먼저 기록을 남겨 보세요!</p>';
+   el.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>run(b.dataset.fg))}catch(e){const el=p.querySelector('#fgList');if(el)el.innerHTML='<p class="txt">순위를 불러오지 못했어요</p>'}})}
 function myGear(){const w=G.wallet||{eq:{}},k=kartOf(w.eq&&w.eq.k),p=PETS.find(x=>x.id===(w.eq&&w.eq.p));return`${k.n}${p?' · 펫 '+p.n:''}`}
 function openLobby(){lobbyStop();const on=lobbyOn();
  openPanel('ktparty','모찌 카트',`<p class="txt">코스를 정해진 바퀴만큼 돌아서 먼저 들어오면 1등!<br><b>드리프트</b>를 누른 채 커브를 돌면 게이지가 차고, 가득 차면 <b>부스터</b>가 생겨요.</p>
@@ -2578,7 +2590,7 @@ function openLobby(){lobbyStop();const on=lobbyOn();
  <div class="sec">고스트 레이스 <small style="opacity:.75">(혼자 달릴 때 내 최고 기록이 반투명 카트로 같이 달려요)</small></div><div class="rktabs"><button class="pb${ghostOn?' main':''}" data-gh="1">고스트 켜기</button><button class="pb${ghostOn?'':' main'}" data-gh="0">끄기</button><span class="txt" id="ktGhInfo" style="align-self:center;font-size:12px"></span></div>
  <div class="sec">내 카트</div><div class="info" style="display:flex;align-items:center;gap:8px"><span id="ktGear" style="flex:1">${esc(myGear())}</span><button class="pb" id="ktShop">상점 · 차고</button></div>
  <div class="sec">친구 방에서</div><div class="rktabs"><button class="pb${fillBots?' main':''}" data-fill="1">컴퓨터 채워서 8명</button><button class="pb${fillBots?'':' main'}" data-fill="0">친구끼리만</button></div>
- <div class="c3pp" style="margin-top:8px"><button class="pb main" data-n="1">혼자 (컴퓨터 7대와)</button><button class="pb main" id="ktGhOnly">고스트랑 둘이서</button>${[2,3,4,6,8].map(n=>`<button class="pb" data-n="${n}" ${on?'':'disabled'}>${n}명 방</button>`).join('')}</div>
+ <div class="c3pp" style="margin-top:8px"><button class="pb main" data-n="1">혼자 (컴퓨터 7대와)</button><button class="pb main" id="ktGhOnly">고스트랑 둘이서</button><button class="pb main" id="ktGhF">친구 고스트와</button>${[2,3,4,6,8].map(n=>`<button class="pb" data-n="${n}" ${on?'':'disabled'}>${n}명 방</button>`).join('')}</div>
  ${on?'<div id="ktrooms"></div>':'<p class="txt" style="opacity:.75;font-size:12px">친구와 같이 하기는 온라인으로 접속했을 때만 돼요.</p>'}`,
  p=>{p.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{pickTk=+b.dataset.tk;p.querySelectorAll('[data-tk]').forEach(x=>x.classList.toggle('main',+x.dataset.tk===pickTk))});
   const ghInfo=()=>{const g=ghostLoad(TRACKS[pickTk].id,lapsOf(pickTk)),el=p.querySelector('#ktGhInfo');if(el)el.textContent=g?`이 코스 ${lapsOf(pickTk)}바퀴 고스트: ${fmt(g.t)}`:'이 코스·바퀴 수의 고스트 기록이 아직 없어요'};ghInfo();ghostSync(()=>{if(p.isConnected)ghInfo()});
@@ -2587,6 +2599,7 @@ function openLobby(){lobbyStop();const on=lobbyOn();
   p.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('click',()=>setTimeout(ghInfo,0)));
   p.querySelector('#ktShop').onclick=()=>openShop(()=>openLobby());
   p.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{fillBots=b.dataset.fill==='1';p.querySelectorAll('[data-fill]').forEach(x=>x.classList.toggle('main',(x.dataset.fill==='1')===fillBots))});
+  p.querySelector('#ktGhF').onclick=()=>openFriendGhost();
   p.querySelector('#ktGhOnly').onclick=()=>{const g=ghostLoad(TRACKS[pickTk].id,lapsOf(pickTk));closePanel();setTimeout(()=>{start(pickTk,null,lapsOf(pickTk),{ghostOnly:true});toast(g?`고스트(${fmt(g.t)})랑 둘이서 달려요!`:'아직 고스트 기록이 없어서 혼자 달려요. 이번 기록이 고스트가 돼요!')},50)};
   p.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n===1){closePanel();setTimeout(()=>start(pickTk,null,lapsOf(pickTk)),50)}else hostWait(n)})});
  if(on){renderRooms();LB.timer=setInterval(()=>{if(panelKind!=='ktparty'){clearInterval(LB.timer);LB.timer=0;return}renderRooms()},500)}}
@@ -2656,7 +2669,7 @@ function start(tk,mp,laps,opt){const gOnly=!mp&&!!(opt&&opt.ghostOnly);cv=$('ktC
   list=[list[7],list[5],list[3],list[1],meK,list[2],list[4],list[6]].filter(Boolean)}
  else{MP.mem=mp.mem;const idx=Math.max(0,mp.mem.indexOf(mp.me));list=spec?[]:[meK];meK._k=spec?0:idx}
  const nb=mp&&mp.fill?Math.max(0,8-mp.mem.length):0;
- S=setup(tk,list);S.laps=clamp(+laps||TRACKS[tk].laps,1,10);Object.assign(S,{nanas:[],myNanas:[],nanaHit:[],nSeq:0,hbSeq:0,hb:null,mp:!!mp,spec,gRec:mp?null:[],gOnly,ghost:!mp&&(ghostOn||gOnly)?ghostLoad(TRACKS[tk].id,S.laps):null});if(spec)S.me=meK;for(const b of S.tr.ibox)b.t=-99;if(mp){const g=grid(S.tr,meK._k);Object.assign(meK,{x:g.x,y:g.y,ang:g.ang,i:g.i,px:g.x,py:g.y});locate(S.tr,meK,true);meK.prog=meK.s-S.tr.len}
+ S=setup(tk,list);S.laps=clamp(+laps||TRACKS[tk].laps,1,10);Object.assign(S,{nanas:[],myNanas:[],nanaHit:[],nSeq:0,hbSeq:0,hb:null,mp:!!mp,spec,gRec:mp?null:[],gOnly,ghost:!mp&&opt&&opt.fGhost?opt.fGhost.g:!mp&&(ghostOn||gOnly)?ghostLoad(TRACKS[tk].id,S.laps):null,fName:!mp&&opt&&opt.fGhost?opt.fGhost.nick:null,opt:opt||null});if(spec)S.me=meK;for(const b of S.tr.ibox)b.t=-99;if(mp){const g=grid(S.tr,meK._k);Object.assign(meK,{x:g.x,y:g.y,ang:g.ang,i:g.i,px:g.x,py:g.y});locate(S.tr,meK,true);meK.prog=meK.s-S.tr.len}
  S.bots=[];if(nb){const BODY=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7','#ffd9c2'];for(let i=0;i<nb;i++){const g=grid(S.tr,mp.mem.length+i);const b=newKart({...g,px:g.x,py:g.y,pid:'b'+i,name:BOTN[i],bot:!!mp.host,remote:!mp.host,kart:BOTK[i],body:BODY[i],stat:statOf('basic',''),skill:.86+Math.random()*.1,lane:[-1,0,1][i%3],err:.15+Math.random()*.25});locate(S.tr,b,true);b.prog=b.s-S.tr.len;S.bots.push(b);S.list.push(b)}}
  mpSetup(mp);if(mp){MP.mem=mp.mem;if(mp.host)S.st=Date.now()+5500;else{S.st=0;S.t=-99}}
  camA=S.me.ang;boostTap=false;itemBtn();G.playing=mp&&!spec&&mp.name?{g:'race',r:String(mp.name).slice(0,40),tk,lp:S.laps,f:mp.fill?1:0,m:mp.mem.slice(0,8),h:mp.hostPeer}:null;$('ktSpec').style.display=spec?'flex':'none';$('kart').classList.toggle('spec',spec);Object.keys(K).forEach(k=>K[k]=false);
@@ -4809,9 +4822,12 @@ function renderBook(){const tb=$('bkTabs'),el=$('bkBody');if(!tb||!el)return;con
      const r=await api('/api/gift',body);walSet(r.wallet);toast(`${to}님에게 ${what}을(를) 보냈어요!`);G.emit('earned',{ev:r.ev||[]})}catch(e){toast({nouser:'그 닉네임을 찾지 못했어요',coins:'코인이 모자라요',daily:'오늘은 코인을 더 보낼 수 없어요 (하루 3000개)',has:'친구가 이미 가지고 있어요',self:'나에게는 보낼 수 없어요',amount:'10~1000코인만 보낼 수 있어요'}[e.code]||'보내지 못했어요')}setTimeout(()=>openBook('gift'),30)}}])};return}}
 
 // ---------------- 관리자 명령어 (채팅에 / 로 시작) ----------------
-const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
+const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/게임 통계 [일수]','게임별로 들어온 횟수·사람 수 보기 (기본 7일, 적은 순)'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
  ['/경험치 지급 닉네임 500','그 닉네임에게 경험치 보내기 (1~100000)'],['/황금 모찌','광장에 숨은 황금 모찌 찾기 (먼저 찾으면 500코인)'],['/코인 두배 [분]','게임 코인 두 배 이벤트 (기본 30분)'],['/이벤트','이벤트 목록 보기'],['/이벤트 끝','진행 중인 이벤트 끝내기']];
 async function adminRun(body){try{const r=await api('/api/admin',{...sAcc(),...body});addChat('','[관리자] '+(r.msg||'완료'),'sys');toast(r.msg||'완료')}catch(e){const m=typeof e.code==='string'&&/[가-힣]/.test(e.code)?e.code:'명령을 실행하지 못했어요';addChat('','[관리자] '+m,'sys');toast(m)}}
+async function gameStats(days){try{const r=await api('/api/admin',{...sAcc(),cmd:'stats',days});
+  const lines=r.list.map((x,i)=>`${i+1}. ${x.name} — ${days}일: ${x.u}명 · ${x.n}번 입장 | 전체: 끝까지 한 판 ${x.fin}번 · ${x.ppl}명`);
+  showDialog(`게임 통계 (최근 ${days}일 · 적은 순)`,`${r.since?`${r.since}부터 모은 기록이에요.`:'입장 기록은 이번 업데이트부터 모여요. 지금은 「전체」 숫자를 보세요.'}\n가입한 사람 ${r.users}명\n\n`+lines.join('\n'),[{label:'확인',main:true}]);addChat('','[관리자] 게임 통계를 열었어요','sys')}catch(e){toast('통계를 불러오지 못했어요')}}
 function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws'){G.needRender('관리자 명령어');return}
  if(!isAdminMe()){toast('/ 명령어는 관리자만 쓸 수 있어요');addChat('','/ 명령어는 관리자만 쓸 수 있어요','sys');return}
  if(/^\/(명령어|도움말|help)$/i.test(s)){showDialog('관리자 명령어',CMDS.map(([c,d])=>`${c}\n   ${d}`).join('\n'),[{label:'확인',main:true}]);return}
@@ -4823,6 +4839,7 @@ function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws')
  if((m=s.match(/^\/코인 ?(?:지급|지금|주기) ['"‘’“”]?(.+?)['"‘’“”]? (\d+) ?(?:코인|개)?$/))){adminRun({cmd:'give',nick:m[1].trim(),n:+m[2]});return}
  if((m=s.match(/^\/(?:경험치|exp|xp) ?(?:지급|지금|주기|선물) ['"‘’“”]?(.+?)['"‘’“”]? (\d+) ?(?:경험치|xp)?$/i))){adminRun({cmd:'givexp',nick:m[1].trim(),n:+m[2]});return}
  if(/^\/황금 ?모찌$/.test(s)){adminRun({cmd:'gold'});return}
+ if((m=s.match(/^\/(?:게임 ?)?통계(?: (\d+))?(?: ?일)?$/))){gameStats(+m[1]||7);return}
  if((m=s.match(/^\/코인 ?두 ?배(?: (\d+))?(?: ?분)?$/))){adminRun({cmd:'double',min:+m[1]||30});return}
  if(/^\/이벤트 ?(끝|종료|멈춤)$/.test(s)){adminRun({cmd:'end'});return}
  toast('모르는 명령어예요. /명령어 로 목록을 볼 수 있어요');addChat('','모르는 명령어예요. /명령어 로 목록을 볼 수 있어요','sys')}
@@ -5030,7 +5047,7 @@ const GHELP={
  oneblock:['원블록','• 왼쪽 조이스틱으로 이동, 화면을 끌어서 둘러봐요\n• 블록을 꾹 누르면 캐고, 톡 누르면 놓거나 써요\n• 가방: 톡 눌러 들고 다른 칸에 놓기 · 꾹 누르면 % 정해서 옮기기\n• 제작대의 초록 책을 누르면 재료가 저절로 올라가요\n(PC: WASD 이동 · 마우스 드래그로 보기)'],
  castle:['슬라임 성벽 방어','• 아래 칸에서 돌 블록을 고르고 화면을 톡 → 성벽 블록을 놓아요\n• 빈손으로 블록을 꾹 누르면 캐요 · 슬라임은 톡 눌러서 공격\n• 상점에서 터렛과 성벽 강화를 사요 · 20웨이브를 막으면 승리!']};
 const CLS2G={inkart:'race',inrace:'race',intag:'tag',injump:'jump',incurl:'curl',inballoon:'balloon',ints:'timestop',indraw:'draw',inrhythm:'rhythm',inob:'oneblock',in3d:'castle'};
-G.on('enterGame',id=>{G.curGame=id});
+G.on('enterGame',id=>{G.curGame=id;try{if(G.netMode&&G.netMode()==='ws'){const a=G.account&&!G.guest&&G.account.key?{id:G.account.id,key:G.account.key}:{};api0('/api/play',{g:id,...a},15000).catch(()=>{})}}catch(e){}});
 function curGameOf(){const c=$('app').className;for(const [k,v] of Object.entries(CLS2G))if(new RegExp('\\b'+k+'\\b').test(c))return v;if(/\bing2\b/.test(c))return G.curGame;return null}
 G.gameHelp=()=>{const g=curGameOf(),h=g&&GHELP[g];if(!h)return false;showDialog(h[0]+' · 조작법',h[1],[{label:'알겠어요',main:true}]);return true};
 function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=document.createElement('div');el.id='ghelp';el.className='glass';$('app').appendChild(el)}
