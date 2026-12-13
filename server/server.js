@@ -48,7 +48,9 @@ const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, 
 // 내 집 꾸미기는 없어졌어요. 예전에 산 가구는 이 값으로 코인을 돌려줘요
 const FURN_REFUND = { fu_bed: 200, fu_table: 120, fu_chair: 60, fu_sofa: 250, fu_lamp: 80, fu_plant: 50, fu_rug: 100, fu_shelf: 150, fu_tv: 300, fu_clock: 90, fu_piano: 500, fu_aquarium: 400, fu_window: 70, fu_bear: 120, fu_cake: 80, fu_tree: 350 };
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
-const EARN_GAMES = ['castle', 'tag', 'jump', 'rhythm', 'curl', 'balloon', 'draw', 'kart', 'timestop', 'duel', 'hide', 'liar'];
+// 없앤 게임 (컬링·타임 스톱·성벽 방어): 기록은 남겨두고, 새 보상·퀘스트·통계에서는 빼요
+const GONE_GAMES = new Set(['curl', 'timestop', 'castle']);
+const EARN_GAMES = ['tag', 'jump', 'rhythm', 'balloon', 'draw', 'kart', 'duel', 'hide', 'liar'];
 function reward(g, place, n, v) {
   if (g === 'castle') return Math.min(60, Math.max(0, (v | 0) * 3));
   if (g === 'rhythm') return v ? 30 : 20;
@@ -163,7 +165,7 @@ const lvBonusOf = L => 200 + (L / 5) * 100;
 function lvBonus(u, out) { const L = lvOf(u.xp || 0).lv; let r = u.lvR | 0, got = 0;
   for (let m = r + 5 - (r % 5); m <= L; m += 5) { const c = lvBonusOf(m); u.coins = Math.min(1e7, (u.coins || 0) + c); r = m; got++; inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `레벨 ${m} 달성 보상` }); if (out) out.push({ k: 'lvb', lv: m, c }); }
   if (got) { u.lvR = r; markDirty(); } }
-const PLAY_GAMES = ['race', 'tag', 'jump', 'curl', 'balloon', 'timestop', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock', 'castle'], PLAY_RL = new Map();
+const PLAY_GAMES = ['race', 'tag', 'jump', 'balloon', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock'], PLAY_RL = new Map();
 const PNAME = { race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
 const GNAME = { kart: '모찌 카트', jump: '점프 타워', timestop: '타임 스톱', balloon: '물풍선 전쟁', curl: '모찌 컬링', rhythm: '리듬 게임', castle: '성벽 방어', tag: '술래잡기', draw: '그림 맞히기', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어' };
 const QPOOL = [
@@ -173,8 +175,9 @@ const QPOOL = [
   { k: 'coin', n: 150, t: '게임으로 코인 150개 벌기', c: 80 }, { k: 'gift', n: 1, t: '친구에게 선물 1번 보내기', c: 70 }];
 function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 const QV = 3; // 퀘스트 목록이 바뀌면 숫자를 올려서 오늘 퀘스트를 새로 뽑아요
-function quests(id, u) { const d = kstDay(); if (!u.q || u.q.d !== d || u.q.v !== QV || u.q.i.some(i => !QPOOL[i])) { let h = hashStr(id + d); const pick = [], used = new Set();
-    while (pick.length < 3) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const i = h % QPOOL.length, q = QPOOL[i]; if (used.has(i) || pick.some(j => QPOOL[j].k === q.k || (QPOOL[j].k.startsWith('g:') && q.k.startsWith('g:')))) continue; used.add(i); pick.push(i); }
+const qGone = i => QPOOL[i] && QPOOL[i].k.startsWith('g:') && GONE_GAMES.has(QPOOL[i].k.slice(2));
+function quests(id, u) { const d = kstDay(); if (!u.q || u.q.d !== d || u.q.v !== QV || u.q.i.some(i => !QPOOL[i]) || u.q.i.some((i, k) => qGone(i) && !u.q.c[k])) { let h = hashStr(id + d); const pick = [], used = new Set();
+    while (pick.length < 3) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const i = h % QPOOL.length, q = QPOOL[i]; if (used.has(i) || qGone(i) || pick.some(j => QPOOL[j].k === q.k || (QPOOL[j].k.startsWith('g:') && q.k.startsWith('g:')))) continue; used.add(i); pick.push(i); }
     u.q = { d, v: QV, i: pick, p: [0, 0, 0], c: [0, 0, 0], all: 0 }; }
   return u.q; }
 function qAdd(id, u, kind, n) { const q = quests(id, u); q.i.forEach((qi, k) => { if (QPOOL[qi].k === kind) q.p[k] = Math.min(QPOOL[qi].n, q.p[k] + n); }); }
@@ -185,7 +188,7 @@ const ACH = [
   { id: 'a_win20', t: '챔피언', d: '여럿이 하는 게임에서 1등 20번', c: 500, f: u => ST(u).win >= 20 },
   { id: 'a_kart', t: '카트 레이서', d: '모찌 카트 10판', c: 200, f: u => (ST(u).g.kart || 0) >= 10 },
   { id: 'a_jump', t: '점프 달인', d: '점프 타워 10판', c: 200, f: u => (ST(u).g.jump || 0) >= 10 },
-  { id: 'a_time', t: '시간의 지배자', d: '타임 스톱 10판', c: 200, f: u => (ST(u).g.timestop || 0) >= 10 },
+  { id: 'a_time', gone: 1, t: '시간의 지배자', d: '타임 스톱 10판', c: 200, f: u => (ST(u).g.timestop || 0) >= 10 },
   { id: 'a_balloon', t: '물풍선 장인', d: '물풍선 전쟁 10판', c: 200, f: u => (ST(u).g.balloon || 0) >= 10 },
   { id: 'a_lv10', t: '모험가', d: '레벨 10 되기', c: 300, f: u => lvOf(u.xp).lv >= 10 },
   { id: 'a_lv30', t: '베테랑 모찌', d: '레벨 30 되기', c: 1000, f: u => lvOf(u.xp).lv >= 30 },
@@ -201,7 +204,7 @@ function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'adm
 function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.title = 'admin'; markDirty(); } const L = lvOf(u.xp || 0), q = quests(id, u);
   const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
     quests: q.i.map((qi, k) => ({ t: QPOOL[qi].t, n: QPOOL[qi].n, p: q.p[k], c: QPOOL[qi].c, done: !!q.c[k] })), qall: !!q.all,
-    ach: ACH.map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), wallet: wallet(u) };
+    ach: ACH.filter(a => !a.gone || (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), wallet: wallet(u) };
   if (take) { out.inbox = u.inbox || []; if (u.inbox && u.inbox.length) { u.inbox = []; markDirty(); } }
   return out; }
 // ---- 이벤트 (관리자가 시작) ----
