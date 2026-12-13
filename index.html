@@ -2982,9 +2982,11 @@ function makeBoxes(tw){const bx=[];for(const p of tw.pl){if(p.deco||p.t==='goal'
 const boxPos=b=>({x:platX(b.p,gt())+b.p.w/2,y:b.p.y-30});
 const hasFoes=()=>S.list.some(q=>!q.me&&q.fin==null);
 const FOE_ITEMS=['candy','swap','blizzard'];
-let itemBag=[],forcedIt=null;try{forcedIt=sessionStorage.getItem('mochi_jforce')||null}catch(e){}
+let itemBag=[],forcedIt=null,infIt=null;try{forcedIt=sessionStorage.getItem('mochi_jforce')||null;infIt=sessionStorage.getItem('mochi_jinf')||null}catch(e){}
+// 무한 아이템: infIt = 아이템 id(그 아이템을 무한으로) 또는 '*'(처음 먹은 아이템을 무한으로). S.infLock = 이번 판에 무한인 아이템
+function infLockNow(q,id){if(!S||!q||!q.me)return;S.infLock=id;q.item=id;markCustom();S.fx.push({k:'txt',x:q.x,y:q.y-64,s:ITEM_NAME[id]+' 무한!',t:0})}
 function roomForced(){if(forcedIt)return forcedIt;if(S&&S.list)for(const o of S.list)if(o.remote&&o.fi&&ITEM_NAME[o.fi])return o.fi;return null}
-function markCustom(){if(!S)return;const why=[];if(JW!==BASE_W)why.push('가로 '+JW);if(FLOORS!==BASE_F)why.push('세로 '+FLOORS+'층');if(roomForced())why.push('아이템 '+ITEM_NAME[roomForced()]);if(why.length){const prev=S.custom?S.custom.split(' · '):[];S.custom=[...new Set([...prev,...why])].join(' · ')}}
+function markCustom(){if(!S)return;const why=[];if(JW!==BASE_W)why.push('가로 '+JW);if(FLOORS!==BASE_F)why.push('세로 '+FLOORS+'층');if(roomForced())why.push('아이템 '+ITEM_NAME[roomForced()]);if(S.infLock)why.push(ITEM_NAME[S.infLock]+' 무한');if(why.length){const prev=S.custom?S.custom.split(' · '):[];S.custom=[...new Set([...prev,...why])].join(' · ')}}
 function pickItem(){{const f=roomForced();if(f){markCustom();return f}}const foes=hasFoes();if(!itemBag.length){itemBag=['banana','chute','candy','swap','rocket','shield','feather','cloud','blizzard','boots'];for(let i=itemBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[itemBag[i],itemBag[j]]=[itemBag[j],itemBag[i]]}}
  let it=itemBag.pop();for(let k=0;k<12&&!foes&&FOE_ITEMS.includes(it);k++){if(!itemBag.length)itemBag=['banana','chute','rocket','shield','feather','cloud','boots'];it=itemBag.pop()}return it}
 const ITEM_NAME={banana:'바나나',chute:'낙하산',candy:'이상한 사탕',swap:'교환',rocket:'로켓',shield:'보호막',feather:'깃털',cloud:'구름 발판',blizzard:'눈보라',boots:'스프링 신발'};
@@ -3021,14 +3023,14 @@ function stepQ(q,dt,t){if(q.fin!=null){q.vx*=.9;q.walk=false;return}
  const prevMax=q.maxH;q.maxH=Math.max(q.maxH,-q.y);if(q.me&&q.y>q.lastY+200)q.falls++;q.lastY=q.maxH>0?-q.maxH:0;
  q.walk=q.on&&Math.abs(q.vx)>20;
  if(q.on&&q.slip<=0)for(let i=S.bananas.length-1;i>=0;i--){const b=S.bananas[i];if(b.by===q.id)continue;if(Math.abs(q.x-b.x)<15&&Math.abs(q.y-b.y)<12){S.bananas.splice(i,1);if(q.shield>0){S.fx.push({k:'txt',x:q.x,y:q.y-46,s:'보호막!',t:0});break}q.slip=1.5;if(q.me)G.vib(100);q.vx=q.face*MOVE*1.5;q.vy=-200;q.on=false;q.pl=null;S.fx.push({k:'txt',x:q.x,y:q.y-46,s:'꽈당!',t:0});break}}
- if(q.me&&!q.item&&q.stun<=0)for(const b of S.boxes){if(S.got[b.id])continue;const bp=boxPos(b);if(Math.abs(q.x-bp.x)<22&&Math.abs(q.y-14-bp.y)<26){S.got[b.id]=1;q.item=pickItem();S.fx.push({k:'txt',x:q.x,y:q.y-50,s:ITEM_NAME[q.item]+'!',t:0});break}}}
+ if(q.me&&!q.item&&q.stun<=0)for(const b of S.boxes){if(S.got[b.id])continue;const bp=boxPos(b);if(Math.abs(q.x-bp.x)<22&&Math.abs(q.y-14-bp.y)<26){S.got[b.id]=1;q.item=pickItem();if(infIt==='*'&&!S.infLock)infLockNow(q,q.item);S.fx.push({k:'txt',x:q.x,y:q.y-50,s:ITEM_NAME[q.item]+'!',t:0});break}}}
 function openChute(q){if(q.chute)return;q.chute=true;if(q.me)S.fx.push({k:'txt',x:q.x,y:q.y-50,s:'낙하산 펼침!',t:0})}
 function dropChute(q){if(!q.chute)return;q.chute=false;S.fx.push({k:'chuteoff',x:q.x,y:q.y-70,t:0});S.fx.push({k:'txt',x:q.x,y:q.y-50,s:'낙하산 버림',t:0})}
 function nearestFoe(){const q=S.me;let best=null,bd=1e9;for(const o of S.list){if(o===q||o.fin!=null)continue;const d=Math.hypot(o.x-q.x,(o.y-q.y)*.8);if(d<bd){bd=d;best=o}}return best}
 // 아이템 버튼: 누르면 바로 써요 (낙하산이 펼쳐져 있으면 먼저 버려요)
 function useItem(){const q=S&&S.me;if(!running||!q||gt()<0||q.fin!=null)return;
  if(q.chute){dropChute(q);return}
- if(!q.item||q.stun>0)return;const it=q.item;q.item=null;const say=s=>S.fx.push({k:'txt',x:q.x,y:q.y-46,s,t:0});
+ if(!q.item||q.stun>0)return;const it=q.item;q.item=S.infLock===it?it:null;const say=s=>S.fx.push({k:'txt',x:q.x,y:q.y-46,s,t:0});
  if(it==='banana'){let x=q.x,y=q.y;if(!q.on){let best=null;for(const p of S.tw.pl){if(p.y<q.y-2)continue;const x0=platX(p,gt());if(q.x>x0&&q.x<x0+p.w&&(!best||p.y<best.y))best=p}if(best)y=best.y}
   const b={id:q.id+':'+(++MPJ.bSeq),x,y,by:q.id,ts:gt()};S.bananas.push(b);MPJ.bn=[...MPJ.bn,b].slice(-3);say('바나나 설치!')}
  else if(it==='chute')openChute(q);
@@ -3193,7 +3195,7 @@ function joinWait(hostPeer){lobbyStop();LB.mode='join';lobbySet({j:hostPeer,t:Da
 // ---------------- 시작 · 끝 ----------------
 function start(mp){applySize(mySize());cv=$('jtCv');cx=cv.getContext('2d');const nick=G.settings.nick||'모찌';const seed=mp?(mp.host?(Math.random()*1e9|0):0):(Math.random()*1e9|0);
  const spec=!!(mp&&mp.spec),li=mp&&Array.isArray(mp.mem)?Math.max(0,mp.mem.indexOf(mp.me))%4:0;const meQ=mk({id:mp?mp.me:'me',name:nick,body:P.body||COLS[0],me:!spec,x:JW/2-60+li*40,y:0});const list=spec?[]:[meQ];
- S=newState(seed,list);S.custom='';markCustom();S.spec=spec;if(spec){S.me=meQ;meQ.spec=true}G.playing=mp&&!spec&&mp.name?{g:'jump',r:String(mp.name).slice(0,40),m:mp.mem.slice(0,8),h:mp.hostPeer}:null;$('jump').classList.toggle('spec',spec);mpSetup(mp);if(mp&&mp.host)S.st=Date.now()+5000;if(mp&&!mp.host)S.t=-99;
+ S=newState(seed,list);S.custom='';S.infLock=null;markCustom();if(infIt&&infIt!=='*'&&ITEM_NAME[infIt]&&!spec)infLockNow(meQ,infIt);S.spec=spec;if(spec){S.me=meQ;meQ.spec=true}G.playing=mp&&!spec&&mp.name?{g:'jump',r:String(mp.name).slice(0,40),m:mp.mem.slice(0,8),h:mp.hostPeer}:null;$('jump').classList.toggle('spec',spec);mpSetup(mp);if(mp&&mp.host)S.st=Date.now()+5000;if(mp&&!mp.host)S.t=-99;
  itemBag=[];MPJ.bn=[];MPJ.cl=[];MPJ.cSeq=0;MPJ.cd=null;MPJ.sw=null;MPJ.bSeq=0;MPJ.cdSeq=0;MPJ.swSeq=0;keysJ={};jbtn=false;$('app').classList.add('injump');$('jump').style.display='block';resize();G.scene='jump';running=true;last=performance.now();raf=requestAnimationFrame(loop);
  if(!mp)setTimeout(()=>{if(running)toast('점프(Space)는 길게 누르면 더 높이! 아이템은 E키 · 버튼')},200)}
 function stop(restart){G.playing=null;if(MPJ.on){try{MPJ.unsub&&MPJ.unsub()}catch(e){}MPJ.room&&MPJ.room.leave().catch(()=>{});MPJ.on=false}running=false;cancelAnimationFrame(raf);if(restart)return;
@@ -3207,8 +3209,10 @@ const jb=$('jtJump');jb.addEventListener('pointerdown',e=>{e.preventDefault();jb
 addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();keysJ[k]=true;if(k===' '||k==='arrowup'||k==='arrowdown')e.preventDefault();if((k==='e'||k==='k'||k==='shift')&&!e.repeat)useItem()});
 addEventListener('keyup',e=>{keysJ[e.key.toLowerCase()]=false});
 function force(id){forcedIt=id&&ITEM_NAME[id]?id:null;itemBag=[];try{if(forcedIt)sessionStorage.setItem('mochi_jforce',forcedIt);else sessionStorage.removeItem('mochi_jforce')}catch(e){}}
+function setInf(id){infIt=id==='*'||ITEM_NAME[id]?id:null;try{if(infIt)sessionStorage.setItem('mochi_jinf',infIt);else sessionStorage.removeItem('mochi_jinf')}catch(e){}
+ if(running&&S&&S.me&&!S.spec&&S.me.fin==null){if(!infIt)S.infLock=null;else if(infIt!=='*')infLockNow(S.me,infIt);else if(S.me.item)infLockNow(S.me,S.me.item)}}
 function setSize(w,f){if(w!==undefined)CUS.w=w;if(f!==undefined)CUS.f=f;try{sessionStorage.setItem('mochi_jsize',JSON.stringify(CUS))}catch(e){}}
-return{start,stop,openLobby,step,boxPos,force,ITEM_NAME,setSize,get size(){return[JW,FLOORS]},get custom(){return CUS},BASE_W,BASE_F,get state(){return S},get running(){return running},get MP(){return MPJ},makeTower,get JW(){return JW},VJ,GRAV,MOVE,SPRING,get FLOORS(){return FLOORS}}})();
+return{start,stop,openLobby,step,boxPos,force,setInf,get inf(){return infIt},useItem,ITEM_NAME,setSize,get size(){return[JW,FLOORS]},get custom(){return CUS},BASE_W,BASE_F,get state(){return S},get running(){return running},get MP(){return MPJ},makeTower,get JW(){return JW},VJ,GRAV,MOVE,SPRING,get FLOORS(){return FLOORS}}})();
 G.Jump=Jump;
 G.on('enterGame',id=>{if(id==='jump')Jump.openLobby()});
 
@@ -4875,7 +4879,7 @@ function renderBook(){const tb=$('bkTabs'),el=$('bkBody');if(!tb||!el)return;con
      const r=await api('/api/gift',body);walSet(r.wallet);toast(`${to}님에게 ${what}을(를) 보냈어요!`);G.emit('earned',{ev:r.ev||[]})}catch(e){toast({nouser:'그 닉네임을 찾지 못했어요',coins:'코인이 모자라요',daily:'오늘은 코인을 더 보낼 수 없어요 (하루 3000개)',has:'친구가 이미 가지고 있어요',self:'나에게는 보낼 수 없어요',amount:'10~1000코인만 보낼 수 있어요'}[e.code]||'보내지 못했어요')}setTimeout(()=>openBook('gift'),30)}}])};return}}
 
 // ---------------- 관리자 명령어 (채팅에 / 로 시작) ----------------
-const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/가로 숫자','점프 타워 가로 길이 (기본 360, 200~1200 · /가로 기본 으로 되돌리기)'],['/세로 숫자','점프 타워 층 수 (기본 64층, 10~500 · /세로 기본)'],['/로켓 · /구름 발판 …','점프 타워 상자에서 그 아이템만 나오게 (/아이템 으로 목록, /아이템 끝 으로 랜덤)'],['/게임 통계 [일수]','게임별로 들어온 횟수·사람 수 보기 (기본 7일, 적은 순)'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
+const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/가로 숫자','점프 타워 가로 길이 (기본 360, 200~1200 · /가로 기본 으로 되돌리기)'],['/세로 숫자','점프 타워 층 수 (기본 64층, 10~500 · /세로 기본)'],['/로켓 · /구름 발판 …','점프 타워 상자에서 그 아이템만 나오게 (/아이템 으로 목록, /아이템 끝 으로 랜덤)'],['/로켓 무한 · /무한','점프 타워 아이템 무한으로 쓰기 (이름 뒤 무한 → 그 아이템, /무한 → 처음 먹은 아이템, /무한 끝 → 끄기)'],['/게임 통계 [일수]','게임별로 들어온 횟수·사람 수 보기 (기본 7일, 적은 순)'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
  ['/경험치 지급 닉네임 500','그 닉네임에게 경험치 보내기 (1~100000)'],['/황금 모찌','광장에 숨은 황금 모찌 찾기 (먼저 찾으면 500코인)'],['/코인 두배 [분]','게임 코인 두 배 이벤트 (기본 30분)'],['/이벤트','이벤트 목록 보기'],['/이벤트 끝','진행 중인 이벤트 끝내기']];
 async function adminRun(body){try{const r=await api('/api/admin',{...sAcc(),...body});addChat('','[관리자] '+(r.msg||'완료'),'sys');toast(r.msg||'완료')}catch(e){const m=typeof e.code==='string'&&/[가-힣]/.test(e.code)?e.code:'명령을 실행하지 못했어요';addChat('','[관리자] '+m,'sys');toast(m)}}
 async function gameStats(days){try{const r=await api('/api/admin',{...sAcc(),cmd:'stats',days});
@@ -4892,7 +4896,10 @@ function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws')
   const msg=v===null?`점프 타워 ${mm[1]}를 기본으로 되돌렸어요`:isW?`점프 타워 가로를 ${v}로 바꿨어요 (기본 ${J.BASE_W}) · 발판 사이 거리도 같이 바뀌어요`:`점프 타워를 ${v}층으로 바꿨어요 (기본 ${J.BASE_F}층)`;
   toast(msg+(v!==null?' · 이 판은 공식 기록에 안 남아요':''));addChat('','[관리자] '+msg,'sys');return}}
  if(G.Jump&&G.Jump.ITEM_NAME){const IN=G.Jump.ITEM_NAME,key=s.slice(1).replace(/\s/g,'');
-  if(/^(아이템|점프아이템)$/.test(key)){showDialog('점프 타워 아이템 명령어',Object.values(IN).map(n=>'/'+n).join('\n')+'\n\n/아이템 끝 (다시 랜덤으로)\n\n고르면 이 방의 상자에서 그 아이템만 나와요.',[{label:'확인',main:true}]);return}
+  if(/^(아이템|점프아이템)$/.test(key)){showDialog('점프 타워 아이템 명령어',Object.values(IN).map(n=>'/'+n).join('\n')+'\n\n/아이템 끝 (다시 랜덤으로)\n\n고르면 이 방의 상자에서 그 아이템만 나와요.\n\n[무한]\n/로켓 무한 처럼 이름 뒤에 무한 → 그 아이템을 무한으로\n/무한 → 처음 먹은 아이템을 무한으로\n/무한 끝 → 끄기',[{label:'확인',main:true}]);return}
+  if(/^무한(끝|끄기|해제)$/.test(key)){G.Jump.setInf(null);toast('점프 타워 무한 아이템을 껐어요');addChat('','[관리자] 점프 타워 무한 아이템 끔','sys');return}
+  if(key==='무한'){G.Jump.setInf('*');toast('처음 먹은 아이템을 무한으로 쓸 수 있어요 (/무한 끝 으로 꺼요) · 이 판은 공식 기록에 안 남아요');addChat('','[관리자] 점프 타워: 처음 먹은 아이템 무한','sys');return}
+  {const mi=key.match(/^(.+)무한$/);if(mi){const id=Object.keys(IN).find(k=>IN[k].replace(/\s/g,'')===mi[1]);if(id){G.Jump.setInf(id);toast(`점프 타워에서 ${IN[id]}을(를) 무한으로 쓸 수 있어요 (/무한 끝 으로 꺼요) · 이 판은 공식 기록에 안 남아요`);addChat('',`[관리자] 점프 타워: ${IN[id]} 무한`,'sys');return}}}
   if(/^(아이템끝|랜덤|아이템랜덤)$/.test(key)){G.Jump.force(null);toast('점프 타워 상자가 다시 랜덤으로 나와요');addChat('','[관리자] 점프 타워 아이템: 랜덤','sys');return}
   const id=Object.keys(IN).find(k=>IN[k].replace(/\s/g,'')===key);if(id){G.Jump.force(id);toast(`점프 타워 상자에서 ${IN[id]}만 나와요 (/아이템 끝 으로 되돌려요)`);addChat('',`[관리자] 점프 타워 아이템: ${IN[id]}만`,'sys');return}}
  if(/^\/이벤트$/.test(s)){showDialog('이벤트 명령어',CMDS.filter(c=>/코인 비|황금|두배|이벤트 끝/.test(c[0])).map(([c,d])=>`${c}\n   ${d}`).join('\n'),[{label:'확인',main:true}]);return}
