@@ -5070,8 +5070,10 @@ G.on('apiEnd',()=>{slowN=Math.max(0,slowN-1);if(!slowN){clearTimeout(slowT);slow
 // ---------------- 처음 온 사람 안내 ----------------
 const Tut=(()=>{let i=-1,steps=[],moved=0,last=null,timer=0,forced=false;
  const doneKey=()=>'mochi_tut_'+(G.account&&!G.guest?G.account.id:'guest');
- const done=()=>{try{return localStorage.getItem(doneKey())==='1'}catch(e){return false}};
- const setDone=()=>{try{localStorage.setItem(doneKey(),'1')}catch(e){}};
+ // 다 본 표시는 기기(localStorage)와 서버 계정 둘 다에 저장해요. 기기 저장이 지워지는 휴대폰(시크릿 모드·앱 안 브라우저)에서도 다시 안 떠요.
+ const acct=()=>!!(G.account&&!G.guest&&G.account.id&&G.canRec&&G.canRec());
+ const done=()=>{if(G.soc&&G.soc.me&&G.soc.me.tut)return true;try{return localStorage.getItem(doneKey())==='1'}catch(e){return false}};
+ const setDone=()=>{try{localStorage.setItem(doneKey(),'1')}catch(e){}if(G.soc&&G.soc.me)G.soc.me.tut=1;if(acct())api('/api/tut',{id:G.account.id,key:G.account.key}).catch(()=>{})};
  const mobile=matchMedia('(pointer:coarse)').matches;
  function mk(){return[
   {t:'모찌 광장에 온 걸 환영해요!',p:`여기는 친구들과 미니게임을 하는 광장이에요.${isRender()&&canRec()?'\n환영 선물로 300코인을 드렸어요!':''}\n짧게 둘러볼까요?`},
@@ -5094,7 +5096,7 @@ const Tut=(()=>{let i=-1,steps=[],moved=0,last=null,timer=0,forced=false;
    if(s.wait==='move'&&last){moved+=Math.hypot(P.x-last.x,P.y-last.y);last={x:P.x,y:P.y};if(moved>90){toast('잘했어요!');next()}}},150)}
  $('tutNext').onclick=()=>next();$('tutSkip').onclick=()=>end(false);
  // 처음 접속하면 자동으로 (선물 창 같은 게 닫힌 뒤에)
- let wait=0;setInterval(()=>{if(i>=0||!G.started||G.scene!=='plaza')return;if(done()){return}if(panelKind||G.paused){wait=0;return}wait++;if(wait>=6)start(false)},500);
+ let wait=0;setInterval(()=>{if(i>=0||!G.started||G.scene!=='plaza')return;if(done()){return}if(acct()&&!(G.soc&&G.soc.me)&&wait<20){wait++;return}if(panelKind||G.paused){wait=0;return}wait++;if(wait>=6)start(false)},500);
  return{start,end}})();
 G.Tut=Tut;
 

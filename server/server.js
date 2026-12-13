@@ -199,7 +199,7 @@ function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }
 function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
 function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'admin') return isAdmin(id) ? '관리자' : ''; const a = ACH.find(x => x.id === t); return a && (u.ach || []).includes(t) ? a.t : ''; }
 function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.title = 'admin'; markDirty(); } const L = lvOf(u.xp || 0), q = quests(id, u);
-  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
+  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
     quests: q.i.map((qi, k) => ({ t: QPOOL[qi].t, n: QPOOL[qi].n, p: q.p[k], c: QPOOL[qi].c, done: !!q.c[k] })), qall: !!q.all,
     ach: ACH.map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), wallet: wallet(u) };
   if (take) { out.inbox = u.inbox || []; if (u.inbox && u.inbox.length) { u.inbox = []; markDirty(); } }
@@ -344,6 +344,7 @@ function api(req, res, p, u) {
       if (d.s != null) { if (d.s !== '' && (!/^sk_/.test(String(d.s)) || !x.own.includes(d.s))) { json(res, 400, { error: 'own' }); return; } eq.s = d.s; }
       x.eq = eq; markDirty(); json(res, 200, { wallet: wallet(x) }); return;
     }
+    if (p === '/api/tut') { if (!x.tut) { x.tut = 1; markDirty(); } json(res, 200, { ok: 1 }); return; }
     if (p === '/api/me') { x.lastSeen = Date.now(); json(res, 200, profile(id, x, true)); return; }
     if (p === '/api/quest/claim') { const q = quests(id, x), k = d.k | 0, ev = [];
       if (d.all) { if (q.all || !q.c.every(Boolean)) { json(res, 400, { error: 'not' }); return; } q.all = 1; x.coins = Math.min(1e7, (x.coins || 0) + 100); addXp(x, 50, ev); ev.unshift({ k: 'qall', c: 100 }); }
