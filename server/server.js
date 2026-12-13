@@ -35,7 +35,7 @@ const eqHex = (a, b) => typeof a === 'string' && typeof b === 'string' && a.leng
 const nickTaken = (nick, id) => Object.entries(DB.users).some(([k, u]) => k !== id && u.nick === nick);
 const pub = (id, u) => ({ id, nick: u.nick, created: u.created, salt: u.salt, hash: u.hash });
 // 게임별 기록: 1 = 높을수록 좋음, -1 = 낮을수록 좋음
-const GAMES = { castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, kart5: -1, kart6: -1, kart7: -1, kart8: -1, kart9: -1, kart10: -1, oneblock: 1, timestop: -1, duel: 1, hide: 1 };
+const GAMES = { bg: 1, castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, kart5: -1, kart6: -1, kart7: -1, kart8: -1, kart9: -1, kart10: -1, oneblock: 1, timestop: -1, duel: 1, hide: 1 };
 // 상점 물건 값 (화면의 값과 같아야 해요)
 const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500,
   sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800, sk_king: 1e12,
@@ -50,7 +50,7 @@ const FURN_REFUND = { fu_bed: 200, fu_table: 120, fu_chair: 60, fu_sofa: 250, fu
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
 // 없앤 게임 (컬링·타임 스톱·성벽 방어): 기록은 남겨두고, 새 보상·퀘스트·통계에서는 빼요
 const GONE_GAMES = new Set(['curl', 'timestop', 'castle']);
-const EARN_GAMES = ['tag', 'jump', 'rhythm', 'balloon', 'draw', 'kart', 'duel', 'hide', 'liar'];
+const EARN_GAMES = ['bg', 'tag', 'jump', 'rhythm', 'balloon', 'draw', 'kart', 'duel', 'hide', 'liar'];
 function reward(g, place, n, v) {
   if (g === 'castle') return Math.min(60, Math.max(0, (v | 0) * 3));
   if (g === 'rhythm') return v ? 30 : 20;
@@ -165,8 +165,8 @@ const lvBonusOf = L => 200 + (L / 5) * 100;
 function lvBonus(u, out) { const L = lvOf(u.xp || 0).lv; let r = u.lvR | 0, got = 0;
   for (let m = r + 5 - (r % 5); m <= L; m += 5) { const c = lvBonusOf(m); u.coins = Math.min(1e7, (u.coins || 0) + c); r = m; got++; inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `레벨 ${m} 달성 보상` }); if (out) out.push({ k: 'lvb', lv: m, c }); }
   if (got) { u.lvR = r; markDirty(); } }
-const PLAY_GAMES = ['race', 'tag', 'jump', 'balloon', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock'], PLAY_RL = new Map();
-const PNAME = { race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
+const PLAY_GAMES = ['bg', 'race', 'tag', 'jump', 'balloon', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock'], PLAY_RL = new Map();
+const PNAME = { bg: '모찌 서바이벌', race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
 const GNAME = { kart: '모찌 카트', jump: '점프 타워', timestop: '타임 스톱', balloon: '물풍선 전쟁', curl: '모찌 컬링', rhythm: '리듬 게임', castle: '성벽 방어', tag: '술래잡기', draw: '그림 맞히기', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어' };
 const QPOOL = [
   { k: 'play', n: 3, t: '아무 게임이나 3판 하기', c: 60 }, { k: 'play', n: 5, t: '아무 게임이나 5판 하기', c: 100 },
