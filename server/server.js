@@ -243,6 +243,7 @@ function compScore(T, g, r) {
     return [p, why]; }
   return [0, ''];
 }
+const compLoss = T => -Math.round(TIERS[T].G * .4 * TIERS[T].L);
 // 포인트를 더하고 승급해요 (떨어지지는 않아요 · 0 아래로는 안 내려가요)
 function compApply(r, total) { r.p = Math.max(0, r.p + total); while (r.t < 7 && r.p >= TIERS[r.t].need) { r.p -= TIERS[r.t].need; r.t++; } }
 const rankPub = u => { const r = rankOf(u); return { t: r.t, p: r.p, need: TIERS[r.t].need, n: TIERS[r.t].n, w: r.w, games: r.n, best: r.best }; };
@@ -405,13 +406,17 @@ function api(req, res, p, u) {
     if (p === '/api/comp/end') { const cm = x.cm; if (!cm || cm.mid !== String(d.mid || '')) { json(res, 400, { error: 'match' }); return; }
       const rs = Array.isArray(d.res) ? d.res : []; const quick = Date.now() - cm.t0 < 25000; x.cm = null;
       const r = rankOf(x), T = cm.T, lines = cm.games.map((g, i) => { const o = rs[i] && typeof rs[i] === 'object' ? rs[i] : { quit: 1 }; let [pts, why] = compScore(T, g, o); if (quick && pts > 0) { pts = 0; why = '너무 빨리 끝났어요'; } return { g, n: COMP_NAME[g], pts, why }; });
-      const total = lines.reduce((a, l) => a + l.pts, 0), win = total > 0, t0 = r.t; r.n++; if (win) r.w++;
+      let total = lines.reduce((a, l) => a + l.pts, 0); const win = total > 0, t0 = r.t;
+      // 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요
+      if (!win) { const lp = compLoss(T); lines.push({ g: 'lose', n: '경쟁전 패배', pts: lp, why: '두 게임 합계가 0 이하' }); total += lp; }
+      r.n++; if (win) r.w++;
       compApply(r, total);
       r.best = Math.max(r.best || 0, r.t); const coins = win ? 60 : 20; x.coins = Math.min(1e7, (x.coins || 0) + coins); const ev = []; addXp(x, win ? 40 : 15, ev); checkAch(x, ev); markDirty();
       json(res, 200, { lines, total, win, up: r.t > t0, coins, ev, rank: rankPub(x), wallet: wallet(x) }); return; }
     if (p === '/api/photo/set') { const img = String(d.img || ''); if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 60000) { json(res, 400, { error: 'img' }); return; }
-      if (!isAdmin(id) && (x.coins || 0) < 1000) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
-      if (!isAdmin(id)) x.coins -= 1000; const k = crypto.randomBytes(5).toString('hex'); x.photo = { k, img }; x.own = x.own || ['basic']; if (!x.own.includes('sk_photo')) x.own.push('sk_photo');
+      const free = !x.photo; // 처음 만드는 사진은 무료
+      if (!free && !isAdmin(id) && (x.coins || 0) < 1000) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
+      if (!free && !isAdmin(id)) x.coins -= 1000; const k = crypto.randomBytes(5).toString('hex'); x.photo = { k, img }; x.own = x.own || ['basic']; if (!x.own.includes('sk_photo')) x.own.push('sk_photo');
       x.eq = Object.assign({ k: 'basic', p: '', s: '' }, x.eq || {}); x.eq.s = 'sk_photo'; const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { wallet: wallet(x), ev }); return; }
     if (p === '/api/tut') { if (!x.tut) { x.tut = 1; markDirty(); } json(res, 200, { ok: 1 }); return; }
     if (p === '/api/me') { x.lastSeen = Date.now(); json(res, 200, profile(id, x, true)); return; }

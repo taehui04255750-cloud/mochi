@@ -862,7 +862,7 @@ const SKINS=[{id:'sk_strawberry',n:'딸기 모찌',p:300,c:'#ff6f8a',d:'씨가 �
  {id:'sk_galaxy',n:'우주 모찌',p:900,c:'#2b2466',d:'별이 반짝이는 깊은 밤하늘'},{id:'sk_fire',n:'불꽃 모찌',p:1000,c:'#ff6a2a',d:'머리 위에서 불꽃이 활활'},
  {id:'sk_rainbow',n:'무지개 모찌',p:1200,c:'#ff9ad0',d:'일곱 빛깔 무지개 줄무늬'},
  {id:'sk_king',n:'황금 왕관 모찌',p:0,c:'#ffd23f',d:'관리자 전용 · 보석 왕관과 붉은 망토',only:1},
- {id:'sk_photo',n:'내 사진 모찌',p:1000,c:'#ffffff',d:'갤러리 사진으로 만드는 나만의 모찌 · 만들 때마다 1000코인',photo:1}];
+ {id:'sk_photo',n:'내 사진 모찌',p:1000,c:'#ffffff',d:'갤러리 사진으로 만드는 나만의 모찌 · 처음은 무료, 바꿀 때마다 1000코인',photo:1}];
 const SKIN=Object.fromEntries(SKINS.map(k=>[k.id,k]));
 // 액세서리: 스킨과 같이 쓸 수 있어요 (머리 · 얼굴 · 몸)
 const ACCS=[{id:'ac_ribbon',n:'분홍 리본',p:200,k:'head',d:'머리에 커다란 분홍 리본'},{id:'ac_glasses',n:'동그란 안경',p:250,k:'face',d:'똑똑해 보이는 동그란 안경'},{id:'ac_flower',n:'꽃 머리핀',p:200,k:'head',d:'노란 꽃 머리핀'},
@@ -2264,14 +2264,19 @@ const _emp={};function emoPrev(id){if(_emp[id])return _emp[id];const c=document.
  if(dn){[0,.25,.5].forEach((tt,i)=>{const t=tt+.15;ctx.globalAlpha=i===2?1:.35;G.soc.withDance(ctx,id,t,32,58,ddx=>drawMochi(32,58,{body:'#fff4e2',look:{hat:'sprout'},dx:ddx!=null?ddx:0,dy:.4,t:1,scale:1.2}))});ctx.globalAlpha=1}
  else{drawMochi(32,60,{body:'#fff4e2',look:{hat:'sprout'},dx:0,dy:.4,t:1,scale:1.1});G.soc.emoDraw(ctx,id,32,16,.5)}}finally{ctx=keep}return _emp[id]=c.toDataURL()}
 // 내 사진 모찌: 갤러리에서 사진을 골라 가운데를 네모로 잘라 작게 줄여서 보내요 (1000코인)
-function photoPick(done){if(!canRec()){toast('내 사진 모찌는 로그인해야 만들 수 있어요');return}if(!(G.soc&&G.soc.me&&G.soc.me.admin)&&(G.wallet.coins||0)<1000){toast(`코인이 ${1000-(G.wallet.coins||0)}개 모자라요`);return}
- const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+function photoPick(done){if(!canRec()){toast('내 사진 모찌는 로그인해야 만들 수 있어요');return}const free=!G.wallet.ph;if(!free&&!(G.soc&&G.soc.me&&G.soc.me.admin)&&(G.wallet.coins||0)<1000){toast(`코인이 ${1000-(G.wallet.coins||0)}개 모자라요`);return}
+ const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;toast('사진을 여는 중…');photoLoad(f).then(im=>{
   const c=document.createElement('canvas'),S=112;c.width=c.height=S;const g=c.getContext('2d'),m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);let url=c.toDataURL('image/jpeg',.85);if(url.length>58000)url=c.toDataURL('image/jpeg',.6);
   const pv=(()=>{const k='pv'+Date.now().toString(16).slice(-8);return k})();
-  openPanel('photo','내 사진 모찌',`<p class="txt">이 사진으로 모찌를 만들까요? <b style="color:#ffe08a">1000 코인</b>이 들어요.<br><small style="opacity:.8">나중에 사진을 바꿀 때도 1000 코인이 들어요. 다른 친구들도 볼 수 있어요.</small></p><div style="text-align:center"><img src="${url}" style="width:112px;height:112px;border-radius:50%;border:3px solid #fff;image-rendering:auto"></div><div class="btns"><button class="pb main" id="phOk">만들기 · 1000 코인</button><button class="pb" id="phNo">취소</button></div>`,p=>{
+  openPanel('photo','내 사진 모찌',`<p class="txt">이 사진으로 모찌를 만들까요? ${free?'<b style="color:#7dff8a">처음 한 번은 무료</b>예요!':'<b style="color:#ffe08a">1000 코인</b>이 들어요.'}<br><small style="opacity:.8">${free?'다음에 사진을 바꿀 때는 1000 코인이 들어요. ':''}다른 친구들도 볼 수 있어요.</small></p><div style="text-align:center"><img src="${url}" style="width:112px;height:112px;border-radius:50%;border:3px solid #fff;image-rendering:auto"></div><div class="btns"><button class="pb main" id="phOk">${free?'만들기 · 무료':'바꾸기 · 1000 코인'}</button><button class="pb" id="phNo">취소</button></div>`,p=>{
    p.querySelector('#phNo').onclick=()=>{closePanel();if(done)openShop()};
-   p.querySelector('#phOk').onclick=async e=>{e.target.disabled=true;try{const r=await api('/api/photo/set',{id:G.account.id,key:G.account.key,img:url},20000);if(r.wallet&&r.wallet.ph)photoPut(r.wallet.ph,url);walSet(r.wallet);if(r.ev&&r.ev.length)G.emit('earned',{ev:r.ev});try{netSend(true)}catch(_){}toast('내 사진 모찌를 만들었어요!');closePanel();if(done)openShop()}catch(err){toast(err.code==='coins'?'코인이 모자라요':'사진을 올리지 못했어요');e.target.disabled=false}}})};im.onerror=()=>toast('사진을 열지 못했어요');im.src=rd.result};rd.readAsDataURL(f)};inp.click()}
+   p.querySelector('#phOk').onclick=async e=>{e.target.disabled=true;try{const r=await api('/api/photo/set',{id:G.account.id,key:G.account.key,img:url},20000);if(r.wallet&&r.wallet.ph)photoPut(r.wallet.ph,url);walSet(r.wallet);if(r.ev&&r.ev.length)G.emit('earned',{ev:r.ev});try{netSend(true)}catch(_){}toast('내 사진 모찌를 만들었어요!');closePanel();if(done)openShop()}catch(err){toast(err.code==='coins'?'코인이 모자라요':'사진을 올리지 못했어요');e.target.disabled=false}}})},e=>toast((e&&e.message)||'사진을 열지 못했어요'))};inp.click()}
 G.photoPick=photoPick;
+// 사진 열기: 먼저 작게 줄이면서 열고(아주 큰 사진도 돼요), 안 되면 그림으로 열어요
+async function photoLoad(f){const heic=/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
+ if(window.createImageBitmap)for(const o of [{resizeWidth:480,resizeQuality:'high',imageOrientation:'from-image'},{resizeWidth:480},null]){try{const b=await(o?createImageBitmap(f,o):createImageBitmap(f));if(b&&b.width)return b}catch(e){}}
+ const url=URL.createObjectURL(f);try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}catch(e){}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
+ throw new Error(heic?'HEIC 사진은 열 수 없어요. 다른 사진이나 스크린샷을 골라 주세요':'이 사진은 열 수 없어요. 다른 사진을 골라 주세요')}
 function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coins:0,own:['basic'],eq:{k:'basic',p:'',s:''}},C=shopCats(w);if(!C[shopTab])shopTab='kart';const [,list0,slot,prev]=C[shopTab];
  const login=G.walletServer?'':'<p class="txt" style="font-size:12px;opacity:.8">로그인하지 않으면 코인은 이 기기에만 저장돼요.</p>';
  const eqOf=it=>shopTab==='kart'?w.eq.k===it.id||(!w.eq.k&&it.id==='basic'):shopTab==='kdeco'?(w.eq[KD[it.id].s]||'')===it.id:slot?(w.eq[slot]||'')===it.id:false;
@@ -2281,7 +2286,7 @@ function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coi
   <div class="shit"><img src="${luckyPrev()}" alt=""><div class="shtx"><b>럭키 블록 5개</b><small>한 번에 5개 사기</small></div><button class="pb${w.coins>=100?' main':''}" data-lk="5">100 코인</button></div></div>`:''}
  ${shopTab==='emo'?'<p class="txt" style="font-size:12px;opacity:.85">광장의 이모티콘 버튼에서 써요. 춤은 움직이면 멈춰요.</p>':''}
  <div class="shlist"${shopTab==='lucky'?' style="display:none"':''}>${list0.map(it=>{const furn=shopTab==='furn',cnt=furn?((w.furn||{})[it.id]||0):0,own=!furn&&(it.p===0||w.own.includes(it.id)),eq=eqOf(it);
-  if(it.photo){const has=w.own.includes(it.id)&&w.ph;const b2=has?(eq?'<span class="sheq">장착 중</span>':`<button class="pb main" data-eq="${it.id}">장착</button>`)+`<button class="pb" data-photo="1" style="margin-top:4px">사진 바꾸기 · 1000</button>`:`<button class="pb${w.coins>=1000?' main':''}" data-photo="1">사진 고르기 · 1000 코인</button>`;
+  if(it.photo){const has=w.own.includes(it.id)&&w.ph;const b2=has?(eq?'<span class="sheq">장착 중</span>':`<button class="pb main" data-eq="${it.id}">장착</button>`)+`<button class="pb" data-photo="1" style="margin-top:4px">사진 바꾸기 · 1000</button>`:`<button class="pb main" data-photo="1">사진 고르기 · 처음은 무료</button>`;
    return`<div class="shit${eq?' eq':''}"><img src="${prev(it)}" alt=""><div class="shtx"><b>${esc(it.n)}</b><small>${esc(it.d||'')}</small></div><div style="display:flex;flex-direction:column">${b2}</div></div>`}
   const btn=furn?`<button class="pb${w.coins>=it.p?' main':''}" data-buy="${it.id}">${it.p} 코인</button>`:eq?(shopTab==='pet'||shopTab==='kdeco'?`<button class="pb" data-un="${it.id}">빼기</button>`:'<span class="sheq">장착 중</span>'):own?(shopTab==='emo'?'<span class="sheq">가지고 있어요</span>':`<button class="pb main" data-eq="${it.id||'-'}">장착</button>`):`<button class="pb${w.coins>=it.p?' main':''}" data-buy="${it.id}">${it.p} 코인</button>`;
   return`<div class="shit${eq?' eq':''}"><img src="${prev(it)}" alt=""><div class="shtx"><b>${esc(it.n)}</b><small>${esc(it.d||'')}${furn?` · 가진 개수 ${cnt}`:''}</small></div>${btn}</div>`}).join('')}</div>
@@ -3491,7 +3496,7 @@ function ruleOf(g,t){const hi=t>=3;
 // ---------------- 입장 화면 ----------------
 function openLobby(){const r=myRank(),login=typeof canRec==='function'&&canRec();
  openPanel('comp','경쟁전',`<div class="cpme">${badge(r.t,true)}<div style="flex:1"><b style="font-size:16px">${esc(G.settings.nick||'모찌')}</b><p class="txt cpsm" style="margin:2px 0">경쟁전 ${r.games||0}판 · ${r.w||0}승</p>${bar(r)}</div></div>
- <p class="txt">술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 모찌 결투 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>잘하면 포인트를 얻어 랭크가 올라가요. 랭크가 높을수록 봇이 강해져요!</p>
+ <p class="txt">술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 모찌 결투 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>잘하면 포인트를 얻어 랭크가 올라가요. 랭크가 높을수록 봇이 강해져요!<br><small style="color:#ffb3b3">진 게임은 포인트가 깎이고, 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요.</small></p>
  <div class="btns" style="margin:8px 0"><button class="pb main big" id="cpGo"${login?'':' disabled'}>경쟁전 시작</button></div>${login?'':'<p class="txt cpsm" style="color:#ffb3c4">경쟁전은 로그인해야 할 수 있어요 (랭크가 계정에 저장돼요)</p>'}
  <div class="sec">지금 내 랭크(${TN[r.t]})의 규칙</div><div class="rcres">${Object.keys(GN).map(g=>`<div class="q"><b>${GN[g]}</b><br><small>${ruleOf(g,r.t)}</small></div>`).join('')}</div>
  <div class="sec">랭크 올리기</div><div class="rcres">${TN.slice(0,7).map((n,i)=>`<div class="q">${badge(i)} → ${badge(i+1)}<span style="float:right">${NEED[i]} 포인트</span></div>`).join('')}</div>
@@ -5578,7 +5583,7 @@ const UPD={v:'2026-12-14',title:'새로운 업데이트!',items:[
  ['랭크','브론즈 → 실버 → 골드 → 다이아몬드 → 신화 → 전설 → 마스터 → 프로. 이름 옆에 내 랭크가 보여요.'],
  ['새 칭호','경쟁전 랭크 칭호와 게임 칭호가 늘었어요. 수첩에서 칭호를 바꿀 수 있어요.'],
  ['새 스킨','레몬 · 민트초코 · 구름 · 판다 · 우주 · 불꽃 · 무지개 모찌가 상점에 나왔어요.'],
- ['내 사진 모찌','갤러리 사진으로 나만의 모찌를 만들 수 있어요 (1000 코인, 바꿀 때마다 1000 코인).'],
+ ['내 사진 모찌','갤러리 사진으로 나만의 모찌를 만들 수 있어요 (처음은 무료, 바꿀 때마다 1000 코인).'],
  ['모찌 서바이벌','연습장이 생겼고 봇이 훨씬 똑똑해졌어요.']]};
 G.UPD=UPD;
 (function updWatch(){let shown=false;const seen=()=>{try{return localStorage.getItem('mochi_upd')===UPD.v}catch(e){return true}};
