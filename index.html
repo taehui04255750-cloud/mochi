@@ -566,6 +566,7 @@ body:not(.x) .land-only{}
 .c3pp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.c3pp .pb{padding:12px 0;min-width:0;justify-content:center;text-align:center}
 .port .c3tr{flex-direction:column;align-items:flex-end}
 @media (max-height:440px){#c3Card{width:205px;padding:7px 9px}#c3Info{top:calc(104px + var(--st))}}
+.phed{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0}.phed canvas{border-radius:10px;background:#111}.phpv{display:flex;flex-direction:column;align-items:center;gap:2px}.phpv canvas{background:transparent}.phz{display:flex;gap:8px;align-items:center;justify-content:center;margin:4px 0}.phz input{flex:1;max-width:240px}
 .cpb{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:800;font-size:11px;line-height:16px;vertical-align:middle}.cpb.big{font-size:15px;padding:6px 10px;line-height:20px}
 .cpme{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.cpbar{height:9px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden;margin-top:4px}.cpbar i{display:block;height:100%;background:linear-gradient(90deg,#7dff8a,#ffd23f)}.cpsm{font-size:12px;opacity:.9;margin:3px 0}.cpup{text-align:center;padding:6px 0}
 </style>
@@ -921,6 +922,8 @@ function skinPattern(sk,x,cy,rx,ry){const c=ctx;
 const PHOTO={};function photoImg(k){if(!k||!/^[0-9a-f]{10}$/.test(k))return null;let p=PHOTO[k];if(!p){p=PHOTO[k]={img:null};try{api('/api/photo?k='+k,null,15000).then(r=>{if(r&&r.img){const im=new Image();im.onload=()=>{p.img=im};im.src=r.img}}).catch(()=>{})}catch(e){}}return p.img}
 function photoPut(k,src){const p=PHOTO[k]={img:null},im=new Image();im.onload=()=>{p.img=im};im.src=src}
 try{G.photoImg=photoImg;G.photoPut=photoPut}catch(e){}
+// 광장 캐릭터 크기 (설정 · 광장에서만)
+const mszOf=()=>{const v=+((G.settings||{}).msz)||1;return Math.max(1,Math.min(2.2,v))};
 function drawMochi(x,y,o){const S=o.scale||1;if(S!==1){ctx.save();ctx.translate(x,y);ctx.scale(S,S);drawMochi(0,0,{...o,scale:1});ctx.restore();return}
  const ac=o.acc!==undefined?o.acc:(o.look&&typeof P!=='undefined'&&o.look===P.look?P.acc:null),headAc=ac&&ACC[ac]&&ACC[ac].k==='head';
  const sk=o.skin!==undefined?o.skin:(o.look&&typeof P!=='undefined'&&o.look===P.look?P.skin:null),SKd=sk&&SKIN[sk],body=SKd?SKd.c:(o.body||'#fff4e2');
@@ -1149,12 +1152,12 @@ function render(){const m=G.map,W=m.pw,H=m.ph,PX=G.cpx||1,Z=Math.max(1,VW/W,VH/H
  for(const p of MAP.portals){for(let i=0;i<3;i++){const a=P.t*1.4+i*2.1,rr=(P.t*20+i*13)%34;ctx.fillStyle=hexA(p.col,.9-rr/40);ctx.fillRect(Math.round(p.x+Math.cos(a)*24),Math.round(p.y-20-rr),2,2)}}
  const ents=[];
  for(const p of MAP.portals)if(p.built)ents.push({y:p.y-2,d:()=>drawArch(p)});
- for(const r of NET.remotes.values())if(r.sc===G.mapId)ents.push({y:r.y,d:()=>{const dt0=r.dance?(performance.now()-r.dance.t0)/1000:0;G.soc.withDance(ctx,r.dance&&r.dance.id,dt0,r.x,r.y,ddx=>drawMochi(r.x,r.y,{body:r.body,look:r.look,skin:r.skin,acc:r.acc,dx:ddx!=null?ddx:r.dx,dy:r.dy,t:P.t,walk:r.walk,scale:CFG.CHAR_SCALE}));
-  if(G.settings.tags!==0){tag((r.lv?'Lv.'+r.lv+' ':'')+r.nick,r.x,r.y+4,'rgba(26,58,140,.9)','#e3f0ff','700 10.5px Galmuri11,system-ui,sans-serif');if(r.rk>=0)G.labels.push(['rk',r.rk,(r.lv?'Lv.'+r.lv+' ':'')+r.nick,r.x,r.y+4,'700 10.5px Galmuri11,system-ui,sans-serif'])}if(r.tt&&G.settings.tags!==0)tag('《'+r.tt+'》',r.x,r.y+21,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif');if(r.bubble)G.labels.push(['bubble',r.x,r.y-62,r.bubble.text]);if(r.emo){const k=(performance.now()-r.emo.t0)/3000;if(k<1)G.labels.push(['emo',r.x,r.y-66,r.emo.id,k]);else r.emo=null}}});
+ for(const r of NET.remotes.values())if(r.sc===G.mapId)ents.push({y:r.y,d:()=>{const dt0=r.dance?(performance.now()-r.dance.t0)/1000:0;G.soc.withDance(ctx,r.dance&&r.dance.id,dt0,r.x,r.y,ddx=>drawMochi(r.x,r.y,{body:r.body,look:r.look,skin:r.skin,acc:r.acc,dx:ddx!=null?ddx:r.dx,dy:r.dy,t:P.t,walk:r.walk,scale:CFG.CHAR_SCALE*mszOf()}));
+  if(G.settings.tags!==0){tag((r.lv?'Lv.'+r.lv+' ':'')+r.nick,r.x,r.y+4,'rgba(26,58,140,.9)','#e3f0ff','700 10.5px Galmuri11,system-ui,sans-serif');if(r.rk>=0)G.labels.push(['rk',r.rk,(r.lv?'Lv.'+r.lv+' ':'')+r.nick,r.x,r.y+4,'700 10.5px Galmuri11,system-ui,sans-serif'])}if(r.tt&&G.settings.tags!==0)tag('《'+r.tt+'》',r.x,r.y+21,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif');if(r.bubble)G.labels.push(['bubble',r.x,r.y-62-(mszOf()-1)*58,r.bubble.text]);if(r.emo){const k=(performance.now()-r.emo.t0)/3000;if(k<1)G.labels.push(['emo',r.x,r.y-66-(mszOf()-1)*58,r.emo.id,k]);else r.emo=null}}});
  if(G.started&&G.wallet&&G.wallet.eq.p&&G.drawPet){const pp=G.petPos||(G.petPos={x:P.x,y:P.y});const tx=P.x-P.dir.x*36-(Math.abs(P.dir.x)<.3?22:0),ty=P.y-P.dir.y*22+2;pp.x+=(tx-pp.x)*.12;pp.y+=(ty-pp.y)*.12;
   ents.push({y:pp.y,d:()=>G.drawPet(ctx,G.wallet.eq.p,pp.x,pp.y-14,2.6,P.t)})}
- if(G.started)ents.push({y:P.y,d:()=>{const dt0=P.dance?(performance.now()-P.dance.t0)/1000:0;G.soc.withDance(ctx,P.dance&&P.dance.id,dt0,P.x,P.y,ddx=>drawMochi(P.x,P.y,{body:P.body,look:P.look,skin:P.skin,acc:P.acc,dx:ddx!=null?ddx:P.dir.x,dy:P.dir.y,t:P.t,walk:P.walk||P.dashT>0,scale:CFG.CHAR_SCALE}));
-  const me=G.soc.me;tag((me?'Lv.'+me.lv+' ':'')+(G.settings.nick||'나'),P.x,P.y+4,'rgba(120,84,10,.9)','#fff2c4','700 10.5px Galmuri11,system-ui,sans-serif');if(me&&me.rank&&me.rank.games>0)G.labels.push(['rk',me.rank.t,(me?'Lv.'+me.lv+' ':'')+(G.settings.nick||'나'),P.x,P.y+4,'700 10.5px Galmuri11,system-ui,sans-serif']);if(me&&me.tt)tag('《'+me.tt+'》',P.x,P.y+21,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif');if(P.bubble)G.labels.push(['bubble',P.x,P.y-62,P.bubble.text]);if(P.emo){const k=(performance.now()-P.emo.t0)/3000;if(k<1)G.labels.push(['emo',P.x,P.y-66,P.emo.id,k])}}});
+ if(G.started)ents.push({y:P.y,d:()=>{const dt0=P.dance?(performance.now()-P.dance.t0)/1000:0;G.soc.withDance(ctx,P.dance&&P.dance.id,dt0,P.x,P.y,ddx=>drawMochi(P.x,P.y,{body:P.body,look:P.look,skin:P.skin,acc:P.acc,dx:ddx!=null?ddx:P.dir.x,dy:P.dir.y,t:P.t,walk:P.walk||P.dashT>0,scale:CFG.CHAR_SCALE*mszOf()}));
+  const me=G.soc.me;tag((me?'Lv.'+me.lv+' ':'')+(G.settings.nick||'나'),P.x,P.y+4,'rgba(120,84,10,.9)','#fff2c4','700 10.5px Galmuri11,system-ui,sans-serif');if(me&&me.rank&&me.rank.games>0)G.labels.push(['rk',me.rank.t,(me?'Lv.'+me.lv+' ':'')+(G.settings.nick||'나'),P.x,P.y+4,'700 10.5px Galmuri11,system-ui,sans-serif']);if(me&&me.tt)tag('《'+me.tt+'》',P.x,P.y+21,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif');if(P.bubble)G.labels.push(['bubble',P.x,P.y-62-(mszOf()-1)*58,P.bubble.text]);if(P.emo){const k=(performance.now()-P.emo.t0)/3000;if(k<1)G.labels.push(['emo',P.x,P.y-66-(mszOf()-1)*58,P.emo.id,k])}}});
  if(G.soc.ev)ents.push({y:-1e9,d:()=>G.soc.draw(ctx)});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  for(const f of fx){const k=Math.min(1,f.t/f.life);
@@ -1415,7 +1418,7 @@ G.recAdd=(g,x)=>{if(!RANK[g]||!canRec())return;const L=recLocal(),n=((L[g]&&+L[g
 async function recSync(){if(!canRec())return;try{const srv=await api('/api/my',{id:G.account.id,key:G.account.key});const L=recLocal();
  if(srv&&srv._del){const D=L._d||(L._d={});for(const [g,t] of Object.entries(srv._del))if(D[g]!==t){D[g]=t;delete L[g]}}
  for(const g in RANK){const a=L[g],b=srv&&srv[g];if(b&&recBetter(g,b.v,a&&a.v))L[g]={v:b.v,x:b.x||''};else if(a&&recBetter(g,a.v,b&&b.v))recSend(g,a.v,a.x)}recPut(L)}catch(e){}}
-let rankTab='jump';
+let rankTab='@comp';
 // ---- 코인 지갑 (로그인하면 서버에, 아니면 이 기기에) ----
 G.wallet={coins:0,own:['basic'],eq:{k:'basic',p:''},lucky:0};G.walletServer=false;
 const walKey=()=>canRec()?'mochi_wallet_'+G.account.id:'mochi_wallet_local';
@@ -1438,14 +1441,20 @@ G.buyLucky=async(n)=>{n=n||1;if(canRec()){try{const r=await api('/api/buy',{id:G
  if(G.wallet.coins<20*n){toast('코인이 모자라요');return false}walSet({...G.wallet,coins:G.wallet.coins-20*n,lucky:(G.wallet.lucky||0)+n});return true};
 G.useLucky=()=>{if((G.wallet.lucky||0)<=0)return false;walSet({...G.wallet,lucky:G.wallet.lucky-1});if(canRec())api('/api/uselucky',{id:G.account.id,key:G.account.key}).then(r=>walSet(r.wallet)).catch(()=>{});return true};
 G.equip=async(o)=>{const eq={...G.wallet.eq,...o};if(canRec()){try{const r=await api('/api/equip',{id:G.account.id,key:G.account.key,...o});walSet(r.wallet);return}catch(e){toast('장착하지 못했어요');return}}walSet({...G.wallet,eq})};
+// 경쟁전 랭크 순위 (랭크가 높고 포인트가 많은 순서)
+function rankComp(el){api('/api/comp/top',null,15000).then(list=>{if(rankTab!=='@comp'||!$('rkList'))return;const me=G.account&&G.account.nick,C=G.RANK_C,N=G.RANK_N;
+  const b=t=>`<span class="cpb" style="background:${C[t][0]};color:${C[t][1]}">${N[t]}</span>`;
+  el.innerHTML=(list&&list.length?list.map((r,i)=>`<div class="plrow rkrow${r.nick===me?' me':''}"><b class="rkn" style="color:${['#ffd23f','#d8e0f0','#e0a060'][i]||'#a7b0ca'}">${i+1}등</b><span>${esc(r.nick)} ${b(r.t)}</span><small class="rkv">${r.t>=7?'프로 점수 ':''}${r.p}점</small></div>`).join(''):'<div class="info">아직 경쟁전 기록이 없어요. 광장 아래쪽 경쟁전 포탈에서 도전해 보세요!</div>');
+  const m=G.soc&&G.soc.me&&G.soc.me.rank;if(m&&m.games>0)el.insertAdjacentHTML('beforeend',`<div class="info">내 랭크: ${b(m.t)} ${m.t>=7?'프로 점수 '+m.p:m.p+' / '+m.need+' 포인트'} · ${m.games}판 ${m.w}승</div>`)}).catch(()=>{if($('rkList'))el.textContent='순위를 불러오지 못했어요'})}
 function renderRank(){const el=$('rkList'),tb=$('rkTabs');if(!el||!tb)return;
  // 카트는 "모찌 카트" 버튼 하나로 묶고, 누르면 아래에 맵 고르기가 나와요
- const isK=k=>/^kart\d+$/.test(k),inK=isK(rankTab),main=[];let kAdded=false;for(const [k,[n]] of Object.entries(RANK)){if(isK(k)){if(!kAdded){main.push(['@kart','모찌 카트']);kAdded=true}}else main.push([k,n])}
+ const isK=k=>/^kart\d+$/.test(k),inK=isK(rankTab),main=[['@comp','경쟁전 랭크']];let kAdded=false;for(const [k,[n]] of Object.entries(RANK)){if(isK(k)){if(!kAdded){main.push(['@kart','모찌 카트']);kAdded=true}}else main.push([k,n])}
  tb.innerHTML=main.map(([k,n])=>`<button class="pb${(k==='@kart'?inK:k===rankTab)?' main':''}" data-rk="${k}">${n}${k==='@kart'?' ▾':''}</button>`).join('')+
   (inK?`<div class="rksub">${Object.entries(RANK).filter(([k])=>isK(k)).map(([k,[n]])=>`<button class="pb${k===rankTab?' main':''}" data-rk="${k}">${n.replace(/^카트 · /,'')}</button>`).join('')}</div>`:'');
  tb.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;rankTab=k==='@kart'?(inK?rankTab:'kart1'):k;renderRank()});
  if(!wsBase()||NET.mode==='claude'){el.textContent='순위는 Render 게임 링크(mochi-vjh7.onrender.com)에서 볼 수 있어요.';return}
  el.textContent='불러오는 중…';const g=rankTab;
+ if(g==='@comp'){rankComp(el);return}
  api('/api/rank?g='+g,null,15000).then(list=>{if(rankTab!==g||!$('rkList'))return;const R=RANK[g];
   if(!list||!list.length){el.innerHTML='<div class="info">아직 기록이 없어요. 첫 1등이 되어 보세요!</div>';return}
   const adm=!!(G.soc&&G.soc.me&&G.soc.me.admin)&&canRec();
@@ -2265,12 +2274,36 @@ const _emp={};function emoPrev(id){if(_emp[id])return _emp[id];const c=document.
  else{drawMochi(32,60,{body:'#fff4e2',look:{hat:'sprout'},dx:0,dy:.4,t:1,scale:1.1});G.soc.emoDraw(ctx,id,32,16,.5)}}finally{ctx=keep}return _emp[id]=c.toDataURL()}
 // 내 사진 모찌: 갤러리에서 사진을 골라 가운데를 네모로 잘라 작게 줄여서 보내요 (1000코인)
 function photoPick(done){if(!canRec()){toast('내 사진 모찌는 로그인해야 만들 수 있어요');return}const free=!G.wallet.ph;if(!free&&!(G.soc&&G.soc.me&&G.soc.me.admin)&&(G.wallet.coins||0)<1000){toast(`코인이 ${1000-(G.wallet.coins||0)}개 모자라요`);return}
- const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;toast('사진을 여는 중…');photoLoad(f).then(im=>{
-  const c=document.createElement('canvas'),S=112;c.width=c.height=S;const g=c.getContext('2d'),m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);let url=c.toDataURL('image/jpeg',.85);if(url.length>58000)url=c.toDataURL('image/jpeg',.6);
-  const pv=(()=>{const k='pv'+Date.now().toString(16).slice(-8);return k})();
-  openPanel('photo','내 사진 모찌',`<p class="txt">이 사진으로 모찌를 만들까요? ${free?'<b style="color:#7dff8a">처음 한 번은 무료</b>예요!':'<b style="color:#ffe08a">1000 코인</b>이 들어요.'}<br><small style="opacity:.8">${free?'다음에 사진을 바꿀 때는 1000 코인이 들어요. ':''}다른 친구들도 볼 수 있어요.</small></p><div style="text-align:center"><img src="${url}" style="width:112px;height:112px;border-radius:50%;border:3px solid #fff;image-rendering:auto"></div><div class="btns"><button class="pb main" id="phOk">${free?'만들기 · 무료':'바꾸기 · 1000 코인'}</button><button class="pb" id="phNo">취소</button></div>`,p=>{
-   p.querySelector('#phNo').onclick=()=>{closePanel();if(done)openShop()};
-   p.querySelector('#phOk').onclick=async e=>{e.target.disabled=true;try{const r=await api('/api/photo/set',{id:G.account.id,key:G.account.key,img:url},20000);if(r.wallet&&r.wallet.ph)photoPut(r.wallet.ph,url);walSet(r.wallet);if(r.ev&&r.ev.length)G.emit('earned',{ev:r.ev});try{netSend(true)}catch(_){}toast('내 사진 모찌를 만들었어요!');closePanel();if(done)openShop()}catch(err){toast(err.code==='coins'?'코인이 모자라요':'사진을 올리지 못했어요');e.target.disabled=false}}})},e=>toast((e&&e.message)||'사진을 열지 못했어요'))};inp.click()}
+ const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;toast('사진을 여는 중…');photoLoad(f).then(im=>photoEdit(im,free,done),e=>toast((e&&e.message)||'사진을 열지 못했어요'))};inp.click()}
+// 사진 편집: 끌어서 위치 옮기기 · 확대(슬라이더 · 두 손가락 · 마우스 휠) · 옆에 실제 모찌 미리보기
+function photoEdit(im,free,done){try{$('toast').classList.remove('on')}catch(e){}const W=im.width,H=im.height,m=Math.min(W,H),ST={z:1,cx:W/2,cy:H/2},V=220,TK='eeeeeeeeee';
+ const side=()=>m/ST.z,clamp=()=>{const h=side()/2;ST.cx=Math.max(h,Math.min(W-h,ST.cx));ST.cy=Math.max(h,Math.min(H-h,ST.cy))};
+ const out=document.createElement('canvas');out.width=out.height=112;const og=out.getContext('2d');
+ openPanel('photo','내 사진 모찌',`<p class="txt">사진을 <b>끌어서 위치</b>를 옮기고, <b>확대</b>해서 모찌에 들어갈 부분을 골라요.</p>
+  <div class="phed"><canvas id="phCv" width="${V*2}" height="${V*2}" style="width:${V}px;height:${V}px"></canvas><div class="phpv"><canvas id="phPv" width="192" height="192" style="width:96px;height:96px"></canvas><small>미리보기</small></div></div>
+  <div class="phz"><span>작게</span><input type="range" id="phZ" min="100" max="400" step="5" value="100"><span>크게</span></div>
+  <p class="txt">${free?'<b style="color:#7dff8a">처음 한 번은 무료</b>예요!':'<b style="color:#ffe08a">1000 코인</b>이 들어요.'}<br><small style="opacity:.8">${free?'다음에 사진을 바꿀 때는 1000 코인이 들어요. ':''}다른 친구들도 볼 수 있어요.</small></p>
+  <div class="btns"><button class="pb main" id="phOk">${free?'만들기 · 무료':'바꾸기 · 1000 코인'}</button><button class="pb" id="phAg">다른 사진</button><button class="pb" id="phNo">취소</button></div>`,p=>{
+  const cv=p.querySelector('#phCv'),g=cv.getContext('2d'),pv=p.querySelector('#phPv'),zi=p.querySelector('#phZ');
+  const draw=()=>{clamp();const sd=side(),x0=ST.cx-sd/2,y0=ST.cy-sd/2;g.clearRect(0,0,V*2,V*2);g.drawImage(im,x0,y0,sd,sd,0,0,V*2,V*2);
+   g.save();g.fillStyle='rgba(10,10,25,.55)';g.beginPath();g.rect(0,0,V*2,V*2);g.arc(V,V,V-6,0,Math.PI*2);g.fill('evenodd');g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(V,V,V-6,0,Math.PI*2);g.stroke();g.restore();
+   og.clearRect(0,0,112,112);og.drawImage(im,x0,y0,sd,sd,0,0,112,112);PHOTO[TK]={img:out};
+   const pg=pv.getContext('2d'),keep=ctx;pg.clearRect(0,0,192,192);ctx=pg;try{ctx.save();ctx.scale(2,2);drawMochi(48,84,{skin:'sk_photo',body:'#fff',look:{ph:TK},dx:0,dy:.4,t:1,walk:false,scale:2});ctx.restore()}finally{ctx=keep}};
+  // 끌기 (돌린 화면이면 방향도 맞춰요) · 두 손가락 확대
+  const pts=new Map();let pinch=0,pz=1;const loc=e=>G.rot?{x:e.clientY,y:-e.clientX}:{x:e.clientX,y:e.clientY};
+  cv.style.touchAction='none';cv.style.cursor='grab';
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,loc(e));if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);pz=ST.z}};
+  cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),n=loc(e);pts.set(e.pointerId,n);
+   if(pts.size===2&&pinch>0){const [a,b]=[...pts.values()];ST.z=Math.max(1,Math.min(4,pz*Math.hypot(a.x-b.x,a.y-b.y)/pinch));zi.value=Math.round(ST.z*100)}
+   else{const k=side()/V;ST.cx-=(n.x-o.x)*k;ST.cy-=(n.y-o.y)*k}draw()};
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0};cv.onpointerup=up;cv.onpointercancel=up;
+  cv.onwheel=e=>{e.preventDefault();ST.z=Math.max(1,Math.min(4,ST.z*(e.deltaY<0?1.1:1/1.1)));zi.value=Math.round(ST.z*100);draw()};
+  zi.oninput=()=>{ST.z=+zi.value/100;draw()};
+  G._phEdit={ST,draw,out};draw();
+  p.querySelector('#phNo').onclick=()=>{closePanel();if(done)openShop()};
+  p.querySelector('#phAg').onclick=()=>photoPick(done);
+  p.querySelector('#phOk').onclick=async e=>{e.target.disabled=true;draw();let url=out.toDataURL('image/jpeg',.88);if(url.length>58000)url=out.toDataURL('image/jpeg',.6);
+   try{const r=await api('/api/photo/set',{id:G.account.id,key:G.account.key,img:url},20000);if(r.wallet&&r.wallet.ph)photoPut(r.wallet.ph,url);walSet(r.wallet);if(r.ev&&r.ev.length)G.emit('earned',{ev:r.ev});try{netSend(true)}catch(_){}toast('내 사진 모찌를 만들었어요!');closePanel();if(done)openShop()}catch(err){toast(err.code==='coins'?'코인이 모자라요':'사진을 올리지 못했어요');e.target.disabled=false}}})}
 G.photoPick=photoPick;
 // 사진 열기: 먼저 작게 줄이면서 열고(아주 큰 사진도 돼요), 안 되면 그림으로 열어요
 async function photoLoad(f){const heic=/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
@@ -5481,9 +5514,11 @@ function openSettings(){closeMenu&&closeMenu();const S=G.settings,mv=S.mv==null?
   row('진동',seg('vib',[[1,'켜기'],[0,'끄기']],S.vib===0?0:1)+(navigator.vibrate?'':'<small class="stn">이 기기는 진동이 안 돼요</small>'))+
   row('화질',seg('gq',[['high','높음'],['low','낮음 (가벼움)']],S.gq==='low'?'low':'high'))+
   row('이름표',seg('tags',[[1,'보이기'],[0,'숨기기']],S.tags===0?0:1))+
+  row('광장 캐릭터 크기',`<input type="range" min="100" max="220" step="10" value="${Math.round((S.msz||1)*100)}" id="stMs"><b id="stMsT">${Math.round((S.msz||1)*100)}%</b><small class="stn">광장에서만 커져요 (게임 안은 그대로)</small>`)+
   `</div>`,
  p=>{const mvI=p.querySelector('#stMv'),svI=p.querySelector('#stSv');
   mvI.oninput=()=>{const v=+mvI.value;p.querySelector('#stMvT').textContent=v;G.settings.mv=v;if(G.Music){if(v===0&&G.Music.on)G.Music.setOn(false);else if(v>0&&!G.Music.on)G.Music.setOn(true);G.Music.setVol()}};mvI.onchange=()=>save(true);
+  const msI=p.querySelector('#stMs');msI.oninput=()=>{const v=+msI.value;p.querySelector('#stMsT').textContent=v+'%';G.settings.msz=v/100};msI.onchange=()=>save(true);
   svI.oninput=()=>{const v=+svI.value;p.querySelector('#stSvT').textContent=v;G.settings.sv=v;G.applySfx()};svI.onchange=()=>{save(true);if(G.Music)G.Music.beep(660,.15)};
   p.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sk,v=b.dataset.sv;setVal(k,/^\d+$/.test(v)?+v:v);p.querySelectorAll(`[data-sk="${k}"]`).forEach(x=>x.classList.toggle('main',x===b));
    if(k==='gq'){dispatchEvent(new Event('resize'));toast(v==='low'?'화질 낮음: 화면이 가벼워져요':'화질 높음')}if(k==='vib'&&v==='1')G.vib(60)});
@@ -5578,13 +5613,13 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-14',title:'새로운 업데이트!',items:[
- ['경쟁전','광장 아래쪽 포탈에 경쟁전이 생겼어요! 여러 게임 중 랜덤 2개를 해서 랭크를 올려요.'],
- ['랭크','브론즈 → 실버 → 골드 → 다이아몬드 → 신화 → 전설 → 마스터 → 프로. 이름 옆에 내 랭크가 보여요.'],
- ['새 칭호','경쟁전 랭크 칭호와 게임 칭호가 늘었어요. 수첩에서 칭호를 바꿀 수 있어요.'],
- ['새 스킨','레몬 · 민트초코 · 구름 · 판다 · 우주 · 불꽃 · 무지개 모찌가 상점에 나왔어요.'],
- ['내 사진 모찌','갤러리 사진으로 나만의 모찌를 만들 수 있어요 (처음은 무료, 바꿀 때마다 1000 코인).'],
- ['모찌 서바이벌','연습장이 생겼고 봇이 훨씬 똑똑해졌어요.']]};
+const UPD={v:'2026-12-15',title:'새로운 업데이트!',items:[
+ ['광장 캐릭터 크기','설정에서 광장 모찌 크기를 100%~220%로 키울 수 있어요. 사진 스킨이 더 잘 보여요! (게임 안은 그대로)'],
+ ['경쟁전 랭크 순위','게시판 명예의 전당 첫 칸에서 경쟁전 랭크 순위를 볼 수 있어요.'],
+ ['내 사진 모찌','처음 만드는 사진은 무료예요! 큰 사진도 잘 열려요. (바꿀 때는 1000 코인)'],
+ ['경쟁전','두 게임 합계로 지면 패배 점수가 더 깎여요. 다이아부터는 승급까지 더 많은 판이 필요해요.'],
+ ['경쟁전 · 랭크','광장 아래쪽 포탈에서 랜덤 게임 2개로 브론즈부터 프로까지 랭크를 올려요.'],
+ ['새 스킨 · 칭호','레몬 · 민트초코 · 구름 · 판다 · 우주 · 불꽃 · 무지개 모찌와 새 칭호가 생겼어요.']]};
 G.UPD=UPD;
 (function updWatch(){let shown=false;const seen=()=>{try{return localStorage.getItem('mochi_upd')===UPD.v}catch(e){return true}};
  const tick=()=>{if(shown||seen())return;const tut=$('tut');if(!G.started||G.scene!=='plaza'||panelKind||(tut&&tut.style.display!=='none'&&tut.offsetParent))return;
@@ -5592,6 +5627,7 @@ G.UPD=UPD;
   openPanel('upd',UPD.title,`<p class="txt" style="opacity:.8;font-size:12px">${UPD.v} 업데이트</p><div class="rcres">${UPD.items.map(([a,b])=>`<div class="q"><b style="color:#ffe08a">${esc(a)}</b><br><small>${esc(b)}</small></div>`).join('')}</div><div class="btns"><button class="pb main" id="updOk">좋아요!</button></div>`,p=>{p.querySelector('#updOk').onclick=()=>closePanel()})};
  setInterval(tick,2000)})();
 try{G._t={pk:()=>panelKind,PLAZA:()=>PLAZA,NET:()=>NET,send:()=>netSend(true),Pp:()=>P,joy:()=>joy,blocked:(x,y)=>blocked(x,y,P.r)}}catch(e){}
+try{G._t.openPlayers=()=>openPlayers()}catch(e){}
 
 // =====================================================================
 //  광장 남쪽 · 모찌 원블록 — 하늘에 블록 하나! 캐면 계속 새 블록이 나와요.
