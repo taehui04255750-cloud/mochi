@@ -38,7 +38,7 @@ const pub = (id, u) => ({ id, nick: u.nick, created: u.created, salt: u.salt, ha
 const GAMES = { bg: 1, castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, kart5: -1, kart6: -1, kart7: -1, kart8: -1, kart9: -1, kart10: -1, oneblock: 1, timestop: -1, duel: 1, hide: 1 };
 // 상점 물건 값 (화면의 값과 같아야 해요)
 const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500,
-  sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800, sk_king: 1e12,
+  sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800, sk_king: 1e12, sk_lemon: 300, sk_mint: 550, sk_cloud: 450, sk_panda: 700, sk_galaxy: 900, sk_fire: 1000, sk_rainbow: 1200, sk_photo: 1e12,
   // 액세서리 (스킨과 같이 쓸 수 있어요)
   ac_ribbon: 200, ac_glasses: 250, ac_flower: 200, ac_headset: 350, ac_wizard: 500, ac_cat: 400, ac_star: 300, ac_bowtie: 250, ac_halo: 600, ac_horn: 450,
   // 이모티콘 · 춤
@@ -62,7 +62,7 @@ function reward(g, place, n, v) {
   if (place === 3) return 20;
   return 10;
 }
-const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '', a: '', kc: '', kw: '', kf: '' }, u.eq || {}), lucky: u.lucky || 0 });
+const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '', a: '', kc: '', kw: '', kf: '' }, u.eq || {}), lucky: u.lucky || 0, ph: u.photo ? u.photo.k : '' });
 const LUCKY_PRICE = 20;
 function setRec(id, g, v, x) {
   const dir = GAMES[g]; v = Math.round(+v * 100) / 100;
@@ -128,7 +128,7 @@ function readBody(req, res, cb, max) {
   req.on('end', () => { let d; try { d = JSON.parse(body || '{}'); } catch (e) { json(res, 400, { error: 'json' }); return; } if (!d || typeof d !== 'object') d = {}; cb(d); });
 }
 // 한 번만 주는 선물 (계정에 표시를 남겨서 두 번 주지 않아요)
-const ALL_SKINS = ['sk_strawberry', 'sk_pineapple', 'sk_tangerine', 'sk_grape', 'sk_watermelon', 'sk_peach', 'sk_blueberry', 'sk_melon', 'sk_choco', 'sk_sakura', 'sk_king'];
+const ALL_SKINS = ['sk_strawberry', 'sk_pineapple', 'sk_tangerine', 'sk_grape', 'sk_watermelon', 'sk_peach', 'sk_blueberry', 'sk_melon', 'sk_choco', 'sk_sakura', 'sk_king', 'sk_lemon', 'sk_mint', 'sk_cloud', 'sk_panda', 'sk_galaxy', 'sk_fire', 'sk_rainbow'];
 const GIFTS = [{ nick: '이태희', coins: 10000, flag: 'g10000' }, { nick: '이태희(관리자)', coins: 10000, flag: 'g10000' },
   { nick: '이태희', items: ALL_SKINS, equip: 'sk_king', flag: 'gking' }, { nick: '이태희(관리자)', items: ALL_SKINS, equip: 'sk_king', flag: 'gking' }];
 // 계정 초기화 (한 번만): 아이디·닉네임·비밀번호만 남기고 코인·물건·레벨·기록을 모두 지워요
@@ -165,8 +165,8 @@ const lvBonusOf = L => 200 + (L / 5) * 100;
 function lvBonus(u, out) { const L = lvOf(u.xp || 0).lv; let r = u.lvR | 0, got = 0;
   for (let m = r + 5 - (r % 5); m <= L; m += 5) { const c = lvBonusOf(m); u.coins = Math.min(1e7, (u.coins || 0) + c); r = m; got++; inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `레벨 ${m} 달성 보상` }); if (out) out.push({ k: 'lvb', lv: m, c }); }
   if (got) { u.lvR = r; markDirty(); } }
-const PLAY_GAMES = ['bg', 'race', 'tag', 'jump', 'balloon', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock'], PLAY_RL = new Map();
-const PNAME = { bg: '모찌 서바이벌', race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
+const PLAY_GAMES = ['comp', 'bg', 'race', 'tag', 'jump', 'balloon', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock'], PLAY_RL = new Map();
+const PNAME = { comp: '경쟁전', bg: '모찌 서바이벌', race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
 const GNAME = { kart: '모찌 카트', jump: '점프 타워', timestop: '타임 스톱', balloon: '물풍선 전쟁', curl: '모찌 컬링', rhythm: '리듬 게임', castle: '성벽 방어', tag: '술래잡기', draw: '그림 맞히기', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어' };
 const QPOOL = [
   { k: 'play', n: 3, t: '아무 게임이나 3판 하기', c: 60 }, { k: 'play', n: 5, t: '아무 게임이나 5판 하기', c: 100 },
@@ -196,13 +196,62 @@ const ACH = [
   { id: 'a_gift', t: '나눔 천사', d: '선물 5번 보내기', c: 200, f: u => ST(u).gift >= 5 },
   { id: 'a_quest', t: '퀘스트 마스터', d: '일일 퀘스트 20개 끝내기', c: 400, f: u => ST(u).quest >= 20 },
   { id: 'a_fashion', t: '패셔니스타', d: '스킨·액세서리 6개 모으기', c: 200, f: u => (u.own || []).filter(x => /^(sk|ac)_/.test(x)).length >= 6 },
-  { id: 'a_dance', t: '댄스 스타', d: '춤 2개 모으기', c: 150, f: u => (u.own || []).filter(x => /^dn_/.test(x)).length >= 2 }];
+  { id: 'a_dance', t: '댄스 스타', d: '춤 2개 모으기', c: 150, f: u => (u.own || []).filter(x => /^dn_/.test(x)).length >= 2 },
+  { id: 'a_tag', t: '날쌘 도망자', d: '술래잡기 10판', c: 200, f: u => (ST(u).g.tag || 0) >= 10 },
+  { id: 'a_rhythm', t: '리듬 천재', d: '리듬 모찌 10판', c: 200, f: u => (ST(u).g.rhythm || 0) >= 10 },
+  { id: 'a_duel', t: '결투의 달인', d: '모찌 결투 10판', c: 200, f: u => (ST(u).g.duel || 0) >= 10 },
+  { id: 'a_bg', t: '생존왕', d: '모찌 서바이벌 10판', c: 200, f: u => (ST(u).g.bg || 0) >= 10 },
+  { id: 'a_photo', t: '나만의 모찌', d: '내 사진으로 스킨 만들기', c: 100, f: u => !!(u.photo && u.photo.k) },
+  { id: 'a_comp1', t: '첫 승부', d: '경쟁전에서 1번 이기기', c: 100, f: u => (u.rank || {}).w >= 1 },
+  { id: 'a_comp20', t: '승부사', d: '경쟁전에서 20번 이기기', c: 500, f: u => (u.rank || {}).w >= 20 },
+  { id: 'a_silver', t: '실버 모찌', d: '경쟁전 실버 달성', c: 200, f: u => (u.rank || {}).best >= 1 },
+  { id: 'a_gold', t: '골드 모찌', d: '경쟁전 골드 달성', c: 300, f: u => (u.rank || {}).best >= 2 },
+  { id: 'a_dia', t: '다이아 모찌', d: '경쟁전 다이아몬드 달성', c: 500, f: u => (u.rank || {}).best >= 3 },
+  { id: 'a_myth', t: '신화 속 모찌', d: '경쟁전 신화 달성', c: 800, f: u => (u.rank || {}).best >= 4 },
+  { id: 'a_legend', t: '전설의 모찌', d: '경쟁전 전설 달성', c: 1200, f: u => (u.rank || {}).best >= 5 },
+  { id: 'a_master', t: '마스터 모찌', d: '경쟁전 마스터 달성', c: 1600, f: u => (u.rank || {}).best >= 6 },
+  { id: 'a_pro', t: '프로 모찌', d: '경쟁전 프로 달성', c: 2500, f: u => (u.rank || {}).best >= 7 }];
+// ---------------- 경쟁전 · 랭크 ----------------
+// need: 다음 랭크까지 포인트 · G: 한 게임을 잘 해냈을 때 기본 포인트 · L: 졌을 때 깎이는 비율
+const TIERS = [{ n: '브론즈', need: 100, G: 17, L: .5 }, { n: '실버', need: 300, G: 30, L: .7 }, { n: '골드', need: 500, G: 36, L: 1 }, { n: '다이아몬드', need: 2000, G: 84, L: 1 },
+  { n: '신화', need: 3000, G: 100, L: 1 }, { n: '전설', need: 4000, G: 118, L: 1 }, { n: '마스터', need: 5000, G: 125, L: 1 }, { n: '프로', need: 0, G: 140, L: 1 }];
+const COMP_GAMES = ['tag', 'jump', 'kart', 'balloon', 'duel', 'rhythm'], COMP_NAME = { tag: '술래잡기', jump: '점프 타워', kart: '모찌 카트', balloon: '물풍선 전쟁', duel: '모찌 결투', rhythm: '리듬 모찌' };
+const JUMP_LIM = [60, 50, 50, 40, 35, 30, 27, 25];
+const rankOf = u => { const r = u.rank || (u.rank = { t: 0, p: 0, w: 0, n: 0, best: 0 }); return r; };
+// 한 게임 결과 → 포인트 ([포인트, 설명])
+function compScore(T, g, r) {
+  const { G, L } = TIERS[T], hi = T >= 3, pl = r.place | 0, R = Math.round, lose = f => -R(G * f * L);
+  if (r.quit) return [lose(.6), '중간에 나감'];
+  if (g === 'tag') return pl === 1 ? [G, '1등'] : pl === 2 ? [R(G * .6), '2등'] : [lose(pl === 3 ? .3 : .5), pl + '등'];
+  if (g === 'duel') return pl === 1 ? [G, '1등'] : pl === 2 ? [R(G * .4), '2등'] : [lose(pl === 3 ? .3 : .5), pl + '등'];
+  if (g === 'jump') { const lim = JUMP_LIM[T], t = +r.t; if (!(t > 0) || t > lim) return [lose(.5), `${lim}초 안에 못 들어옴`];
+    let p = G, why = `${t.toFixed(1)}초 (제한 ${lim}초)`;
+    if (hi) { p += R(G * (lim - t) / lim); }
+    const big = T === 3 || T === 4 ? [30, 1] : T === 5 || T === 6 ? [26, 1.5] : T === 7 ? [23, 1.5] : null;
+    if (big && t <= big[0]) { p += R(G * big[1]); why += ` · ${big[0]}초 안! 큰 가산점`; } else if (hi) why += ' · 빠를수록 가산점';
+    return [p, why]; }
+  if (g === 'kart') { const tbl = [1, .75, .5, .25, 0, -.2, -.35, -.5], f = tbl[Math.max(0, Math.min(7, pl - 1))];
+    let p = f >= 0 ? R(G * f) : lose(-f), why = pl + '등';
+    if (hi && pl === 1 && +r.gap > 0) { const b = R(G * Math.min(1, r.gap / 8)); p += b; why += ` · 2등과 ${(+r.gap).toFixed(1)}초 차이 가산점`; }
+    return [p, why]; }
+  if (g === 'balloon') { if (pl !== 1) return pl === 2 ? [0, '2등'] : [lose(pl === 3 ? .3 : .5), pl + '등'];
+    const h = Math.max(1, r.hp | 0); let p = G, why = `우승 · 하트 ${h}개 남음`; if (hi && h > 1) { p += R(G * .35 * (h - 1)); why += ' · 가산점'; } return [p, why]; }
+  if (g === 'rhythm') { if (!r.ok) return [lose(.5), '생명을 다 잃음'];
+    const sp = [1, 1.25, 1.5].includes(+r.spd) ? +r.spd : 1; let p = G, why = '끝까지 연주';
+    if (sp > 1) { p += R(G * (sp === 1.5 ? (hi ? .8 : .2) : (hi ? .4 : .1))); why += ` · ${sp}배 빠르기 가산점`; }
+    if (r.full) { p += R(G * (hi ? .3 : .1)); why += ' · 완곡 가산점'; }
+    return [p, why]; }
+  return [0, ''];
+}
+// 포인트를 더하고 승급해요 (떨어지지는 않아요 · 0 아래로는 안 내려가요)
+function compApply(r, total) { r.p = Math.max(0, r.p + total); while (r.t < 7 && r.p >= TIERS[r.t].need) { r.p -= TIERS[r.t].need; r.t++; } }
+const rankPub = u => { const r = rankOf(u); return { t: r.t, p: r.p, need: TIERS[r.t].need, n: TIERS[r.t].n, w: r.w, games: r.n, best: r.best }; };
 function checkAch(u, out) { u.ach = u.ach || []; for (const a of ACH) if (!u.ach.includes(a.id) && a.f(u)) { u.ach.push(a.id); u.coins = Math.min(1e7, (u.coins || 0) + a.c); if (out) out.push({ k: 'ach', t: a.t, c: a.c }); } }
 function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }]).slice(-20); }
 function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
 function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'admin') return isAdmin(id) ? '관리자' : ''; const a = ACH.find(x => x.id === t); return a && (u.ach || []).includes(t) ? a.t : ''; }
 function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.title = 'admin'; markDirty(); } const L = lvOf(u.xp || 0), q = quests(id, u);
-  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
+  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, rank: rankPub(u), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
     quests: q.i.map((qi, k) => ({ t: QPOOL[qi].t, n: QPOOL[qi].n, p: q.p[k], c: QPOOL[qi].c, done: !!q.c[k] })), qall: !!q.all,
     ach: ACH.filter(a => !a.gone || (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), wallet: wallet(u) };
   if (take) { out.inbox = u.inbox || []; if (u.inbox && u.inbox.length) { u.inbox = []; markDirty(); } }
@@ -250,6 +299,8 @@ function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(Str
 function api(req, res, p, u) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (req.method === 'GET') {
+    if (p === '/api/comp/top') { const L = Object.values(DB.users).filter(v => v.rank && v.rank.n > 0).map(v => ({ nick: v.nick, t: v.rank.t, p: v.rank.p, n: TIERS[v.rank.t].n })).sort((a, b) => b.t - a.t || b.p - a.p).slice(0, 10); json(res, 200, L); return; }
+    if (p === '/api/photo') { const k = String(u.searchParams.get('k') || ''); const v = /^[0-9a-f]{10}$/.test(k) && Object.values(DB.users).find(v => v.photo && v.photo.k === k); if (!v) { json(res, 404, { error: 'none' }); return; } json(res, 200, { img: v.photo.img }); return; }
     if (p === '/api/rank') {
       const g = u.searchParams.get('g');
       if (g && GAMES[g]) { json(res, 200, top(g, 10)); return; }
@@ -347,6 +398,21 @@ function api(req, res, p, u) {
       if (d.s != null) { if (d.s !== '' && (!/^sk_/.test(String(d.s)) || !x.own.includes(d.s))) { json(res, 400, { error: 'own' }); return; } eq.s = d.s; }
       x.eq = eq; markDirty(); json(res, 200, { wallet: wallet(x) }); return;
     }
+    if (p === '/api/comp/start') { const r = rankOf(x), pool = [...COMP_GAMES], games = [];
+      for (let i = 0; i < 2; i++) games.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      x.cm = { mid: crypto.randomBytes(6).toString('hex'), games, T: r.t, t0: Date.now() }; markDirty();
+      json(res, 200, { mid: x.cm.mid, games, T: r.t, rank: rankPub(x), lim: JUMP_LIM[r.t] }); return; }
+    if (p === '/api/comp/end') { const cm = x.cm; if (!cm || cm.mid !== String(d.mid || '')) { json(res, 400, { error: 'match' }); return; }
+      const rs = Array.isArray(d.res) ? d.res : []; const quick = Date.now() - cm.t0 < 25000; x.cm = null;
+      const r = rankOf(x), T = cm.T, lines = cm.games.map((g, i) => { const o = rs[i] && typeof rs[i] === 'object' ? rs[i] : { quit: 1 }; let [pts, why] = compScore(T, g, o); if (quick && pts > 0) { pts = 0; why = '너무 빨리 끝났어요'; } return { g, n: COMP_NAME[g], pts, why }; });
+      const total = lines.reduce((a, l) => a + l.pts, 0), win = total > 0, t0 = r.t; r.n++; if (win) r.w++;
+      compApply(r, total);
+      r.best = Math.max(r.best || 0, r.t); const coins = win ? 60 : 20; x.coins = Math.min(1e7, (x.coins || 0) + coins); const ev = []; addXp(x, win ? 40 : 15, ev); checkAch(x, ev); markDirty();
+      json(res, 200, { lines, total, win, up: r.t > t0, coins, ev, rank: rankPub(x), wallet: wallet(x) }); return; }
+    if (p === '/api/photo/set') { const img = String(d.img || ''); if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 60000) { json(res, 400, { error: 'img' }); return; }
+      if (!isAdmin(id) && (x.coins || 0) < 1000) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
+      if (!isAdmin(id)) x.coins -= 1000; const k = crypto.randomBytes(5).toString('hex'); x.photo = { k, img }; x.own = x.own || ['basic']; if (!x.own.includes('sk_photo')) x.own.push('sk_photo');
+      x.eq = Object.assign({ k: 'basic', p: '', s: '' }, x.eq || {}); x.eq.s = 'sk_photo'; const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { wallet: wallet(x), ev }); return; }
     if (p === '/api/tut') { if (!x.tut) { x.tut = 1; markDirty(); } json(res, 200, { ok: 1 }); return; }
     if (p === '/api/me') { x.lastSeen = Date.now(); json(res, 200, profile(id, x, true)); return; }
     if (p === '/api/quest/claim') { const q = quests(id, x), k = d.k | 0, ev = [];
@@ -383,7 +449,7 @@ function api(req, res, p, u) {
     if (p === '/api/ghost/get') { const g = (x.gh || {})[String(d.k || '')]; json(res, 200, g ? { t: g.t, p: g.p, k: g.kt, d: g.dc } : null); return; }
     if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; if (x.recDel) { out._del = {}; for (const [g, z] of Object.entries(x.recDel)) out._del[g] = z.t; } json(res, 200, out); return; }
     json(res, 404, { error: 'no' });
-  }, p === '/api/world/save' ? 600000 : p === '/api/ghost/save' ? 900000 : 4000);
+  }, p === '/api/world/save' ? 600000 : p === '/api/ghost/save' ? 900000 : p === '/api/photo/set' ? 64000 : 4000);
 }
 // 친구에게 알려 주기 쉬운 숫자 4자리 서버 코드
 function shortCode(code) { const w = DB.worlds[code]; if (!w) return ''; if (w.s) return w.s;
