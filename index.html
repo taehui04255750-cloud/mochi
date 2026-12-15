@@ -2580,7 +2580,7 @@ const GRAV=1550,VJ=640,SPRING=930,MOVE=165,BASE_W=360,BASE_F=64;let JW=BASE_W,FL
 // 관리자 /가로 /세로 : 탑 크기 바꾸기 (바꾼 판은 공식 기록에 안 남아요)
 let CUS={w:null,f:null};try{CUS=JSON.parse(sessionStorage.getItem('mochi_jsize')||'{}')||{}}catch(e){}
 const KX=()=>JW/BASE_W,KW=()=>Math.max(1,JW/BASE_W);
-function mySize(){return(G.soc&&G.soc.me&&G.soc.me.admin&&(CUS.w||CUS.f))?[CUS.w||BASE_W,CUS.f||BASE_F]:null}
+function mySize(){return(CUS.w||CUS.f)?[CUS.w||BASE_W,CUS.f||BASE_F]:null}
 function roomSize(){const m=mySize();if(m)return m;if(S&&S.list)for(const o of S.list)if(o.remote&&o.sz)return o.sz;return null}
 function applySize(z){JW=z?z[0]:BASE_W;FLOORS=z?z[1]:BASE_F}
 const COLS=['#fff4e2','#a9d4ff','#ffb3c4','#b8f0a6'];
@@ -2846,7 +2846,12 @@ function force(id){forcedIt=id&&ITEM_NAME[id]?id:null;itemBag=[];try{if(forcedIt
 function setInf(id){infIt=id==='*'||ITEM_NAME[id]?id:null;try{if(infIt)sessionStorage.setItem('mochi_jinf',infIt);else sessionStorage.removeItem('mochi_jinf')}catch(e){}
  if(running&&S&&S.me&&!S.spec&&S.me.fin==null){if(!infIt)S.infLock=null;else if(infIt!=='*')infLockNow(S.me,infIt);else if(S.me.item)infLockNow(S.me,S.me.item)}}
 function setSize(w,f){if(w!==undefined)CUS.w=w;if(f!==undefined)CUS.f=f;try{sessionStorage.setItem('mochi_jsize',JSON.stringify(CUS))}catch(e){}}
-return{start,stop,openLobby,step,boxPos,force,setInf,get inf(){return infIt},useItem,ITEM_NAME,setSize,get size(){return[JW,FLOORS]},get custom(){return CUS},BASE_W,BASE_F,get state(){return S},get running(){return running},get MP(){return MPJ},makeTower,get JW(){return JW},VJ,GRAV,MOVE,SPRING,get FLOORS(){return FLOORS}}})();
+// 관리자 명령어 설정 (서버가 모두에게 보내요): 가로 · 층 · 고정 아이템 · 무한
+function cfg(){return{w:CUS.w||null,f:CUS.f||null,fi:forcedIt||null,inf:infIt||null}}
+function applyCfg(c){c=c&&typeof c==='object'?c:{};CUS={w:+c.w>=200&&+c.w<=1200?+c.w:null,f:+c.f>=10&&+c.f<=500?+c.f:null};forcedIt=c.fi&&ITEM_NAME[c.fi]?c.fi:null;infIt=c.inf==='*'||ITEM_NAME[c.inf]?c.inf:null;itemBag=[];
+ try{sessionStorage.setItem('mochi_jsize',JSON.stringify(CUS));if(forcedIt)sessionStorage.setItem('mochi_jforce',forcedIt);else sessionStorage.removeItem('mochi_jforce');if(infIt)sessionStorage.setItem('mochi_jinf',infIt);else sessionStorage.removeItem('mochi_jinf')}catch(e){}
+ if(running&&S&&S.me&&!S.cmpLim){if(infIt&&infIt!=='*'&&!S.spec)infLockNow(S.me,infIt);else if(!infIt)S.infLock=null;markCustom()}}
+return{start,stop,openLobby,step,boxPos,force,setInf,cfg,applyCfg,get inf(){return infIt},useItem,ITEM_NAME,setSize,get size(){return[JW,FLOORS]},get custom(){return CUS},BASE_W,BASE_F,get state(){return S},get running(){return running},get MP(){return MPJ},makeTower,get JW(){return JW},VJ,GRAV,MOVE,SPRING,get FLOORS(){return FLOORS}}})();
 G.Jump=Jump;
 G.on('enterGame',id=>{if(id==='jump')Jump.openLobby()});
 
@@ -5410,6 +5415,8 @@ function openChpw(temp){if(!canRec()){toast('로그인해야 비밀번호를 바
 G.openChpw=openChpw;
 // 임시 비밀번호로 들어왔으면 바꾸라고 알려 줘요 (한 번)
 (()=>{let asked=false;setInterval(()=>{if(asked||!G.started||G.scene!=='plaza'||panelKind)return;const m=G.soc&&G.soc.me;if(m&&m.pwTemp){asked=true;openChpw(true)}},2500)})();
+// 점프 타워 명령어는 서버에 저장해서 모든 플레이어에게 적용돼요
+function jPush(msg){addChat('',msg+' (모든 플레이어에게 적용)','sys');try{api('/api/admin',{id:G.account.id,key:G.account.key,cmd:'jcfg',cfg:G.Jump.cfg(),msg},15000).catch(()=>toast('서버에 저장하지 못했어요'))}catch(e){}}
 function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws'){G.needRender('관리자 명령어');return}
  if(!isAdminMe()){toast('/ 명령어는 관리자만 쓸 수 있어요');addChat('','/ 명령어는 관리자만 쓸 수 있어요','sys');return}
  {const pm=s.match(/^\/플레이어 ?정보(?: (.+))?$/);if(pm){playerInfo((pm[1]||'').trim());return}}
@@ -5420,16 +5427,16 @@ function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws')
   if(v!==null){const lo=isW?200:10,hi=isW?1200:500;if(v<lo||v>hi){toast(`${mm[1]}는 ${lo}~${hi} 사이로 정해요`);return}if(isW&&v===J.BASE_W||!isW&&v===J.BASE_F)v=null}
   if(isW)J.setSize(v,undefined);else J.setSize(undefined,v);
   const msg=v===null?`점프 타워 ${mm[1]}를 기본으로 되돌렸어요`:isW?`점프 타워 가로를 ${v}로 바꿨어요 (기본 ${J.BASE_W}) · 발판 사이 거리도 같이 바뀌어요`:`점프 타워를 ${v}층으로 바꿨어요 (기본 ${J.BASE_F}층)`;
-  toast(msg+(v!==null?' · 이 판은 공식 기록에 안 남아요':''));addChat('','[관리자] '+msg,'sys');return}}
+  toast(msg+(v!==null?' · 이 판은 공식 기록에 안 남아요':''));jPush('[관리자] '+msg);return}}
  if(G.Jump&&G.Jump.ITEM_NAME){const IN=G.Jump.ITEM_NAME,key=s.slice(1).replace(/\s/g,'');
   if(/^(아이템|점프아이템)$/.test(key)){showDialog('점프 타워 아이템 명령어',Object.values(IN).map(n=>'/'+n).join('\n')+'\n\n/아이템 끝 (다시 랜덤으로)\n\n고르면 이 방의 상자에서 그 아이템만 나와요.\n\n/타워 초기화 → 가로·세로·아이템·무한 모두 기본으로\n\n[무한]\n/로켓 무한 처럼 이름 뒤에 무한 → 그 아이템을 무한으로\n/무한 → 처음 먹은 아이템을 무한으로\n/무한 끝 → 끄기',[{label:'확인',main:true}]);return}
   if(/^(타워|점프|점프타워)(초기화|리셋|기본)$/.test(key)){const J=G.Jump;J.setSize(null,null);J.force(null);J.setInf(null);
-   const msg='점프 타워를 기본으로 되돌렸어요 (가로 '+J.BASE_W+' · '+J.BASE_F+'층 · 아이템 랜덤 · 무한 끔)';toast(msg+(J.running?' · 가로·세로는 다음 판부터 적용돼요':''));addChat('','[관리자] '+msg,'sys');return}
-  if(/^무한(끝|끄기|해제)$/.test(key)){G.Jump.setInf(null);toast('점프 타워 무한 아이템을 껐어요');addChat('','[관리자] 점프 타워 무한 아이템 끔','sys');return}
-  if(key==='무한'){G.Jump.setInf('*');toast('처음 먹은 아이템을 무한으로 쓸 수 있어요 (/무한 끝 으로 꺼요) · 이 판은 공식 기록에 안 남아요');addChat('','[관리자] 점프 타워: 처음 먹은 아이템 무한','sys');return}
-  {const mi=key.match(/^(.+)무한$/);if(mi){const id=Object.keys(IN).find(k=>IN[k].replace(/\s/g,'')===mi[1]);if(id){G.Jump.setInf(id);toast(`점프 타워에서 ${IN[id]}을(를) 무한으로 쓸 수 있어요 (/무한 끝 으로 꺼요) · 이 판은 공식 기록에 안 남아요`);addChat('',`[관리자] 점프 타워: ${IN[id]} 무한`,'sys');return}}}
-  if(/^(아이템끝|랜덤|아이템랜덤)$/.test(key)){G.Jump.force(null);toast('점프 타워 상자가 다시 랜덤으로 나와요');addChat('','[관리자] 점프 타워 아이템: 랜덤','sys');return}
-  const id=Object.keys(IN).find(k=>IN[k].replace(/\s/g,'')===key);if(id){G.Jump.force(id);toast(`점프 타워 상자에서 ${IN[id]}만 나와요 (/아이템 끝 으로 되돌려요)`);addChat('',`[관리자] 점프 타워 아이템: ${IN[id]}만`,'sys');return}}
+   const msg='점프 타워를 기본으로 되돌렸어요 (가로 '+J.BASE_W+' · '+J.BASE_F+'층 · 아이템 랜덤 · 무한 끔)';toast(msg+(J.running?' · 가로·세로는 다음 판부터 적용돼요':''));jPush('[관리자] '+msg);return}
+  if(/^무한(끝|끄기|해제)$/.test(key)){G.Jump.setInf(null);toast('점프 타워 무한 아이템을 껐어요');jPush('[관리자] 점프 타워 무한 아이템 끔');return}
+  if(key==='무한'){G.Jump.setInf('*');toast('처음 먹은 아이템을 무한으로 쓸 수 있어요 (/무한 끝 으로 꺼요) · 이 판은 공식 기록에 안 남아요');jPush('[관리자] 점프 타워: 처음 먹은 아이템 무한');return}
+  {const mi=key.match(/^(.+)무한$/);if(mi){const id=Object.keys(IN).find(k=>IN[k].replace(/\s/g,'')===mi[1]);if(id){G.Jump.setInf(id);toast(`점프 타워에서 ${IN[id]}을(를) 무한으로 쓸 수 있어요 (/무한 끝 으로 꺼요) · 이 판은 공식 기록에 안 남아요`);jPush(`[관리자] 점프 타워: ${IN[id]} 무한`);return}}}
+  if(/^(아이템끝|랜덤|아이템랜덤)$/.test(key)){G.Jump.force(null);toast('점프 타워 상자가 다시 랜덤으로 나와요');jPush('[관리자] 점프 타워 아이템: 랜덤');return}
+  const id=Object.keys(IN).find(k=>IN[k].replace(/\s/g,'')===key);if(id){G.Jump.force(id);toast(`점프 타워 상자에서 ${IN[id]}만 나와요 (/아이템 끝 으로 되돌려요)`);jPush(`[관리자] 점프 타워 아이템: ${IN[id]}만`);return}}
  if(/^\/이벤트$/.test(s)){showDialog('이벤트 명령어',CMDS.filter(c=>/코인 비|황금|두배|이벤트 끝/.test(c[0])).map(([c,d])=>`${c}\n   ${d}`).join('\n'),[{label:'확인',main:true}]);return}
  let m;
  if(/^\/공지 ?(끝|내리기|삭제)$/.test(s)){adminRun({cmd:'noticeoff'});return}
@@ -5453,7 +5460,8 @@ function setEvent(ev,fresh){SOC.ev=ev;SOC.taken=new Set(ev&&ev.taken||[]);SOC.co
  if(ev.k==='rain'){const s=`🪙 코인 비 이벤트! 광장에 ${left}초 동안 코인이 내려요`;addChat('',s,'sys notice');if(fresh)bigMsg('코인 비가 내려요!','광장을 돌아다니며 코인을 주워요');else toast(s)}
  if(ev.k==='gold'){const s='✨ 황금 모찌 찾기! 광장 어딘가에 황금 모찌가 숨어 있어요 (먼저 찾으면 500코인)';addChat('',s,'sys notice');if(fresh)bigMsg('황금 모찌를 찾아라!','먼저 찾는 사람이 500코인');else toast(s)}}
 function bigMsg(a,b){const el=$('evBig');el.innerHTML='';const h=document.createElement('b');h.textContent=a;const s=document.createElement('span');s.textContent=b;el.append(h,s);el.classList.add('on');clearTimeout(SOC.bTimer);SOC.bTimer=setTimeout(()=>el.classList.remove('on'),3500)}
-G.on('sys',m=>{if(m.k==='state'){if(m.notice&&m.notice.t>SOC.lastNotice)showNotice(m.notice,false);else if(!m.notice)SOC.notice=null;SOC.dbl=+m.dbl||0;if(m.ev&&(!SOC.ev||SOC.ev.seed!==m.ev.seed))setEvent(m.ev,false);else if(!m.ev)SOC.ev=null;return}
+G.on('sys',m=>{if(m.k==='jcfg'){try{G.Jump.applyCfg(m.jcfg)}catch(e){}if(m.msg&&!isAdminMe()){addChat('',m.msg,'sys');if(G.scene==='jump')toast(m.msg.replace(/^\[관리자\] /,''))}return}
+ if(m.k==='state'){try{G.Jump.applyCfg(m.jcfg)}catch(e){}if(m.notice&&m.notice.t>SOC.lastNotice)showNotice(m.notice,false);else if(!m.notice)SOC.notice=null;SOC.dbl=+m.dbl||0;if(m.ev&&(!SOC.ev||SOC.ev.seed!==m.ev.seed))setEvent(m.ev,false);else if(!m.ev)SOC.ev=null;return}
  if(m.k==='notice'){showNotice(m.notice,true);return}
  if(m.k==='ev'){setEvent(m.ev,true);return}
  if(m.k==='evend'){if(SOC.ev){addChat('',SOC.ev.k==='rain'?'코인 비가 그쳤어요':'이벤트가 끝났어요','sys')}SOC.ev=null;return}

@@ -260,7 +260,7 @@ function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.ti
 // ---- 이벤트 (관리자가 시작) ----
 const EV = { cur: null, taken: new Set(), picks: new Map() };
 function sysAll(o) { for (const c of conns) send(c, { t: 'sys', ...o }); }
-function sysState() { const now = Date.now(); if (EV.cur && now > EV.cur.end) endEvent(true); return { k: 'state', notice: DB.sys.notice || null, ev: EV.cur ? { ...EV.cur, taken: [...EV.taken] } : null, dbl: (DB.sys.dbl || 0) > now ? DB.sys.dbl : 0 }; }
+function sysState() { const now = Date.now(); if (EV.cur && now > EV.cur.end) endEvent(true); return { k: 'state', notice: DB.sys.notice || null, ev: EV.cur ? { ...EV.cur, taken: [...EV.taken] } : null, dbl: (DB.sys.dbl || 0) > now ? DB.sys.dbl : 0, jcfg: DB.sys.jcfg || null }; }
 function endEvent(silent) { if (!EV.cur) return; const k = EV.cur.k; EV.cur = null; EV.taken = new Set(); EV.picks = new Map(); if (!silent) sysAll({ k: 'evend', ev: k }); }
 setInterval(() => { if (EV.cur && Date.now() > EV.cur.end) { endEvent(false); } }, 2000);
 const RAIN_COIN = 5, RAIN_CAP = 1e9, GOLD_COIN = 500; // 코인 비는 줍는 제한이 없어요
@@ -300,6 +300,10 @@ function adminCmd(id, u, d, res) {
     for (const w of Object.values(DB.worlds)) if (w && w.o === tid) w.o = nid;
     (DB.sys.moved = DB.sys.moved || {})[tid] = nid; delete DB.sys.moved[nid]; markDirty();
     json(res, 200, { ok: true, id: nid, old: tid, nick: t.nick, msg: `${t.nick}의 아이디를 ${nid}(으)로 바꿨어요` }); return; }
+  // 점프 타워 명령어 설정을 모두에게 (가로 · 층 · 고정 아이템 · 무한)
+  if (cmd === 'jcfg') { const c = d.cfg && typeof d.cfg === 'object' ? d.cfg : {}, it = v => typeof v === 'string' && /^[a-z_]{2,20}$/.test(v) ? v : null;
+    const o = { w: +c.w >= 200 && +c.w <= 1200 ? Math.round(+c.w) : null, f: +c.f >= 10 && +c.f <= 500 ? Math.round(+c.f) : null, fi: it(c.fi), inf: c.inf === '*' ? '*' : it(c.inf) };
+    DB.sys.jcfg = (o.w || o.f || o.fi || o.inf) ? o : null; markDirty(); sysAll({ k: 'jcfg', jcfg: DB.sys.jcfg, msg: cleanStr(d.msg, 120) }); json(res, 200, { ok: true, jcfg: DB.sys.jcfg }); return; }
   if (cmd === 'give') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
     if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 1000000)) { json(res, 400, { error: '코인은 1 ~ 1000000 사이로 써 주세요' }); return; }
     const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }
