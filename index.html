@@ -1285,11 +1285,11 @@ function render(){const m=G.map,W=m.pw,H=m.ph,PX=G.cpx||1,Z=Math.max(1,VW/W,VH/H
  const ents=[];
  for(const p of MAP.portals)if(p.built)ents.push({y:p.y-2,d:()=>drawArch(p)});
  for(const r of NET.remotes.values())if(r.sc===G.mapId)ents.push({y:r.y,d:()=>{const dt0=r.dance?(performance.now()-r.dance.t0)/1000:0;G.soc.withDance(ctx,r.dance&&r.dance.id,dt0,r.x,r.y,ddx=>drawMochi(r.x,r.y,{body:r.body,look:r.look,skin:r.skin,acc:r.acc,dx:ddx!=null?ddx:r.dx,dy:r.dy,t:P.t,walk:r.walk,scale:CFG.CHAR_SCALE*(r.ms||1)}));
-  if(G.settings.tags!==0)nameStack(r.x,r.y+4,r.rk,r.nick,r.tt,r.lv,'rgba(26,58,140,.9)','#e3f0ff');if(r.bubble)G.labels.push(['bubble',r.x,r.y-62-((r.ms||1)-1)*58,r.bubble.text]);if(r.emo){const k=(performance.now()-r.emo.t0)/3000;if(k<1)G.labels.push(['emo',r.x,r.y-66-((r.ms||1)-1)*58,r.emo.id,k]);else r.emo=null}}});
+  const up=G.settings.tags!==0?nameStack(r.x,r.y+4,r.rk,r.nick,r.tt,r.lv,'rgba(26,58,140,.9)','#e3f0ff',r.tp,r.y-44-((r.ms||1)-1)*58):0;if(r.bubble)G.labels.push(['bubble',r.x,r.y-62-up-((r.ms||1)-1)*58,r.bubble.text]);if(r.emo){const k=(performance.now()-r.emo.t0)/3000;if(k<1)G.labels.push(['emo',r.x,r.y-66-up-((r.ms||1)-1)*58,r.emo.id,k]);else r.emo=null}}});
  if(G.started&&G.wallet&&G.wallet.eq.p&&G.drawPet){const pp=G.petPos||(G.petPos={x:P.x,y:P.y});const tx=P.x-P.dir.x*36-(Math.abs(P.dir.x)<.3?22:0),ty=P.y-P.dir.y*22+2;pp.x+=(tx-pp.x)*.12;pp.y+=(ty-pp.y)*.12;
   ents.push({y:pp.y,d:()=>G.drawPet(ctx,G.wallet.eq.p,pp.x,pp.y-14,2.6,P.t)})}
  if(G.started)ents.push({y:P.y,d:()=>{const dt0=P.dance?(performance.now()-P.dance.t0)/1000:0;G.soc.withDance(ctx,P.dance&&P.dance.id,dt0,P.x,P.y,ddx=>drawMochi(P.x,P.y,{body:P.body,look:P.look,skin:P.skin,acc:P.acc,dx:ddx!=null?ddx:P.dir.x,dy:P.dir.y,t:P.t,walk:P.walk||P.dashT>0,scale:CFG.CHAR_SCALE*mszOf()}));
-  const me=G.soc.me;nameStack(P.x,P.y+4,me&&me.rank&&me.rank.games>0?me.rank.t:-1,G.settings.nick||'나',me&&me.tt,me&&me.lv,'rgba(120,84,10,.9)','#fff2c4');if(P.bubble)G.labels.push(['bubble',P.x,P.y-62-(mszOf()-1)*58,P.bubble.text]);if(P.emo){const k=(performance.now()-P.emo.t0)/3000;if(k<1)G.labels.push(['emo',P.x,P.y-66-(mszOf()-1)*58,P.emo.id,k])}}});
+  const me=G.soc.me;const up=nameStack(P.x,P.y+4,me&&me.rank&&me.rank.games>0?me.rank.t:-1,G.settings.nick||'나',me&&me.tt,me&&me.lv,'rgba(120,84,10,.9)','#fff2c4',G.settings.top,P.y-44-(mszOf()-1)*58);if(P.bubble)G.labels.push(['bubble',P.x,P.y-62-up-(mszOf()-1)*58,P.bubble.text]);if(P.emo){const k=(performance.now()-P.emo.t0)/3000;if(k<1)G.labels.push(['emo',P.x,P.y-66-up-(mszOf()-1)*58,P.emo.id,k])}}});
  if(G.soc.ev)ents.push({y:-1e9,d:()=>G.soc.draw(ctx)});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  for(const f of fx){const k=Math.min(1,f.t/f.life);
@@ -1339,8 +1339,10 @@ function sizeBg(){const d=G.dpr(2);G.bdpr=d;bg.width=Math.round(VW*d);bg.height=
 // ---------------- 위쪽 표시 ----------------
 const coinTxt=n=>n>=9e6?'무한 ∞':String(n);G.coinTxt=coinTxt;
 // 이름표 순서: [랭크 · 엠블럼] → 닉네임 → 칭호 → 레벨
-function nameStack(x,y,rk,nick,tt,lv,bg,fg){if(rk>=0){G.labels.push(['rkr',rk,x,y]);y+=19}tag(nick,x,y,bg,fg,'700 10.5px Galmuri11,system-ui,sans-serif');y+=17;
- if(tt){tag('《'+tt+'》',x,y,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif');y+=17}if(lv)tag('Lv.'+lv,x,y,'rgba(20,24,48,.85)','#9fe0ff','700 9px Galmuri11,system-ui,sans-serif')}
+function nameStack(x,y,rk,nick,tt,lv,bg,fg,top,hy){if(top==='rk'&&!(rk>=0))top='';if(top==='tt'&&!tt)top='';
+ if(top){hy-=18;if(top==='rk')G.labels.push(['rkr',rk,x,hy]);else if(top==='nick')tag(nick,x,hy,bg,fg,'700 10.5px Galmuri11,system-ui,sans-serif');else tag('《'+tt+'》',x,hy,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif')}
+ if(rk>=0&&top!=='rk'){G.labels.push(['rkr',rk,x,y]);y+=19}if(top!=='nick'){tag(nick,x,y,bg,fg,'700 10.5px Galmuri11,system-ui,sans-serif');y+=17}
+ if(tt&&top!=='tt'){tag('《'+tt+'》',x,y,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif');y+=17}if(lv)tag('Lv.'+lv,x,y,'rgba(20,24,48,.85)','#9fe0ff','700 9px Galmuri11,system-ui,sans-serif');return top?18:0}
 function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;$('hNick').textContent=(G.soc&&G.soc.me?'Lv.'+G.soc.me.lv+' ':'')+(G.settings.nick||'모찌');{const x=$('hXp');if(x){const m=G.soc&&G.soc.me;x.parentNode.style.display=m?'block':'none';if(m)x.style.width=Math.round(m.cur/m.need*100)+'%'}}$('hPlace').textContent=MAP.title||'모찌 광장';{const c=$('hCoin');if(c)c.textContent='코인 '+coinTxt(G.wallet?G.wallet.coins:0)}
  const s=G.started&&nearSpot(),tb=$('bTalk');tb.style.display=s?'flex':'none';if(s)tb.querySelector('span').textContent=s.label}
 
@@ -1375,7 +1377,7 @@ async function netInit(){updateNetBadge();if(!netAvailable()){if(wsBase()){wsIni
 function netPeer(p){const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number')return;let r=NET.remotes.get(p.peer);const isNew=!r;
  if(!r){r={peer:p.peer,x:s.x,y:s.y,saySeq:null,bubble:null};NET.remotes.set(p.peer,r)}
  r.by=p.by||null;r.tx=clamp(s.x,0,PLAZA.w);r.ty=clamp(s.y,0,PLAZA.h);r.sc=s.sc==='plaza'?'plaza':String(s.sc||'').slice(0,12);r.nick=String(s.n||'모찌').replace(/[\u0000-\u001f]/g,'').slice(0,12)||'모찌';
- r.g=String(s.g||'plaza').slice(0,12);r.dx=clamp(+s.dx||0,-1,1);r.dy=clamp(+s.dy||0,-1,1);r.walk=!!s.wk;r.look={hat:'sprout',ph:typeof s.ph==='string'&&/^[0-9a-f]{10}$/.test(s.ph)?s.ph:''};r.rk=Number.isInteger(s.rk)&&s.rk>=0&&s.rk<8?s.rk:-1;r.ms=Number.isFinite(+s.ms)?Math.max(1,Math.min(2.2,+s.ms/100)):1;r.skin=typeof s.sk==='string'&&/^sk_[a-z]+$/.test(s.sk)?s.sk:null;r.acc=typeof s.ac==='string'&&/^ac_[a-z]+$/.test(s.ac)?s.ac:null;r.lv=Math.max(0,Math.min(99,s.lv|0));r.tt=typeof s.tt==='string'?s.tt.replace(/[\u0000-\u001f]/g,'').slice(0,12):'';r.gp=s.gp&&typeof s.gp==='object'?s.gp:null;
+ r.g=String(s.g||'plaza').slice(0,12);r.dx=clamp(+s.dx||0,-1,1);r.dy=clamp(+s.dy||0,-1,1);r.walk=!!s.wk;r.look={hat:'sprout',ph:typeof s.ph==='string'&&/^[0-9a-f]{10}$/.test(s.ph)?s.ph:''};r.rk=Number.isInteger(s.rk)&&s.rk>=0&&s.rk<8?s.rk:-1;r.ms=Number.isFinite(+s.ms)?Math.max(1,Math.min(2.2,+s.ms/100)):1;r.skin=typeof s.sk==='string'&&/^sk_[a-z]+$/.test(s.sk)?s.sk:null;r.acc=typeof s.ac==='string'&&/^ac_[a-z]+$/.test(s.ac)?s.ac:null;r.lv=Math.max(0,Math.min(99,s.lv|0));r.tt=typeof s.tt==='string'?s.tt.replace(/[\u0000-\u001f]/g,'').slice(0,12):'';r.gp=s.gp&&typeof s.gp==='object'?s.gp:null;r.tp=['nick','tt','rk'].includes(s.tp)?s.tp:'';
  if(r.emSeq===undefined)r.emSeq=isNew&&Array.isArray(s.em)?s.em[0]:0;
  if(Array.isArray(s.em)&&s.em[0]!==r.emSeq){const fresh=true;r.emSeq=s.em[0];if(fresh&&/^(e|em)_[a-z]+$/.test(String(s.em[1])))r.emo={id:String(s.em[1]),t0:performance.now()}}
  {const dn=typeof s.dn==='string'&&/^(d|dn)_[a-z]+$/.test(s.dn)?s.dn:'';if(dn!==(r.dance&&r.dance.id))r.dance=dn?{id:dn,t0:performance.now()}:null}
@@ -1386,7 +1388,7 @@ function netPeer(p){const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!
  if(Array.isArray(s.say)&&s.say[0]!==r.saySeq){const fresh=r.saySeq!==null||Math.abs(Date.now()-(+s.say[2]||0))<15000;r.saySeq=s.say[0];const text=String(s.say[1]||'').replace(/[\u0000-\u001f]/g,'').slice(0,80);
   if(fresh&&text){addChat(r.nick+(r.g&&r.g!=='plaza'&&GAMEN[r.g]?' · '+GAMEN[r.g]:''),text,'');r.bubble={text,t:5}}}}
 const GAMEN={comp:'경쟁전',bg:'서바이벌',oneblock:'원블록',kart:'카트',race:'레이스',tag:'술래잡기',jump:'점프 타워',castle:'성벽',curl:'컬링',balloon:'풍선',timestop:'타임 스톱',duel:'모찌 결투',hide:'숨바꼭질',liar:'라이어',draw:'그림',rhythm:'리듬'};
-function netSend(force){if(!NET.room||!NET.on||!G.started||G.guest)return;const o={n:G.settings.nick||'모찌',g:G.scene,sc:G.scene==='plaza'?G.mapId:'castle',x:Math.round(P.x),y:Math.round(P.y),dx:+P.dir.x.toFixed(2),dy:+P.dir.y.toFixed(2),wk:(P.walk||P.dashT>0)?1:0,sk:P.skin||'',ph:P.skin==='sk_photo'?(P.look.ph||''):'',ms:Math.round(mszOf()*100),rk:G.soc&&G.soc.me&&G.soc.me.rank&&G.soc.me.rank.games>0?G.soc.me.rank.t:-1,ac:P.acc||''};if(G.soc&&G.soc.me){o.lv=G.soc.me.lv;if(G.soc.me.tt)o.tt=G.soc.me.tt}if(G.soc&&G.soc.em)o.em=[G.soc.em.seq,G.soc.em.id];if(P.dance)o.dn=P.dance.id;if(G.playing)o.gp=G.playing;
+function netSend(force){if(!NET.room||!NET.on||!G.started||G.guest)return;const o={n:G.settings.nick||'모찌',g:G.scene,sc:G.scene==='plaza'?G.mapId:'castle',x:Math.round(P.x),y:Math.round(P.y),dx:+P.dir.x.toFixed(2),dy:+P.dir.y.toFixed(2),wk:(P.walk||P.dashT>0)?1:0,sk:P.skin||'',ph:P.skin==='sk_photo'?(P.look.ph||''):'',ms:Math.round(mszOf()*100),rk:G.soc&&G.soc.me&&G.soc.me.rank&&G.soc.me.rank.games>0?G.soc.me.rank.t:-1,ac:P.acc||''};if(G.settings.top)o.tp=G.settings.top;if(G.soc&&G.soc.me){o.lv=G.soc.me.lv;if(G.soc.me.tt)o.tt=G.soc.me.tt}if(G.soc&&G.soc.em)o.em=[G.soc.em.seq,G.soc.em.id];if(P.dance)o.dn=P.dance.id;if(G.playing)o.gp=G.playing;
  if(NET.lastSay)o.say=NET.lastSay;const js=JSON.stringify(o);if(!force&&js===NET.last)return;NET.last=js;NET.room.presence(o).catch(()=>{})}
 function netTick(dt){for(const r of NET.remotes.values()){const d=Math.hypot(r.tx-r.x,r.ty-r.y);if(d>360){r.x=r.tx;r.y=r.ty}else{const k=Math.min(1,dt*12);r.x+=(r.tx-r.x)*k;r.y+=(r.ty-r.y)*k}
   if(r.bubble){r.bubble.t-=dt;if(r.bubble.t<=0)r.bubble=null}}
@@ -5764,6 +5766,7 @@ function openSettings(){closeMenu&&closeMenu();const S=G.settings,mv=S.mv==null?
   row('진동',seg('vib',[[1,'켜기'],[0,'끄기']],S.vib===0?0:1)+(navigator.vibrate?'':'<small class="stn">이 기기는 진동이 안 돼요</small>'))+
   row('화질',seg('gq',[['high','높음'],['low','낮음 (가벼움)']],S.gq==='low'?'low':'high'))+
   row('이름표',seg('tags',[[1,'보이기'],[0,'숨기기']],S.tags===0?0:1))+
+  row('머리 위에 표시',seg('top',[['','없음'],['nick','닉네임'],['tt','칭호'],['rk','경쟁전 랭크']],S.top||'')+'<small class="stn">고른 것이 모찌 머리 위로 올라가요 · 친구들도 봐요</small>')+
   row('내 모찌 크기 (광장)',`<input type="range" min="100" max="220" step="10" value="${Math.round((S.msz||1)*100)}" id="stMs"><b id="stMsT">${Math.round((S.msz||1)*100)}%</b><small class="stn">친구들도 이 크기로 봐요 · 게임 안은 그대로</small>`)+
   `</div>`,
  p=>{const mvI=p.querySelector('#stMv'),svI=p.querySelector('#stSv');
@@ -5772,7 +5775,7 @@ function openSettings(){closeMenu&&closeMenu();const S=G.settings,mv=S.mv==null?
   const msI=p.querySelector('#stMs');msI.oninput=()=>{const v=+msI.value;p.querySelector('#stMsT').textContent=v+'%';G.settings.msz=v/100};msI.onchange=()=>{save(true);try{netSend(true)}catch(e){}};
   svI.oninput=()=>{const v=+svI.value;p.querySelector('#stSvT').textContent=v;G.settings.sv=v;G.applySfx()};svI.onchange=()=>{save(true);if(G.Music)G.Music.beep(660,.15)};
   p.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sk,v=b.dataset.sv;setVal(k,/^\d+$/.test(v)?+v:v);p.querySelectorAll(`[data-sk="${k}"]`).forEach(x=>x.classList.toggle('main',x===b));
-   if(k==='gq'){dispatchEvent(new Event('resize'));toast(v==='low'?'화질 낮음: 화면이 가벼워져요':'화질 높음')}if(k==='vib'&&v==='1')G.vib(60)});
+   if(k==='gq'){dispatchEvent(new Event('resize'));toast(v==='low'?'화질 낮음: 화면이 가벼워져요':'화질 높음')}if(k==='vib'&&v==='1')G.vib(60);if(k==='top'){try{netSend(true)}catch(e){}}});
   const mSync=()=>{const on=!!(G.Music&&G.Music.on);p.querySelectorAll('[data-mo]').forEach(x=>x.classList.toggle('main',(x.dataset.mo==='1')===on));const v=on?(G.settings.mv==null?100:G.settings.mv):0;mvI.value=v;p.querySelector('#stMvT').textContent=v};
   p.querySelectorAll('[data-mo]').forEach(x=>x.onclick=()=>{if(!G.Music)return;const want=x.dataset.mo==='1';if(want&&!G.settings.mv)G.settings.mv=100;if(want!==G.Music.on)G.Music.setOn(want);G.Music.setVol&&G.Music.setVol();mSync()});
   const _mi=mvI.oninput;mvI.oninput=()=>{_mi();p.querySelectorAll('[data-mo]').forEach(x=>x.classList.toggle('main',(x.dataset.mo==='1')===!!(G.Music&&G.Music.on)))};
@@ -5864,7 +5867,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-15d',title:'새로운 업데이트!',items:[
+const UPD={v:'2026-12-15e',title:'새로운 업데이트!',items:[
+ ['머리 위 표시','설정 → 머리 위에 표시에서 닉네임 · 칭호 · 경쟁전 랭크 중 하나를 모찌 머리 위로 올릴 수 있어요. 친구들도 봐요!'],
  ['게임 시작 전 플레이어 카드','카운트다운 동안 함께하는 모찌들의 카드가 나와요. 경쟁전 랭크 배경과 엠블럼, 닉네임, 칭호, 레벨을 볼 수 있어요!'],
  ['새 이름표','광장 이름표가 [랭크 · 엠블럼] → 닉네임 → 칭호 → 레벨 순서로 바뀌었어요.'],
  ['리듬 모찌','내 모찌가 내가 누른 건반으로 폴짝 뛰어가서 콩! 하고 쳐요.']]};
