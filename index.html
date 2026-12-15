@@ -1379,7 +1379,7 @@ function accLoad(){try{const a=JSON.parse(localStorage.getItem(ACC_KEY)||'null')
 function accSave(a){try{if(a)localStorage.setItem(ACC_KEY,JSON.stringify(a));else localStorage.removeItem(ACC_KEY)}catch(e){}}
 async function api(path,body,ms){G.emit('apiStart');try{return await api0(path,body,ms)}finally{G.emit('apiEnd')}}
 async function api0(path,body,ms){const r=await withTimeout(fetch(wsBase()+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),ms||60000);
- let d=null;try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(String((d&&d.error)||r.status));e.code=(d&&d.error)||r.status;throw e}return d}
+ let d=null;try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(String((d&&d.error)||r.status));e.code=(d&&d.error)||r.status;e.data=d;throw e}return d}
 const AUTH_MSG={idtaken:'이미 있는 아이디예요. 다른 아이디를 써 주세요',nicktaken:'이미 쓰는 닉네임이에요',noid:'없는 아이디예요. 회원가입을 먼저 해 주세요',badpw:'비밀번호가 틀렸어요',wait:'너무 많이 틀렸어요. 10분 뒤에 다시 해 보세요',id:'아이디는 한글 2~10자 또는 영문 소문자·숫자 4~16자예요',pw:'비밀번호는 4자 이상으로 정해 주세요',nick:'닉네임은 2~10자예요',full:'서버에 자리가 없어요'};
 const authMsg=e=>AUTH_MSG[e&&e.code]||'서버에 연결하지 못했어요. 잠시 뒤 다시 해 보세요 (서버가 깨어나는 데 1분쯤 걸릴 수 있어요)';
 function idOk(id){return /[가-힣]/.test(id)?/^[가-힣a-z0-9_]{2,10}$/.test(id):/^[a-z0-9_]{4,16}$/.test(id)}
@@ -1395,7 +1395,8 @@ async function wsAuthStart(){const a=accLoad();if(!a){showWsLogin();return}
  const L=(()=>{try{return JSON.parse(localStorage.getItem('mochi_rec_'+a.id)||'{}')}catch(e){return{}}})();
  const WL=(()=>{try{return JSON.parse(localStorage.getItem('mochi_wallet_'+a.id)||'null')}catch(e){return null}})();
  try{const d=await api('/api/restore',{...a,rec:L,wallet:WL||undefined},70000);wsUse(d);showWsAccount()}
- catch(e){if(e.code==='bad'||e.code==='auth'){accSave(null);showWsLogin('비밀번호가 바뀌었거나 계정이 없어졌어요. 다시 로그인해 주세요.');return}
+ catch(e){if(e.code==='moved'){accSave(null);showWsLogin(`관리자가 아이디를 ${(e.data&&e.data.id)||'새 아이디'}(으)로 바꿨어요. 새 아이디로 로그인해 주세요.`);return}
+  if(e.code==='bad'||e.code==='auth'){accSave(null);showWsLogin('비밀번호가 바뀌었거나 계정이 없어졌어요. 다시 로그인해 주세요.');return}
   G.account={id:a.id,nick:a.nick,created:a.created,key:a.hash};G.settings.nick=a.nick;showWsAccount('서버 응답이 늦어요. 그래도 시작할 수 있어요.')}}
 function wsFields(){const id=$('tEmail').value.normalize('NFC').trim().toLowerCase(),pw=$('tPw').value;return{id,pw}}
 async function wsBusy(fn,label){const b=$('tStart'),old=b.textContent;b.disabled=true;b.textContent=label;try{await fn()}finally{b.disabled=false;if(b.textContent===label)b.textContent=old}}
@@ -5382,13 +5383,33 @@ function playerInfo(q){const fd=t=>{if(!t)return'-';const d=new Date(t),p=n=>Str
    return`<div class="q pirow" data-i="${i}"><b>${esc(o.nick)}</b> <small style="opacity:.75">(${esc(o.id)})</small> ${o.admin?'<small style="color:#ffd23f">관리자</small>':''} ${rk}<span style="float:right">Lv.${o.lv}</span><br>
     <small>코인 ${o.coins<0?'무한':o.coins.toLocaleString()} · 최근 접속 ${ago(o.seen)}</small>
     <div class="pidt" style="display:none"><small>가입: ${fd(o.created)}<br>마지막 접속: ${fd(o.seen)}<br>경험치 ${o.xp.toLocaleString()} · 게임 ${o.play}판 · 1등 ${o.win} · 3등 안 ${o.top3} · 번 코인 ${o.earned.toLocaleString()}<br>
-    ${o.rank?`경쟁전: ${o.rank.n} ${o.rank.p}점 · ${o.rank.games}판 ${o.rank.w}승<br>`:''}${top?`많이 한 게임: ${top}<br>`:''}칭호: ${o.title?esc(o.title):'-'} · 업적 ${o.ach}개 · 스킨 ${o.skins}개${o.photo?' · 사진 모찌':''}</small></div></div>`}).join(''):'<div class="q">찾는 사람이 없어요</div>';
-  el.querySelectorAll('.pirow').forEach(d=>d.onclick=()=>{const x=d.querySelector('.pidt');x.style.display=x.style.display==='none'?'block':'none'})};
+    ${o.rank?`경쟁전: ${o.rank.n} ${o.rank.p}점 · ${o.rank.games}판 ${o.rank.w}승<br>`:''}${top?`많이 한 게임: ${top}<br>`:''}칭호: ${o.title?esc(o.title):'-'} · 업적 ${o.ach}개 · 스킨 ${o.skins}개${o.photo?' · 사진 모찌':''}${o.pwTemp?'<br><b style="color:#ffb340">임시 비밀번호를 쓰는 중</b>':''}</small>${o.admin?'':`<div class="pied" data-u="${esc(o.id)}" style="margin-top:6px">
+     <div class="seg"><input class="tin" data-f="pw" maxlength="40" placeholder="새 비밀번호 (4글자 이상)"><button class="pb main" data-a="pw">비밀번호 바꾸기</button></div>
+     <div class="seg" style="margin-top:4px"><input class="tin" data-f="id" maxlength="16" placeholder="새 아이디"><button class="pb main" data-a="id">아이디 바꾸기</button></div>
+     <div class="btns" style="margin-top:4px"><button class="pb" data-rp="${esc(o.id)}">임시 비밀번호 만들기 (6자리 숫자)</button></div></div>`}</div></div>`}).join(''):'<div class="q">찾는 사람이 없어요</div>';
+  el.querySelectorAll('.pirow').forEach(d=>d.onclick=()=>{const x=d.querySelector('.pidt');x.style.display=x.style.display==='none'?'block':'none'});
+  el.querySelectorAll('.pied').forEach(box=>{box.onclick=ev=>ev.stopPropagation();const uid=box.dataset.u;
+   box.querySelector('[data-a="pw"]').onclick=e=>{const v=box.querySelector('[data-f="pw"]').value;if(v.length<4){toast('비밀번호는 4글자 이상이에요');return}e.target.disabled=true;
+    api('/api/admin',{id:G.account.id,key:G.account.key,cmd:'setpw',uid,pw:v},15000).then(r=>{showDialog('비밀번호를 바꿨어요',`${r.nick} 님에게 알려 주세요\n\n아이디:  ${r.id}\n비밀번호:  ${r.pw}`,[{label:'확인',main:true}]);box.querySelector('[data-f="pw"]').value='';e.target.disabled=false}).catch(err=>{toast(err.message||'바꾸지 못했어요');e.target.disabled=false})};
+   box.querySelector('[data-a="id"]').onclick=e=>{const v=box.querySelector('[data-f="id"]').value.normalize('NFC').trim().toLowerCase();if(!v){toast('새 아이디를 써 주세요');return}e.target.disabled=true;
+    api('/api/admin',{id:G.account.id,key:G.account.key,cmd:'setid',uid,nid:v},15000).then(r=>{showDialog('아이디를 바꿨어요',`${r.nick} 님에게 알려 주세요\n\n예전 아이디:  ${r.old}\n새 아이디:  ${r.id}\n\n비밀번호는 그대로예요. 기록과 섬도 같이 옮겼어요.`,[{label:'확인',main:true}]);const q=p.querySelector('#piQ');if(q)q.value=r.id;load(r.id).then(x=>render(p,x)).catch(()=>{})}).catch(err=>{toast(err.message||'바꾸지 못했어요');e.target.disabled=false})}});
+  el.querySelectorAll('[data-rp]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='정말 만들까요? (지금 비밀번호는 못 써요)';b.classList.add('main');setTimeout(()=>{if(b.isConnected&&b.dataset.ok==='1'){b.dataset.ok='';b.textContent='임시 비밀번호 만들기 (6자리 숫자)';b.classList.remove('main')}},4000);return}
+   b.disabled=true;api('/api/admin',{id:G.account.id,key:G.account.key,cmd:'resetpw',uid:b.dataset.rp},15000).then(r=>{showDialog('임시 비밀번호',`${r.nick} 님에게 알려 주세요\n\n아이디:  ${r.id}\n임시 비밀번호:  ${r.pw}\n\n이 비밀번호로 들어가면 새 비밀번호로 바꾸라는 창이 떠요.`,[{label:'확인',main:true}]);b.textContent='임시 비밀번호를 만들었어요';b.dataset.ok=''}).catch(e=>{toast((e&&(e.msg||e.error))||'만들지 못했어요');b.disabled=false})})};
  openPanel('pinfo','플레이어 정보',`<p class="txt cpsm">관리자만 볼 수 있어요. 비밀번호는 보이지 않아요. 이름을 누르면 자세히 보여요.</p>
   <div class="seg"><input id="piQ" class="tin" maxlength="20" placeholder="닉네임이나 아이디로 찾기" value="${esc(q||'')}"><button class="pb main" id="piS">찾기</button></div><p class="txt cpsm" id="piN">불러오는 중…</p><div class="rcres" id="piL"></div>`,
   p=>{const go=()=>load(p.querySelector('#piQ').value.trim()).then(r=>{if(panelKind==='pinfo')render(p,r)}).catch(e=>{p.querySelector('#piN').textContent=(e&&e.msg)||'정보를 불러오지 못했어요'});
    p.querySelector('#piS').onclick=go;p.querySelector('#piQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};go()})}
 G.playerInfo=playerInfo;
+function openChpw(temp){if(!canRec()){toast('로그인해야 비밀번호를 바꿀 수 있어요');return}
+ openPanel('chpw','비밀번호 바꾸기',`${temp?'<p class="txt" style="color:#ffe08a">관리자가 만든 <b>임시 비밀번호</b>로 들어왔어요. 내가 기억하기 쉬운 새 비밀번호로 바꿔 주세요!</p>':''}
+  <p class="txt cpsm">아이디: <b>${esc(G.account.id)}</b></p><input id="cpw1" class="tin" type="password" maxlength="40" placeholder="새 비밀번호 (4글자 이상)" style="width:100%;margin:4px 0"><input id="cpw2" class="tin" type="password" maxlength="40" placeholder="한 번 더" style="width:100%;margin:4px 0">
+  <div class="btns"><button class="pb main" id="cpwOk">바꾸기</button><button class="pb" id="cpwNo">${temp?'나중에':'취소'}</button></div>`,p=>{
+  p.querySelector('#cpwNo').onclick=()=>closePanel();
+  p.querySelector('#cpwOk').onclick=async e=>{const a=p.querySelector('#cpw1').value,b=p.querySelector('#cpw2').value;if(a.length<4){toast('비밀번호는 4글자 이상이에요');return}if(a!==b){toast('두 비밀번호가 달라요');return}
+   e.target.disabled=true;try{const r=await api('/api/chpw',{id:G.account.id,key:G.account.key,pw:a},15000);G.account.key=r.hash;const o=accLoad()||{};accSave({...o,id:r.id,salt:r.salt,hash:r.hash});if(G.soc.me)G.soc.me.pwTemp=0;toast('비밀번호를 바꿨어요!');closePanel()}catch(err){toast('바꾸지 못했어요');e.target.disabled=false}}})}
+G.openChpw=openChpw;
+// 임시 비밀번호로 들어왔으면 바꾸라고 알려 줘요 (한 번)
+(()=>{let asked=false;setInterval(()=>{if(asked||!G.started||G.scene!=='plaza'||panelKind)return;const m=G.soc&&G.soc.me;if(m&&m.pwTemp){asked=true;openChpw(true)}},2500)})();
 function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws'){G.needRender('관리자 명령어');return}
  if(!isAdminMe()){toast('/ 명령어는 관리자만 쓸 수 있어요');addChat('','/ 명령어는 관리자만 쓸 수 있어요','sys');return}
  {const pm=s.match(/^\/플레이어 ?정보(?: (.+))?$/);if(pm){playerInfo((pm[1]||'').trim());return}}
@@ -5531,7 +5552,7 @@ function openSettings(){closeMenu&&closeMenu();const S=G.settings,mv=S.mv==null?
  const seg=(k,opts,cur)=>`<div class="stseg">${opts.map(([v,n])=>`<button class="pb${String(cur)===String(v)?' main':''}" data-sk="${k}" data-sv="${v}">${n}</button>`).join('')}</div>`;
  const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),mOn=!!(G.Music&&G.Music.on),mvv=mOn?mv:0;
  openPanel('settings','설정',
-  `<div class="stq"><button class="pb main" id="stFs">${fsOn()?'전체 화면 끄기':'전체 화면'}</button><button class="pb" id="stSens">터치 감도</button><button class="pb" id="stHelp">조작법</button><button class="pb" id="stTut">처음 안내</button><button class="pb main" id="stMap">지도</button></div><div class="stgrid">`+
+  `<div class="stq"><button class="pb main" id="stFs">${fsOn()?'전체 화면 끄기':'전체 화면'}</button><button class="pb" id="stSens">터치 감도</button><button class="pb" id="stHelp">조작법</button><button class="pb" id="stTut">처음 안내</button><button class="pb" id="stPw">비밀번호 바꾸기</button><button class="pb main" id="stMap">지도</button></div><div class="stgrid">`+
   row('배경 음악',`<div class="stseg"><button class="pb${mOn?' main':''}" data-mo="1">켜기</button><button class="pb${mOn?'':' main'}" data-mo="0">끄기</button></div><input type="range" min="0" max="100" step="5" value="${mvv}" id="stMv"><b id="stMvT">${mvv}</b>`)+
   row('효과음',`<input type="range" min="0" max="100" step="5" value="${sv}" id="stSv"><b id="stSvT">${sv}</b>`)+
   row('진동',seg('vib',[[1,'켜기'],[0,'끄기']],S.vib===0?0:1)+(navigator.vibrate?'':'<small class="stn">이 기기는 진동이 안 돼요</small>'))+
@@ -5541,6 +5562,7 @@ function openSettings(){closeMenu&&closeMenu();const S=G.settings,mv=S.mv==null?
   `</div>`,
  p=>{const mvI=p.querySelector('#stMv'),svI=p.querySelector('#stSv');
   mvI.oninput=()=>{const v=+mvI.value;p.querySelector('#stMvT').textContent=v;G.settings.mv=v;if(G.Music){if(v===0&&G.Music.on)G.Music.setOn(false);else if(v>0&&!G.Music.on)G.Music.setOn(true);G.Music.setVol()}};mvI.onchange=()=>save(true);
+  {const b=p.querySelector('#stPw');if(b)b.onclick=()=>G.openChpw(false)}
   const msI=p.querySelector('#stMs');msI.oninput=()=>{const v=+msI.value;p.querySelector('#stMsT').textContent=v+'%';G.settings.msz=v/100};msI.onchange=()=>{save(true);try{netSend(true)}catch(e){}};
   svI.oninput=()=>{const v=+svI.value;p.querySelector('#stSvT').textContent=v;G.settings.sv=v;G.applySfx()};svI.onchange=()=>{save(true);if(G.Music)G.Music.beep(660,.15)};
   p.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sk,v=b.dataset.sv;setVal(k,/^\d+$/.test(v)?+v:v);p.querySelectorAll(`[data-sk="${k}"]`).forEach(x=>x.classList.toggle('main',x===b));

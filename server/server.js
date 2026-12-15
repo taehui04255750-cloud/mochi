@@ -252,7 +252,7 @@ function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }
 function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
 function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'admin') return isAdmin(id) ? '관리자' : ''; const a = ACH.find(x => x.id === t); return a && (u.ach || []).includes(t) ? a.t : ''; }
 function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.title = 'admin'; markDirty(); } const L = lvOf(u.xp || 0), q = quests(id, u);
-  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, rank: rankPub(u), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
+  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, pwTemp: u.pwTemp ? 1 : 0, rank: rankPub(u), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
     quests: q.i.map((qi, k) => ({ t: QPOOL[qi].t, n: QPOOL[qi].n, p: q.p[k], c: QPOOL[qi].c, done: !!q.c[k] })), qall: !!q.all,
     ach: ACH.filter(a => !a.gone || (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), wallet: wallet(u) };
   if (take) { out.inbox = u.inbox || []; if (u.inbox && u.inbox.length) { u.inbox = []; markDirty(); } }
@@ -277,9 +277,29 @@ function adminCmd(id, u, d, res) {
     const all = Object.entries(DB.users).map(([uid, v]) => { const s = ST(v), r = v.rank || null;
       return { id: uid, nick: v.nick || '', lv: lvOf(v.xp || 0).lv, xp: v.xp || 0, coins: isAdmin(uid) ? -1 : (v.coins || 0), created: v.created || 0, seen: v.lastSeen || 0,
         play: s.play || 0, win: s.win || 0, top3: s.top3 || 0, earned: s.earned || 0, g: s.g || {}, rank: r && r.n ? { n: TN[r.t], t: r.t, p: r.p, games: r.n, w: r.w } : null,
-        title: titleText(uid, v), skins: (v.own || []).filter(k => /^sk_/.test(k)).length, ach: (v.ach || []).length, photo: !!(v.photo && v.photo.k), admin: isAdmin(uid) }; })
+        title: titleText(uid, v), pwTemp: !!v.pwTemp, skins: (v.own || []).filter(k => /^sk_/.test(k)).length, ach: (v.ach || []).length, photo: !!(v.photo && v.photo.k), admin: isAdmin(uid) }; })
       .filter(o => !q || o.nick.toLowerCase().includes(q) || o.id.toLowerCase().includes(q)).sort((a, b) => b.seen - a.seen);
     json(res, 200, { ok: true, total: Object.keys(DB.users).length, list: all.slice(0, 300) }); return; }
+  // 비밀번호를 잊은 사람: 임시 비밀번호를 새로 만들어요 (원래 비밀번호는 저장돼 있지 않아서 볼 수 없어요)
+  if (cmd === 'resetpw') { const tid = normId(d.uid), t = DB.users[tid]; if (!t) { json(res, 404, { error: '없는 사람이에요' }); return; }
+    if (isAdmin(tid)) { json(res, 400, { error: '관리자 계정은 바꿀 수 없어요' }); return; }
+    const pw = String(crypto.randomInt(100000, 1000000)), salt = crypto.randomBytes(16).toString('hex'); t.salt = salt; t.hash = hashPw(pw, salt); t.pwTemp = 1; markDirty();
+    json(res, 200, { ok: true, id: tid, nick: t.nick, pw, msg: `${t.nick}의 임시 비밀번호를 만들었어요` }); return; }
+  // 관리자가 친구의 비밀번호를 정해 줘요
+  if (cmd === 'setpw') { const tid = normId(d.uid), t = DB.users[tid], pw = String(d.pw || ''); if (!t) { json(res, 404, { error: '없는 사람이에요' }); return; }
+    if (isAdmin(tid)) { json(res, 400, { error: '관리자 계정은 바꿀 수 없어요' }); return; } if (pw.length < 4 || pw.length > 40) { json(res, 400, { error: '비밀번호는 4~40글자예요' }); return; }
+    const salt = crypto.randomBytes(16).toString('hex'); t.salt = salt; t.hash = hashPw(pw, salt); t.pwTemp = 0; markDirty();
+    json(res, 200, { ok: true, id: tid, nick: t.nick, pw, msg: `${t.nick}의 비밀번호를 바꿨어요` }); return; }
+  // 관리자가 친구의 아이디를 바꿔 줘요 (기록 · 섬 주인도 같이 옮겨요)
+  if (cmd === 'setid') { const tid = normId(d.uid), nid = normId(d.nid), t = DB.users[tid]; if (!t) { json(res, 404, { error: '없는 사람이에요' }); return; }
+    if (isAdmin(tid) || isAdmin(nid)) { json(res, 400, { error: '관리자 아이디는 바꿀 수 없어요' }); return; }
+    if (!okId(nid)) { json(res, 400, { error: '쓸 수 없는 아이디예요' }); return; } if (nid === tid) { json(res, 400, { error: '지금 아이디와 같아요' }); return; }
+    if (DB.users[nid]) { json(res, 409, { error: '이미 있는 아이디예요' }); return; }
+    DB.users[nid] = t; delete DB.users[tid];
+    for (const g in DB.rec) { const R = DB.rec[g]; if (R && R[tid]) { R[nid] = R[tid]; delete R[tid]; } }
+    for (const w of Object.values(DB.worlds)) if (w && w.o === tid) w.o = nid;
+    (DB.sys.moved = DB.sys.moved || {})[tid] = nid; delete DB.sys.moved[nid]; markDirty();
+    json(res, 200, { ok: true, id: nid, old: tid, nick: t.nick, msg: `${t.nick}의 아이디를 ${nid}(으)로 바꿨어요` }); return; }
   if (cmd === 'give') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
     if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 1000000)) { json(res, 400, { error: '코인은 1 ~ 1000000 사이로 써 주세요' }); return; }
     const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }
@@ -358,6 +378,7 @@ function api(req, res, p, u) {
     if (p === '/api/restore') { // 이 기기에 저장된 계정으로 다시 확인 (서버가 지워졌으면 되살려요)
       const id = normId(d.id), x = DB.users[id];
       if (x) { if (!eqHex(String(d.hash || ''), x.hash)) { json(res, 401, { error: 'bad' }); return; } x.lastSeen = Date.now(); markDirty(); json(res, 200, pub(id, x)); return; }
+      if (DB.sys.moved && DB.sys.moved[id]) { json(res, 409, { error: 'moved', id: DB.sys.moved[id] }); return; }
       const nick = cleanStr(d.nick, 10).trim();
       if (!okId(id) || !okSalt(d.salt) || !okHash(d.hash) || !okNick(nick)) { json(res, 400, { error: 'bad' }); return; }
       DB.users[id] = { nick: nickTaken(nick, id) ? nick.slice(0, 8) + Math.floor(10 + Math.random() * 90) : nick, salt: d.salt, hash: d.hash, created: +d.created || Date.now(), lastSeen: Date.now() }; markDirty();
@@ -426,6 +447,8 @@ function api(req, res, p, u) {
       if (!free && !isAdmin(id) && (x.coins || 0) < 1000) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
       if (!free && !isAdmin(id)) x.coins -= 1000; const k = crypto.randomBytes(5).toString('hex'); x.photo = { k, img }; x.own = x.own || ['basic']; if (!x.own.includes('sk_photo')) x.own.push('sk_photo');
       x.eq = Object.assign({ k: 'basic', p: '', s: '' }, x.eq || {}); x.eq.s = 'sk_photo'; const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { wallet: wallet(x), ev }); return; }
+    if (p === '/api/chpw') { const pw = String(d.pw || ''); if (pw.length < 4 || pw.length > 40) { json(res, 400, { error: 'pw' }); return; }
+      const salt = crypto.randomBytes(16).toString('hex'); x.salt = salt; x.hash = hashPw(pw, salt); x.pwTemp = 0; markDirty(); json(res, 200, pub(id, x)); return; }
     if (p === '/api/tut') { if (!x.tut) { x.tut = 1; markDirty(); } json(res, 200, { ok: 1 }); return; }
     if (p === '/api/me') { x.lastSeen = Date.now(); json(res, 200, profile(id, x, true)); return; }
     if (p === '/api/quest/claim') { const q = quests(id, x), k = d.k | 0, ev = [];
