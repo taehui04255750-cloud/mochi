@@ -273,6 +273,10 @@ const SEASON_E = Date.UTC(2026, 11, 15, 15), SEASON_LEN = 21 * 864e5, PASS_XP = 
 const seasonNo = () => Math.max(1, Math.floor((Date.now() - SEASON_E) / SEASON_LEN) + 1);
 const SEASON_NAME = { 1: '눈꽃 시즌' };
 const PT = { ps1: '눈꽃 여행자', ps1p: '오로라의 주인' };
+// 도감 칭호: 등급별로 모두 모으면 자동으로 생겨요
+const COL = [{ id: 'col0', t: '과일 수집가', tier: 0 }, { id: 'col1', t: '레어 헌터', tier: 1 }, { id: 'col2', t: '에픽 컬렉터', tier: 2 }, { id: 'col3', t: '전설의 수집가', tier: 3 }, { id: 'colA', t: '모찌 도감 완성', tier: -1 }];
+const BOOK = () => Object.keys(SK_TIER).filter(k => k !== 'sk_king');
+const colDone = (u, c) => { const own = u.own || []; return BOOK().filter(k => c.tier < 0 || SK_TIER[k] === c.tier).every(k => own.includes(k)); };
 // [무료, 프리미엄] 보상: c 코인 · sd 별가루 · sk 스킨 · tr 발자국 · tt 칭호 · ex 장착 스킨 진화 경험치
 const PASS1 = [
   [{ c: 100 }, { sd: 5 }], [{ sk: 'sk_tangerine' }, { tr: 'tr_snow' }], [{ c: 150 }, { c: 300 }], [{ sd: 3 }, { sk: 'sk_peach' }], [{ sk: 'sk_strawberry' }, { ex: 200 }],
@@ -303,8 +307,8 @@ function skinRefund(id, u) { if (!u || u.skRef) return; u.skRef = 1; if (isAdmin
   markDirty(); }
 function checkAch(u, out) { u.ach = u.ach || []; for (const a of ACH) if (!u.ach.includes(a.id) && a.f(u)) { u.ach.push(a.id); u.coins = Math.min(1e7, (u.coins || 0) + a.c); if (out) out.push({ k: 'ach', t: a.t, c: a.c }); } }
 function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }]).slice(-20); }
-function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })).concat((u.ptt || []).filter(k => PT[k]).map(k => ({ id: k, t: PT[k] }))); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
-function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'admin') return isAdmin(id) ? '관리자' : ''; if (PT[t]) return (u.ptt || []).includes(t) ? PT[t] : ''; const a = ACH.find(x => x.id === t); return a && (u.ach || []).includes(t) ? a.t : ''; }
+function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })).concat((u.ptt || []).filter(k => PT[k]).map(k => ({ id: k, t: PT[k] }))).concat(COL.filter(c => colDone(u, c)).map(c => ({ id: c.id, t: c.t }))); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
+function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'admin') return isAdmin(id) ? '관리자' : ''; if (PT[t]) return (u.ptt || []).includes(t) ? PT[t] : ''; { const c = COL.find(x => x.id === t); if (c) return colDone(u, c) ? c.t : ''; } const a = ACH.find(x => x.id === t); return a && (u.ach || []).includes(t) ? a.t : ''; }
 function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.title = 'admin'; markDirty(); } const L = lvOf(u.xp || 0), q = quests(id, u);
   const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, pwTemp: u.pwTemp ? 1 : 0, rank: rankPub(u), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
     quests: q.i.map((qi, k) => ({ t: QPOOL[qi].t, n: QPOOL[qi].n, p: q.p[k], c: QPOOL[qi].c, done: !!q.c[k] })), qall: !!q.all,
