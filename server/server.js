@@ -272,6 +272,14 @@ function adminCmd(id, u, d, res) {
   if (cmd === 'gold') { endEvent(true); EV.cur = { k: 'gold', seed: (Math.random() * 1e9) | 0, st: now + 2000, end: now + 600000, by: u.nick }; sysAll({ k: 'ev', ev: EV.cur }); json(res, 200, { ok: true, msg: '황금 모찌 찾기를 시작했어요 (10분)' }); return; }
   if (cmd === 'double') { const min = Math.max(1, Math.min(240, +d.min || 30)); DB.sys.dbl = now + min * 60000; markDirty(); sysAll({ k: 'dbl', dbl: DB.sys.dbl }); json(res, 200, { ok: true, msg: `${min}분 동안 게임 코인 두 배!` }); return; }
   if (cmd === 'end') { const had = !!EV.cur || (DB.sys.dbl || 0) > now; endEvent(false); if ((DB.sys.dbl || 0) > now) { DB.sys.dbl = 0; markDirty(); sysAll({ k: 'dbl', dbl: 0 }); } json(res, 200, { ok: true, msg: had ? '이벤트를 끝냈어요' : '진행 중인 이벤트가 없어요' }); return; }
+  // 가입한 사람들 정보 (비밀번호 · 키는 절대 보내지 않아요)
+  if (cmd === 'players') { const q = cleanStr(d.q, 20).trim().toLowerCase(), TN = TIERS.map(t => t.n);
+    const all = Object.entries(DB.users).map(([uid, v]) => { const s = ST(v), r = v.rank || null;
+      return { id: uid, nick: v.nick || '', lv: lvOf(v.xp || 0).lv, xp: v.xp || 0, coins: isAdmin(uid) ? -1 : (v.coins || 0), created: v.created || 0, seen: v.lastSeen || 0,
+        play: s.play || 0, win: s.win || 0, top3: s.top3 || 0, earned: s.earned || 0, g: s.g || {}, rank: r && r.n ? { n: TN[r.t], t: r.t, p: r.p, games: r.n, w: r.w } : null,
+        title: titleText(uid, v), skins: (v.own || []).filter(k => /^sk_/.test(k)).length, ach: (v.ach || []).length, photo: !!(v.photo && v.photo.k), admin: isAdmin(uid) }; })
+      .filter(o => !q || o.nick.toLowerCase().includes(q) || o.id.toLowerCase().includes(q)).sort((a, b) => b.seen - a.seen);
+    json(res, 200, { ok: true, total: Object.keys(DB.users).length, list: all.slice(0, 300) }); return; }
   if (cmd === 'give') { const nick = cleanStr(d.nick, 12).trim(), n = Math.floor(+d.n); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
     if (!t) { json(res, 404, { error: `'${nick}' 닉네임을 찾지 못했어요` }); return; } if (!(n >= 1 && n <= 1000000)) { json(res, 400, { error: '코인은 1 ~ 1000000 사이로 써 주세요' }); return; }
     const v = t[1]; v.coins = Math.min(1e7, (v.coins || 0) + n); inbox(v, { f: '관리자', k: 'coins', v: n }); markDirty(); sysAll({ k: 'inbox', to: v.nick }); json(res, 200, { ok: true, msg: `${v.nick}님에게 ${n}코인을 보냈어요` }); return; }

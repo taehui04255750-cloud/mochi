@@ -5365,14 +5365,33 @@ function renderBook(){const tb=$('bkTabs'),el=$('bkBody');if(!tb||!el)return;con
      const r=await api('/api/gift',body);walSet(r.wallet);toast(`${to}님에게 ${what}을(를) 보냈어요!`);G.emit('earned',{ev:r.ev||[]})}catch(e){toast({nouser:'그 닉네임을 찾지 못했어요',coins:'코인이 모자라요',daily:'오늘은 코인을 더 보낼 수 없어요 (하루 3000개)',has:'친구가 이미 가지고 있어요',self:'나에게는 보낼 수 없어요',amount:'10~1000코인만 보낼 수 있어요'}[e.code]||'보내지 못했어요')}setTimeout(()=>openBook('gift'),30)}}])};return}}
 
 // ---------------- 관리자 명령어 (채팅에 / 로 시작) ----------------
-const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/가로 숫자','점프 타워 가로 길이 (기본 360, 200~1200 · /가로 기본 으로 되돌리기)'],['/세로 숫자','점프 타워 층 수 (기본 64층, 10~500 · /세로 기본)'],['/로켓 · /구름 발판 …','점프 타워 상자에서 그 아이템만 나오게 (/아이템 으로 목록, /아이템 끝 으로 랜덤)'],['/타워 초기화','점프 타워 명령어(가로·세로·아이템·무한)를 한 번에 모두 기본으로 되돌리기'],['/로켓 무한 · /무한','점프 타워 아이템 무한으로 쓰기 (이름 뒤 무한 → 그 아이템, /무한 → 처음 먹은 아이템, /무한 끝 → 끄기)'],['/게임 통계 [일수]','게임별로 들어온 횟수·사람 수 보기 (기본 7일, 적은 순)'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
+const CMDS=[['/명령어','관리자 명령어 목록 보기'],['/플레이어 정보','가입한 사람들의 정보 보기 (/플레이어 정보 이름 으로 찾기)'],['/가로 숫자','점프 타워 가로 길이 (기본 360, 200~1200 · /가로 기본 으로 되돌리기)'],['/세로 숫자','점프 타워 층 수 (기본 64층, 10~500 · /세로 기본)'],['/로켓 · /구름 발판 …','점프 타워 상자에서 그 아이템만 나오게 (/아이템 으로 목록, /아이템 끝 으로 랜덤)'],['/타워 초기화','점프 타워 명령어(가로·세로·아이템·무한)를 한 번에 모두 기본으로 되돌리기'],['/로켓 무한 · /무한','점프 타워 아이템 무한으로 쓰기 (이름 뒤 무한 → 그 아이템, /무한 → 처음 먹은 아이템, /무한 끝 → 끄기)'],['/게임 통계 [일수]','게임별로 들어온 횟수·사람 수 보기 (기본 7일, 적은 순)'],['/공지 내용','모든 사람 화면 위에 공지 띄우기'],['/공지 끝','공지 내리기'],['/코인 비 [초]','광장에 코인 비 내리기 (기본 40초, 10~180초)'],['/코인 지급 닉네임 1000','그 닉네임 주인에게 코인 주기'],
  ['/경험치 지급 닉네임 500','그 닉네임에게 경험치 보내기 (1~100000)'],['/황금 모찌','광장에 숨은 황금 모찌 찾기 (먼저 찾으면 500코인)'],['/코인 두배 [분]','게임 코인 두 배 이벤트 (기본 30분)'],['/이벤트','이벤트 목록 보기'],['/이벤트 끝','진행 중인 이벤트 끝내기']];
 async function adminRun(body){try{const r=await api('/api/admin',{...sAcc(),...body});addChat('','[관리자] '+(r.msg||'완료'),'sys');toast(r.msg||'완료')}catch(e){const m=typeof e.code==='string'&&/[가-힣]/.test(e.code)?e.code:'명령을 실행하지 못했어요';addChat('','[관리자] '+m,'sys');toast(m)}}
 async function gameStats(days){try{const r=await api('/api/admin',{...sAcc(),cmd:'stats',days});
   const lines=r.list.map((x,i)=>`${i+1}. ${x.name} — ${days}일: ${x.u}명 · ${x.n}번 입장 | 전체: 끝까지 한 판 ${x.fin}번 · ${x.ppl}명`);
   showDialog(`게임 통계 (최근 ${days}일 · 적은 순)`,`${r.since?`${r.since}부터 모은 기록이에요.`:'입장 기록은 이번 업데이트부터 모여요. 지금은 「전체」 숫자를 보세요.'}\n가입한 사람 ${r.users}명\n\n`+lines.join('\n'),[{label:'확인',main:true}]);addChat('','[관리자] 게임 통계를 열었어요','sys')}catch(e){toast('통계를 불러오지 못했어요')}}
+// 관리자: 가입한 사람들 정보 (비밀번호는 안 보여요)
+const GNM={tag:'술래잡기',jump:'점프 타워',kart:'카트',race:'레이스',balloon:'물풍선',duel:'결투',rhythm:'리듬',bg:'서바이벌',oneblock:'원블록',draw:'그림',liar:'라이어',hide:'숨바꼭질',comp:'경쟁전'};
+function playerInfo(q){const fd=t=>{if(!t)return'-';const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+ const ago=t=>{if(!t)return'-';const s=(Date.now()-t)/1000;return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전'};
+ const load=qq=>api('/api/admin',{id:G.account.id,key:G.account.key,cmd:'players',q:qq},15000);
+ const render=(p,r)=>{const el=p.querySelector('#piL');p.querySelector('#piN').textContent=`가입한 사람 ${r.total}명${r.list.length<r.total?` · 찾은 사람 ${r.list.length}명`:''} · 최근 접속 순`;
+  el.innerHTML=r.list.length?r.list.map((o,i)=>{const rk=o.rank?`<span class="cpb" style="background:${G.RANK_C[o.rank.t][0]};color:${G.RANK_C[o.rank.t][1]}">${o.rank.n}</span>`:'';
+   const top=Object.entries(o.g||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([g,n])=>`${GNM[g]||g} ${n}`).join(' · ');
+   return`<div class="q pirow" data-i="${i}"><b>${esc(o.nick)}</b> <small style="opacity:.75">(${esc(o.id)})</small> ${o.admin?'<small style="color:#ffd23f">관리자</small>':''} ${rk}<span style="float:right">Lv.${o.lv}</span><br>
+    <small>코인 ${o.coins<0?'무한':o.coins.toLocaleString()} · 최근 접속 ${ago(o.seen)}</small>
+    <div class="pidt" style="display:none"><small>가입: ${fd(o.created)}<br>마지막 접속: ${fd(o.seen)}<br>경험치 ${o.xp.toLocaleString()} · 게임 ${o.play}판 · 1등 ${o.win} · 3등 안 ${o.top3} · 번 코인 ${o.earned.toLocaleString()}<br>
+    ${o.rank?`경쟁전: ${o.rank.n} ${o.rank.p}점 · ${o.rank.games}판 ${o.rank.w}승<br>`:''}${top?`많이 한 게임: ${top}<br>`:''}칭호: ${o.title?esc(o.title):'-'} · 업적 ${o.ach}개 · 스킨 ${o.skins}개${o.photo?' · 사진 모찌':''}</small></div></div>`}).join(''):'<div class="q">찾는 사람이 없어요</div>';
+  el.querySelectorAll('.pirow').forEach(d=>d.onclick=()=>{const x=d.querySelector('.pidt');x.style.display=x.style.display==='none'?'block':'none'})};
+ openPanel('pinfo','플레이어 정보',`<p class="txt cpsm">관리자만 볼 수 있어요. 비밀번호는 보이지 않아요. 이름을 누르면 자세히 보여요.</p>
+  <div class="seg"><input id="piQ" class="tin" maxlength="20" placeholder="닉네임이나 아이디로 찾기" value="${esc(q||'')}"><button class="pb main" id="piS">찾기</button></div><p class="txt cpsm" id="piN">불러오는 중…</p><div class="rcres" id="piL"></div>`,
+  p=>{const go=()=>load(p.querySelector('#piQ').value.trim()).then(r=>{if(panelKind==='pinfo')render(p,r)}).catch(e=>{p.querySelector('#piN').textContent=(e&&e.msg)||'정보를 불러오지 못했어요'});
+   p.querySelector('#piS').onclick=go;p.querySelector('#piQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};go()})}
+G.playerInfo=playerInfo;
 function chatCommand(t){const s=t.replace(/\s+/g,' ').trim();if(NET.mode!=='ws'){G.needRender('관리자 명령어');return}
  if(!isAdminMe()){toast('/ 명령어는 관리자만 쓸 수 있어요');addChat('','/ 명령어는 관리자만 쓸 수 있어요','sys');return}
+ {const pm=s.match(/^\/플레이어 ?정보(?: (.+))?$/);if(pm){playerInfo((pm[1]||'').trim());return}}
  if(/^\/(명령어|도움말|help)$/i.test(s)){showDialog('관리자 명령어',CMDS.map(([c,d])=>`${c}\n   ${d}`).join('\n'),[{label:'확인',main:true}]);return}
  if(G.Jump&&G.Jump.setSize){const mm=s.match(/^\/(가로|세로)(?: (.+))?$/);if(mm){const J=G.Jump,isW=mm[1]==='가로',arg=(mm[2]||'').trim();
   if(!arg){toast(`/${mm[1]} 숫자 로 써요 (기본 ${isW?J.BASE_W:J.BASE_F}${isW?'':'층'} · 지금 ${isW?(J.custom.w||J.BASE_W):(J.custom.f||J.BASE_F)})`);return}
