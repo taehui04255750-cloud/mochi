@@ -671,6 +671,150 @@ body:not(.x) .land-only{}
 .cppromo{text-align:center;margin:2px 0 8px;padding:8px;border-radius:10px;background:linear-gradient(90deg,#ff3d5a,#ffb02e,#ff3d5a);background-size:200% 100%;animation:cpRain 2s linear infinite;color:#fff;font-weight:900;font-size:22px;letter-spacing:4px;text-shadow:0 2px 0 #7a0010;box-shadow:0 0 18px rgba(255,80,60,.8)}.cppromo small{display:block;font-size:12px;letter-spacing:0;font-weight:700;opacity:.95}
 .cpb{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:800;font-size:11px;line-height:16px;vertical-align:middle}.cpb.big{font-size:15px;padding:6px 10px;line-height:20px}
 .cpme{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.cpbar{height:9px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden;margin-top:4px}.cpbar i{display:block;height:100%;background:linear-gradient(90deg,#7dff8a,#ffd23f)}.cpsm{font-size:12px;opacity:.9;margin:3px 0}.cpup{text-align:center;padding:6px 0}
+
+/* =====================================================================
+   세련된 픽셀 (Refined Pixel)
+   차분한 남색 판 · 강조는 샴페인 골드 하나 · 얇은 빛 테두리 · 정돈된 글자 크기
+   ===================================================================== */
+:root{--rf-bg:#171b34;--rf-bg2:#1e2343;--rf-bg3:#262c50;--rf-line:rgba(255,255,255,.08);--rf-gold:#f3c969;--rf-gold2:#c99a3c;--rf-mute:#99a2c0;--rf-ink:#eef1fa;--rf-ice:#a8dcff;--rf-dark:#0b0d1c;
+ --t-c:#aab4c8;--t-r:#5aa8ff;--t-e:#b77dff;--t-l:#f3c969;--t-t:#ff8fc4}
+
+/* ---------- 창 ---------- */
+#panel{background:linear-gradient(180deg,#1f2449 0,#181c38 140px,#151931 100%)!important;padding:14px 16px 16px!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.07),inset 0 -4px 0 rgba(0,0,0,.25),0 28px 70px rgba(0,0,0,.55)!important}
+.ph{position:relative;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--rf-line)}
+.ph::after{content:'';position:absolute;left:0;bottom:-1px;width:44px;height:1px;background:var(--rf-gold)}
+.ph h3{font-size:15px!important;letter-spacing:.03em;color:#fff!important}
+.ph h3::before{background:var(--rf-gold)!important;width:6px!important;height:6px!important;transform:rotate(45deg) translateY(-1px);margin-right:10px!important}
+.x{width:32px!important;height:32px!important;background:rgba(255,255,255,.04)!important;box-shadow:none!important;border-color:transparent!important;color:var(--rf-mute)!important;font-size:13px!important}
+#panel .txt{color:#d9def0;line-height:1.55}
+#panel .cpsm,#panel .txt.cpsm{color:var(--rf-mute)!important;font-size:11.5px}
+
+/* ---------- 버튼 ---------- */
+.pb{background:linear-gradient(180deg,#2b3159,#232848)!important;color:var(--rf-ink);transition:transform .06s,filter .12s}
+.pb:hover{filter:brightness(1.08)}
+.pb:active{transform:translateY(2px)}
+.pb.main{background:linear-gradient(180deg,#ffe29a 0,#f3c969 42%,#d8a240 100%)!important;color:#2a1a02!important;text-shadow:0 1px 0 rgba(255,255,255,.35);
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.32),inset 0 -4px 0 rgba(110,64,0,.38)!important}
+.pb:disabled{filter:grayscale(.4)}
+
+/* ---------- 탭: 한 줄 세그먼트 ---------- */
+.rktabs{background:var(--rf-dark);padding:3px;gap:3px!important;clip-path:var(--pc);flex-wrap:nowrap!important;overflow-x:auto}
+.rktabs .pb{flex:1 0 auto!important;min-height:30px!important;background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:var(--rf-mute)!important;text-align:center;justify-content:center;text-shadow:none;font-size:12px!important}
+.rktabs .pb.main{background:linear-gradient(180deg,#323a6a,#272d52)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -2px 0 var(--rf-gold)!important}
+
+/* ---------- 알림 ---------- */
+#toast{background:linear-gradient(180deg,#262b52,#1b1f3c)!important;color:#fff!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),inset 0 -3px 0 rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.4)!important}
+
+/* ---------- 칭호 배지 ---------- */
+.ttl{--a:#e8ebf6;--b:#6a7194;--bg:#1a1d33;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;font:700 11px/1.2 Galmuri11,system-ui,sans-serif;color:var(--a);white-space:nowrap;
+ border:1px solid transparent;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.18)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(var(--b),var(--b)) border-box;position:relative;overflow:hidden;vertical-align:middle}
+.ttl::before,.ttl::after{content:'';flex:none;width:4px;height:4px;background:var(--a);transform:rotate(45deg);opacity:.85}
+.ttl.legend{--a:#ffd978;--b:#c99a3c;--bg:#2a1e08}
+.ttl.epic{--a:#e6c2ff;--b:#9a5ad8;--bg:#24123a}
+.ttl.frost{--a:#c8ecff;--b:#5fb4e6;--bg:#102236}
+.ttl.rare{--a:#b8d8ff;--b:#4f8dd8;--bg:#121e3a}
+.ttl.legend,.ttl.epic{background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.22) 48%,transparent 60%) padding-box,linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.18)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(var(--b),var(--b)) border-box;background-size:260% 100%,100% 100%,100% 100%,100% 100%;animation:ttlShine 3s linear infinite}
+@keyframes ttlShine{from{background-position:130% 0,0 0,0 0,0 0}to{background-position:-130% 0,0 0,0 0,0 0}}
+.ttgrid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.ttgrid .ttb{flex:0 0 auto!important;min-height:0!important;padding:3px!important;justify-content:center;text-align:center;background:transparent!important;box-shadow:none!important;border-color:transparent!important;opacity:.78}
+.ttgrid .ttb:first-child{padding:5px 12px!important;background:linear-gradient(180deg,#2b3159,#232848)!important;opacity:1}
+.ttgrid .ttb.on{opacity:1;box-shadow:inset 0 0 0 2px var(--rf-gold)!important;background:rgba(243,201,105,.12)!important}
+.ttgrid .ttb:hover{opacity:1}
+.vstt.legend{color:#ffd978}.vstt.epic{color:#e6c2ff}.vstt.frost{color:#c8ecff}.vstt.rare{color:#b8d8ff}
+
+/* ---------- 시즌 패스 ---------- */
+.sphero{position:relative;display:flex;justify-content:space-between;align-items:stretch;padding:12px 14px;clip-path:var(--pc);overflow:hidden;
+ background:radial-gradient(circle at 85% 20%,rgba(168,220,255,.28),transparent 45%),linear-gradient(135deg,#1d3a6e 0,#2a2f6a 55%,#3a2a6a 100%);box-shadow:inset 0 0 0 1px rgba(200,236,255,.25)}
+.sphero::before{content:'';position:absolute;inset:0;opacity:.35;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#cfeaff 1px,transparent 1.5px);background-size:34px 34px,22px 22px;background-position:0 0,11px 13px;animation:spSnow 12s linear infinite;pointer-events:none}
+@keyframes spSnow{to{background-position:0 340px,11px 233px}}
+.sphl,.splv{position:relative;display:flex;flex-direction:column}
+.sphl small,.splv small,.spprem small{font:700 9px Galmuri11,system-ui,sans-serif;letter-spacing:.18em;color:var(--rf-ice);opacity:.9}
+.sphl b{font:800 20px Galmuri11,system-ui,sans-serif;color:#fff;margin:2px 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.spd{align-self:flex-start;font:700 10.5px Galmuri11,system-ui,sans-serif;color:#dff2ff;background:rgba(8,16,40,.45);padding:3px 8px;clip-path:var(--pc)}
+.splv{align-items:flex-end;justify-content:center}
+.splv b{font:900 34px/1 Galmuri11,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 18px rgba(168,220,255,.5)}
+.splv i{font:700 11px Galmuri11,system-ui,sans-serif;color:var(--rf-ice);font-style:normal}
+.spxp{margin:10px 0 8px}
+.spbar{height:10px;background:var(--rf-dark);clip-path:var(--pc);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);position:relative;overflow:hidden}
+.spbar i{display:block;height:100%;background:linear-gradient(#ffe9a8 0 35%,#f3c969 35% 75%,#c99a3c 75%)}
+.spbar::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.25) 9px 10px)}
+.spxl{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font:700 10.5px Galmuri11,system-ui,sans-serif;color:var(--rf-mute)}
+.spxl b{color:#fff}
+.spcur{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.spsd{font:700 12px Galmuri11,system-ui,sans-serif;color:var(--rf-ice);background:#14203e;padding:5px 10px;clip-path:var(--pc);box-shadow:inset 0 0 0 1px rgba(168,220,255,.25)}
+.spsd b{color:#fff;font-size:14px}
+.spinfo{flex:1;min-width:150px;font:700 11px Galmuri11,system-ui,sans-serif;color:var(--rf-mute)}
+.spinfo summary{cursor:pointer;list-style:none;color:var(--rf-mute)}.spinfo summary::before{content:'ⓘ ';color:var(--rf-ice)}
+.spinfo p{margin:6px 0 0;font-size:10.5px;line-height:1.6;color:#c5cce4}
+.spprem{display:flex;align-items:center;gap:10px;margin:10px 0 8px;padding:10px 12px;clip-path:var(--pc);
+ background:linear-gradient(100deg,#3a2a10 0,#2a2040 60%,#251c3a 100%);box-shadow:inset 0 0 0 1px rgba(243,201,105,.55),inset 0 1px 0 1px rgba(255,240,200,.12)}
+.spprem>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.spprem small{color:var(--rf-gold)}.spprem b{font:800 14px Galmuri11,system-ui,sans-serif;color:#fff}.spprem span{font:700 10.5px Galmuri11,system-ui,sans-serif;color:#e8dcc0}
+.spprem .pb{flex:none;min-height:36px!important;padding:4px 14px!important}
+.spall{width:100%;margin:0 0 8px;min-height:38px!important;justify-content:center;text-align:center}
+.sptrack{position:relative;display:flex;flex-direction:column;gap:5px;max-height:min(52vh,460px);overflow-y:auto;padding-right:2px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.sphead{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;font:700 10px Galmuri11,system-ui,sans-serif;letter-spacing:.12em;color:var(--rf-mute);text-align:center;position:sticky;top:0;z-index:2;background:#161a33;padding:6px 0;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.sphead .pr{color:var(--rf-gold)}
+.sprow{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:stretch}
+.spnode{position:relative;display:flex;align-items:center;justify-content:center}
+.spnode::before{content:'';position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:#2a2f52}
+.sprow.on .spnode::before{background:var(--rf-gold2)}
+.spnode b{position:relative;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font:800 11px Galmuri11,system-ui,sans-serif;color:var(--rf-mute);background:#1c2142;clip-path:var(--pc);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.sprow.on .spnode b{color:#2a1a02;background:linear-gradient(#ffe29a,#d8a240)}
+.sprow.cur .spnode b{box-shadow:0 0 0 2px #fff;outline:2px solid var(--rf-gold);transform:scale(1.12)}
+.sprow.nx .spnode b{color:#fff;box-shadow:inset 0 0 0 1px var(--rf-gold)}
+.spc{--rc:#3a4068;position:relative;padding:5px 6px 5px 8px;background:linear-gradient(180deg,#1f2446,#1a1e3a);clip-path:var(--pc);box-shadow:inset 3px 0 0 var(--rc),inset 0 0 0 1px rgba(255,255,255,.05);min-width:0}
+.spc.pr{background:linear-gradient(180deg,#262041,#1f1a36)}
+.spc.c{--rc:var(--t-c)}.spc.r{--rc:var(--t-r)}.spc.e{--rc:var(--t-e)}.spc.l{--rc:var(--t-l)}.spc.t{--rc:var(--t-t)}
+.sprow:not(.on) .spc{opacity:.62}
+.spc.got{opacity:.45!important}
+.spc.rd{background:linear-gradient(180deg,#3a3260,#2a2548)!important;box-shadow:inset 3px 0 0 var(--rc)!important;animation:spRd 1.6s ease-in-out infinite}
+@keyframes spRd{50%{filter:brightness(1.18)}}
+.spc.lk .psrw{filter:saturate(.35) brightness(.85)}
+.spc em{position:absolute;right:4px;top:4px;font:800 9px Galmuri11,system-ui,sans-serif;font-style:normal}
+.spc em.ok{color:#2a1a02;background:#7fe07f;width:14px;height:14px;display:flex;align-items:center;justify-content:center;clip-path:var(--pc)}
+.spc em.go{color:#2a1a02;background:var(--rf-gold);padding:1px 5px;clip-path:var(--pc)}
+.spc em.lkm{font-size:9px;opacity:.8}
+.psrw{display:flex;align-items:center;gap:6px;min-width:0}
+.psrw b{display:block;font:700 11px Galmuri11,system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psrw small{display:block;font:700 9.5px Galmuri11,system-ui,sans-serif;color:var(--rf-mute);margin-top:1px}
+.psrw img{width:32px;height:32px;image-rendering:pixelated;flex:none}
+.psim{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(0,0,0,.2));clip-path:var(--pc)}
+.psic{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font:900 16px Galmuri11,system-ui,sans-serif;font-style:normal;clip-path:var(--pc);background:#141833;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.psic.co{color:#f3c969;background:radial-gradient(circle,#3a2e10,#1a1530)}
+.psic.sd{color:#c8ecff;background:radial-gradient(circle,#1f3a5e,#141833);text-shadow:0 0 8px #8fd0ff}
+.psic.ex{color:#d8b4ff;background:radial-gradient(circle,#3a2260,#1a1530);font-size:13px}
+.psic.tr{color:var(--c);background:radial-gradient(circle,#2e2450,#141833);text-shadow:0 0 8px var(--c)}
+.psic.tt{color:#ffd978;background:radial-gradient(circle,#3a2e10,#1a1530);font-size:12px}
+.tier{clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));border-radius:0!important;box-shadow:none!important;padding:1px 5px!important;font-size:8.5px!important;letter-spacing:.04em}
+.tier.t0{background:#3a4058!important;color:#dfe4f2!important}
+.tier.t1{background:#2a5aa8!important;color:#e6f2ff!important}
+.tier.t2{background:#6a34a8!important;color:#f3e6ff!important}
+.tier.t3{background:linear-gradient(100deg,#a8761e,#e0ae4a 50%,#a8761e)!important;background-size:200% 100%!important;color:#2a1a02!important}
+.tier.lim{background:#5a1628!important;color:#ffc2d0!important}
+
+/* ---------- 도전 스킨 · 도감 ---------- */
+#psB .shit{clip-path:var(--pc);background:linear-gradient(180deg,#1f2446,#1a1e3a)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important}
+#psB .shit.eq{box-shadow:inset 0 0 0 1px var(--rf-gold)!important}
+.skbar{height:6px!important;border-radius:0!important;background:var(--rf-dark)!important}
+.skbar i{background:linear-gradient(90deg,#9a5ad8,#f3c969)!important}
+.bktop{display:block;padding:10px 12px;clip-path:var(--pc);background:linear-gradient(135deg,#232850,#1a1e3a);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.bktop small{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap;color:var(--rf-mute);margin-top:6px}.bktop .skbar{margin-top:6px}
+.bkdet{border-radius:0!important;clip-path:var(--pc);border:none!important;background:linear-gradient(180deg,#20254a,#181c38)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.bkdet.t1{box-shadow:inset 0 0 0 1px #4f8dd8}.bkdet.t2{box-shadow:inset 0 0 0 1px #9a5ad8}.bkdet.t3{box-shadow:inset 0 0 0 1px #c99a3c,0 0 0 0 transparent}
+.bkst img{border-radius:0!important;clip-path:var(--pc);background:radial-gradient(circle,#2a3058,#141833)!important}
+.bkh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bkh small{display:inline-flex;align-items:center;gap:4px;color:var(--rf-mute)!important}
+.bkc{border-radius:0!important;clip-path:var(--pc);border:none!important;background:#151933!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.bkc.on{background:radial-gradient(circle at 50% 40%,#2a3058,#151933)!important}
+.bkc.sel{box-shadow:inset 0 0 0 2px var(--rf-gold)!important}
+
+/* ---------- 상점 등급 줄 ---------- */
+.shit.lock{opacity:.8}
+.shhow{color:var(--rf-ice)!important}
+.skev{color:#d8c4ff!important}
+
+@media (max-height:520px){.sptrack{max-height:none;overflow:visible}.sphead{top:-14px}.sphero{padding:8px 12px}.sphl b{font-size:17px;margin:1px 0 4px}.splv b{font-size:28px}}
 </style>
 </head>
 <body>
@@ -976,7 +1120,24 @@ function rkEmblem(t,cx,cy,r,T){if(!(t>=0&&t<8))return;T=T==null?performance.now(
 function rkRow(t,x,y){if(!(t>=0&&t<8))return;ctx.font='800 9px Galmuri11,system-ui,sans-serif';const ic=t>=3?11:t===2?9:0,w=Math.round(ctx.measureText(RANK_N[t]).width+8+ic),tot=w+4+18,bx=Math.round(x-tot/2);
  rkNow(t,'',bx-9,y);rkEmblem(t,bx+w+4+9,Math.round(y)+8,8.5)}
 try{G.rkEmblem=(c,t,x,y,r,T)=>{const k=ctx;ctx=c;try{rkEmblem(t,x,y,r,T)}finally{ctx=k}}}catch(e){}
-function tagNow(text,x,y,bg,fg,font){ctx.font=font||'600 10.5px Galmuri11,system-ui,sans-serif';ctx.textAlign='center';const tw=ctx.measureText(text).width;ctx.fillStyle='rgba(8,8,20,.55)';ctx.fillRect(Math.round(x-tw/2-6),Math.round(y)+2,Math.round(tw+12),16);ctx.fillStyle=bg;ctx.fillRect(Math.round(x-tw/2-6),Math.round(y),Math.round(tw+12),16);ctx.fillStyle=fg;ctx.fillText(text,Math.round(x),Math.round(y)+12)}
+// 픽셀 명판: 모서리를 1칸 깎은 판 + 위쪽 빛 한 줄 + 아래 그림자
+function plate(x,y,w,h,fill,edge,hi){x=Math.round(x);y=Math.round(y);w=Math.round(w);ctx.fillStyle='rgba(6,6,16,.45)';ctx.fillRect(x+1,y+h,w-2,2);ctx.fillStyle=edge||'rgba(6,8,20,.85)';ctx.fillRect(x+1,y,w-2,h);ctx.fillRect(x,y+1,w,h-2);
+ ctx.fillStyle=fill;ctx.fillRect(x+2,y+1,w-4,h-2);ctx.fillRect(x+1,y+2,w-2,h-4);if(hi!==0){ctx.fillStyle=hi||'rgba(255,255,255,.16)';ctx.fillRect(x+2,y+1,w-4,1)}}
+function tagNow(text,x,y,bg,fg,font){ctx.font=font||'600 10.5px Galmuri11,system-ui,sans-serif';ctx.textAlign='center';const tw=ctx.measureText(text).width;plate(x-tw/2-6,y,tw+12,16,bg);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillText(text,Math.round(x),Math.round(y)+13);ctx.fillStyle=fg;ctx.fillText(text,Math.round(x),Math.round(y)+12)}
+// 칭호 등급: 전설(금빛) · 에픽(보라) · 시즌(얼음) · 레어(파랑) · 기본(은빛)
+const TTL_K={'모찌 도감 완성':'legend','전설의 수집가':'legend','오로라의 주인':'legend','프로 모찌':'legend','마스터 모찌':'legend','전설의 모찌':'legend',
+ '에픽 컬렉터':'epic','신화 속 모찌':'epic','다이아 모찌':'epic','챔피언':'epic','베테랑 모찌':'epic','승부사':'epic','시간의 지배자':'epic',
+ '눈꽃 여행자':'frost','레어 헌터':'rare','과일 수집가':'rare','골드 모찌':'rare','실버 모찌':'rare','퀘스트 마스터':'rare','부자 모찌':'rare','나눔 천사':'rare','패셔니스타':'rare'};
+const TTL_S={legend:['#2a1e08','#ffd978','#c99a3c'],epic:['#24123a','#e6c2ff','#9a5ad8'],frost:['#102236','#c8ecff','#5fb4e6'],rare:['#121e3a','#b8d8ff','#4f8dd8'],base:['#1a1d33','#e8ebf6','#6a7194']};
+const ttlKind=t=>TTL_K[t]||'base';
+const ttlHtml=t=>t?`<span class="ttl ${ttlKind(t)}">${String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}</span>`:'';
+function ttlNow(text,x,y){const k=ttlKind(text),S=TTL_S[k],T=performance.now()/1000;ctx.font='700 9px Galmuri11,system-ui,sans-serif';ctx.textAlign='center';const tw=ctx.measureText(text).width,w=tw+22,bx=Math.round(x-w/2);y=Math.round(y);
+ plate(bx,y,w,15,S[0],S[2],'rgba(255,255,255,.12)');
+ // 양쪽 마름모 장식
+ for(const sd of[-1,1]){const cx2=Math.round(x+sd*(w/2-6));ctx.fillStyle=S[1];ctx.fillRect(cx2-1,y+6,3,3);ctx.fillRect(cx2,y+5,1,5);ctx.fillRect(cx2-2,y+7,5,1);if(k==='frost'){ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(cx2,y+7,1,1)}}
+ ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillText(text,Math.round(x),y+12);ctx.fillStyle=S[1];ctx.fillText(text,Math.round(x),y+11);
+ if(k==='legend'||k==='epic'){ctx.save();ctx.beginPath();ctx.rect(bx+2,y+1,w-4,13);ctx.clip();const sx=bx-20+((T*.55)%1.6)*(w+40);const g=ctx.createLinearGradient(sx,0,sx+16,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,k==='legend'?'rgba(255,250,220,.55)':'rgba(255,240,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(sx,y,16,15);ctx.restore()}}
+try{Object.assign(G,{ttlKind,ttlHtml,plate})}catch(e){}
 function drawTile(m,tx,ty){const t=m.tiles[ty*m.w+tx],x=tx*TILE,y=ty*TILE,h=hash(tx,ty),pal=m.def.pal,N=(dx,dy)=>tget(m,tx+dx,ty+dy);
  let c=pal.g;if(t===T.GRASS2)c=pal.g2;else if(t===T.PATH)c=pal.path;else if(t===T.SAND)c=pal.sand;else if(t===T.WATER)c=pal.water;else if(t===T.PLAZA)c=pal.plaza;else if(t===T.CROP)c='#a8683a';
  const grassy=!(t===T.PATH||t===T.SAND||t===T.WATER||t===T.PLAZA||t===T.CROP);
@@ -1395,11 +1556,11 @@ function render(){const m=G.map,W=m.pw,H=m.ph,PX=G.cpx||1,Z=Math.max(1,VW/W,VH/H
  const ents=[];
  for(const p of MAP.portals)if(p.built)ents.push({y:p.y-2,d:()=>drawArch(p)});
  for(const r of NET.remotes.values())if(r.sc===G.mapId)ents.push({y:r.y,d:()=>{const dt0=r.dance?(performance.now()-r.dance.t0)/1000:0;G.soc.withDance(ctx,r.dance&&r.dance.id,dt0,r.x,r.y,ddx=>drawMochi(r.x,r.y,{body:r.body,look:r.look,skin:r.skin,acc:r.acc,ev:r.ev,dx:ddx!=null?ddx:r.dx,dy:r.dy,t:P.t,walk:r.walk,scale:CFG.CHAR_SCALE*(r.ms||1)}));
-  const up=G.settings.tags!==0?nameStack(r.x,r.y+4,r.rk,r.nick,r.tt,r.lv,'rgba(26,58,140,.9)','#e3f0ff',r.tp,r.y-44-((r.ms||1)-1)*58):0;if(r.bubble)G.labels.push(['bubble',r.x,r.y-62-up-((r.ms||1)-1)*58,r.bubble.text]);if(r.emo){const k=(performance.now()-r.emo.t0)/3000;if(k<1)G.labels.push(['emo',r.x,r.y-66-up-((r.ms||1)-1)*58,r.emo.id,k]);else r.emo=null}}});
+  const up=G.settings.tags!==0?nameStack(r.x,r.y+4,r.rk,r.nick,r.tt,r.lv,'rgba(24,30,62,.92)','#eef2ff',r.tp,r.y-44-((r.ms||1)-1)*58):0;if(r.bubble)G.labels.push(['bubble',r.x,r.y-62-up-((r.ms||1)-1)*58,r.bubble.text]);if(r.emo){const k=(performance.now()-r.emo.t0)/3000;if(k<1)G.labels.push(['emo',r.x,r.y-66-up-((r.ms||1)-1)*58,r.emo.id,k]);else r.emo=null}}});
  if(G.started&&G.wallet&&G.wallet.eq.p&&G.drawPet){const pp=G.petPos||(G.petPos={x:P.x,y:P.y});const tx=P.x-P.dir.x*36-(Math.abs(P.dir.x)<.3?22:0),ty=P.y-P.dir.y*22+2;pp.x+=(tx-pp.x)*.12;pp.y+=(ty-pp.y)*.12;
   ents.push({y:pp.y,d:()=>G.drawPet(ctx,G.wallet.eq.p,pp.x,pp.y-14,2.6,P.t)})}
  if(G.started)ents.push({y:P.y,d:()=>{const dt0=P.dance?(performance.now()-P.dance.t0)/1000:0;G.soc.withDance(ctx,P.dance&&P.dance.id,dt0,P.x,P.y,ddx=>drawMochi(P.x,P.y,{body:P.body,look:P.look,skin:P.skin,acc:P.acc,dx:ddx!=null?ddx:P.dir.x,dy:P.dir.y,t:P.t,walk:P.walk||P.dashT>0,scale:CFG.CHAR_SCALE*mszOf()}));
-  const me=G.soc.me;const up=nameStack(P.x,P.y+4,me&&me.rank&&me.rank.games>0?me.rank.t:-1,G.settings.nick||'나',me&&me.tt,me&&me.lv,'rgba(120,84,10,.9)','#fff2c4',G.settings.top,P.y-44-(mszOf()-1)*58);if(P.bubble)G.labels.push(['bubble',P.x,P.y-62-up-(mszOf()-1)*58,P.bubble.text]);if(P.emo){const k=(performance.now()-P.emo.t0)/3000;if(k<1)G.labels.push(['emo',P.x,P.y-66-up-(mszOf()-1)*58,P.emo.id,k])}}});
+  const me=G.soc.me;const up=nameStack(P.x,P.y+4,me&&me.rank&&me.rank.games>0?me.rank.t:-1,G.settings.nick||'나',me&&me.tt,me&&me.lv,'rgba(58,42,12,.94)','#ffe7a6',G.settings.top,P.y-44-(mszOf()-1)*58);if(P.bubble)G.labels.push(['bubble',P.x,P.y-62-up-(mszOf()-1)*58,P.bubble.text]);if(P.emo){const k=(performance.now()-P.emo.t0)/3000;if(k<1)G.labels.push(['emo',P.x,P.y-66-up-(mszOf()-1)*58,P.emo.id,k])}}});
  if(G.soc.ev)ents.push({y:-1e9,d:()=>G.soc.draw(ctx)});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());beamDraw(ctx);skpDraw(ctx,SKP.plaza);
  for(const f of fx){const k=Math.min(1,f.t/f.life);
@@ -1440,7 +1601,7 @@ function renderOverlay(){const o=octx,dpr=G.odpr||1,Z=G.zoom||1,keep=ctx;o.setTr
   ctx.font='700 9px Galmuri11,system-ui,sans-serif';for(const p of PLAZA.portals)if(p.built){ctx.fillStyle=p.game?'#fff3c4':'#f1dcb8';ctx.fillText(p.label||'준비 중',p.x,p.y-131)}
   ctx.font='700 11px Galmuri11,system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#2a1608';ctx.strokeText('게시판',PLAZA.board.x,438);ctx.fillStyle='#ffe9c2';ctx.fillText('게시판',PLAZA.board.x,438);}
   if(G.started){const s=nearSpot();if(s)tagNow(s.kind==='portal'?MAP.portals[s.i].name+' · '+(touch?'버튼':'Space')+(MAP.portals[s.i].go?'로 이동':'로 입장'):s.kind==='shop'?'모찌 상점 · 카트와 펫 사기':'게시판 · 접속한 친구 보기',s.x,s.y-92,'#2a2342','#ffe08a','700 11px Galmuri11,system-ui,sans-serif')}
-  for(const L of G.labels){if(L[0]==='tag')tagNow(L[1],L[2],L[3],L[4],L[5],L[6]);else if(L[0]==='rk')rkNow(L[1],L[2],L[3],L[4],L[5]);else if(L[0]==='rkr')rkRow(L[1],L[2],L[3]);else if(L[0]==='bubble')bubbleNow(L[1],L[2],L[3]);else if(L[0]==='emo')G.soc.emoDraw(ctx,L[3],L[1],L[2],L[4])}
+  for(const L of G.labels){if(L[0]==='tag')tagNow(L[1],L[2],L[3],L[4],L[5],L[6]);else if(L[0]==='ttl')ttlNow(L[1],L[2],L[3]);else if(L[0]==='rk')rkNow(L[1],L[2],L[3],L[4],L[5]);else if(L[0]==='rkr')rkRow(L[1],L[2],L[3]);else if(L[0]==='bubble')bubbleNow(L[1],L[2],L[3]);else if(L[0]==='emo')G.soc.emoDraw(ctx,L[3],L[1],L[2],L[4])}
   ctx.restore();
   if(!G.vig||G.vig.w!==VW||G.vig.h!==VH){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.hypot(VW,VH)*.62);g.addColorStop(0,'rgba(8,10,28,0)');g.addColorStop(1,'rgba(8,10,28,.3)');G.vig={g,w:VW,h:VH}}
   ctx.fillStyle=G.vig.g;ctx.fillRect(0,0,VW,VH);if(G.fade>0){ctx.fillStyle=`rgba(10,8,30,${G.fade})`;ctx.fillRect(0,0,VW,VH)}}finally{ctx=keep}}
@@ -1450,9 +1611,9 @@ function sizeBg(){const d=G.dpr(2);G.bdpr=d;bg.width=Math.round(VW*d);bg.height=
 const coinTxt=n=>n>=9e6?'무한 ∞':String(n);G.coinTxt=coinTxt;
 // 이름표 순서: [랭크 · 엠블럼] → 닉네임 → 칭호 → 레벨
 function nameStack(x,y,rk,nick,tt,lv,bg,fg,top,hy){if(top==='rk'&&!(rk>=0))top='';if(top==='tt'&&!tt)top='';
- if(top){hy-=18;if(top==='rk')G.labels.push(['rkr',rk,x,hy]);else if(top==='nick')tag(nick,x,hy,bg,fg,'700 10.5px Galmuri11,system-ui,sans-serif');else tag('《'+tt+'》',x,hy,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif')}
+ if(top){hy-=18;if(top==='rk')G.labels.push(['rkr',rk,x,hy]);else if(top==='nick')tag(nick,x,hy,bg,fg,'700 10.5px Galmuri11,system-ui,sans-serif');else G.labels.push(['ttl',tt,x,hy])}
  if(rk>=0&&top!=='rk'){G.labels.push(['rkr',rk,x,y]);y+=19}if(top!=='nick'){tag(nick,x,y,bg,fg,'700 10.5px Galmuri11,system-ui,sans-serif');y+=17}
- if(tt&&top!=='tt'){tag('《'+tt+'》',x,y,'rgba(120,70,0,.85)','#ffe08a','700 9px Galmuri11,system-ui,sans-serif');y+=17}if(lv)tag('Lv.'+lv,x,y,'rgba(20,24,48,.85)','#9fe0ff','700 9px Galmuri11,system-ui,sans-serif');return top?18:0}
+ if(tt&&top!=='tt'){G.labels.push(['ttl',tt,x,y]);y+=17}if(lv)tag('Lv.'+lv,x,y,'rgba(16,20,40,.88)','#9fd4ff','700 9px Galmuri11,system-ui,sans-serif');return top?18:0}
 function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;$('hNick').textContent=(G.soc&&G.soc.me?'Lv.'+G.soc.me.lv+' ':'')+(G.settings.nick||'모찌');{const x=$('hXp');if(x){const m=G.soc&&G.soc.me;x.parentNode.style.display=m?'block':'none';if(m)x.style.width=Math.round(m.cur/m.need*100)+'%'}}$('hPlace').textContent=MAP.title||'모찌 광장';{const c=$('hCoin');if(c)c.textContent='코인 '+coinTxt(G.wallet?G.wallet.coins:0)}
  const s=G.started&&nearSpot(),tb=$('bTalk');tb.style.display=s?'flex':'none';if(s)tb.querySelector('span').textContent=s.label}
 
@@ -3915,7 +4076,7 @@ function build(list){hide(true);const app=$('app');el=document.createElement('di
  const row=el.querySelector('.vsrow');ems=[];
  inf.forEach((o,i)=>{const d=document.createElement('div');const skt=o.sk&&G.SK_TIER[o.sk]!=null?G.SK_TIER[o.sk]:-1;d.className='vsc '+(o.rk>=0?'r'+o.rk:'rn')+(o.me?' me':'')+(skt>=2?' sk'+skt:'');d.style.width=w+'px';d.style.height=Math.round(w*1.42)+'px';d.style.animationDelay=(i*.07)+'s';
   const es=Math.round(w*.44);
-  d.innerHTML=`${skt>=2?`<div class="vssk">${G.TIER_N[skt]} · ${esc2((SKIN[o.sk]||{}).n||'')}</div>`:''}${o.rk>=0?`<div class="vsrk">${(G.RANK_N||[])[o.rk]||''}</div>`:''}<div class="vsbar"><div class="vstx"><b class="vsnm">${esc2(o.nm)}</b><small class="vstt">${o.tt?esc2(o.tt):o.bot?'봇':'칭호 없음'}</small></div><div class="vslv"><small>Lv</small><b>${o.lv||'?'}</b></div></div>`;
+  d.innerHTML=`${skt>=2?`<div class="vssk">${G.TIER_N[skt]} · ${esc2((SKIN[o.sk]||{}).n||'')}</div>`:''}${o.rk>=0?`<div class="vsrk">${(G.RANK_N||[])[o.rk]||''}</div>`:''}<div class="vsbar"><div class="vstx"><b class="vsnm">${esc2(o.nm)}</b><small class="vstt ${o.tt?G.ttlKind(o.tt):''}">${o.tt?esc2(o.tt):o.bot?'봇':'칭호 없음'}</small></div><div class="vslv"><small>Lv</small><b>${o.lv||'?'}</b></div></div>`;
   const mc=mochiCv(o);mc.style.width=mc.style.height=Math.round(w*.86)+'px';d.insertBefore(mc,d.firstChild);
   if(o.rk>=0){const ec=document.createElement('canvas');ec.className='vsem';ec.width=Math.round(es*1.7*2);ec.height=es*2;ec.style.width=Math.round(es*1.7)+'px';ec.style.height=es+'px';ec.style.top=Math.round(-es*.55)+'px';d.appendChild(ec);ems.push([ec,o.rk])}
   row.appendChild(d)});
@@ -3947,42 +4108,45 @@ function bookHtml(){const w=G.wallet||{own:[],skx:{}},own=w.own||[],all=BOOK(),h
   <small>전용 효과: ${esc(fx?fx.n:'-')} · 3단계: ${['왕관','왕관 + 망토','왕관 + 망토 + 날개','큰 왕관 + 금빛 날개 + 고리'][tr]}</small>
   <small class="${has?'bkok':'bkno'}">${has?`가지고 있어요 · 진화 ${stg}단계 (${xp})`:'얻는 법: '+esc((G.SK_HOW||{})[sel]||'?')}</small></div>`;
  const sec=[0,1,2,3].map(t=>{const L=all.filter(id=>(SK_TIER[id]|0)===t),n=L.filter(id=>own.includes(id)).length,c=COL[t];
-  return`<div class="bksec"><div class="bkh"><span class="tier t${t}">${TIER_N[t]}</span> ${n} / ${L.length} <small>${n===L.length?`✓ 칭호 《${c.t}》 얻음`:`다 모으면 칭호 《${c.t}》`}</small></div><div class="bkgrid">${L.map(id=>{const o=own.includes(id);return`<button class="bkc${o?' on':''}${id===sel?' sel':''}" data-bk="${id}"><img src="${skinPrev(id,'',o?skStage((w.skx||{})[id]||0):0)}" alt=""><small>${esc(SKIN[id].n.replace(' 모찌',''))}</small></button>`}).join('')}</div></div>`}).join('');
- return`<div class="bktop">모은 스킨 <b>${have}</b> / ${all.length}<div class="skbar"><i style="width:${Math.round(have/all.length*100)}%"></i></div><small>${have===all.length?'✓ 칭호 《모찌 도감 완성》 얻음':'모두 모으면 칭호 《모찌 도감 완성》'} · 칭호는 수첩에서 골라요</small></div>${det}${sec}`}
+  return`<div class="bksec"><div class="bkh"><span class="tier t${t}">${TIER_N[t]}</span> ${n} / ${L.length} <small>${n===L.length?'✓ ':'다 모으면 '}${ttlHtml(c.t)}</small></div><div class="bkgrid">${L.map(id=>{const o=own.includes(id);return`<button class="bkc${o?' on':''}${id===sel?' sel':''}" data-bk="${id}"><img src="${skinPrev(id,'',o?skStage((w.skx||{})[id]||0):0)}" alt=""><small>${esc(SKIN[id].n.replace(' 모찌',''))}</small></button>`}).join('')}</div></div>`}).join('');
+ return`<div class="bktop">모은 스킨 <b>${have}</b> / ${all.length}<div class="skbar"><i style="width:${Math.round(have/all.length*100)}%"></i></div><small>${have===all.length?'✓ ':'모두 모으면 '}${ttlHtml('모찌 도감 완성')} · 칭호는 수첩에서 골라요</small></div>${det}${sec}`}
 const RNM={c:'코인',sd:'별가루',ex:'진화 경험치'};
 function rwHtml(o,lock){let img='',nm='',sub='';
- if(o.sk){const k=SKIN[o.sk]||{},t=SK_TIER[o.sk]|0;img=`<img src="${skinPrev(o.sk,'')}" alt="">`;nm=k.n||o.sk;sub=`<span class="tier t${t}">${TIER_N[t]}</span>${/한정/.test(k.d||'')?' <span class="tier lim">한정</span>':''}`}
- else if(o.tr){const k=TRAIL[o.tr]||{};img=`<i class="psic" style="color:${k.c}">✧</i>`;nm=k.n||o.tr;sub='발자국'}
- else if(o.tt){img='<i class="psic" style="color:#ffe08a">《》</i>';nm=(data&&data.pt&&data.pt[o.tt])||'칭호';sub='칭호'}
- else if(o.c){img='<i class="psic" style="color:#ffd23f">◎</i>';nm=`코인 ${o.c}`}
- else if(o.sd){img='<i class="psic" style="color:#bfe6ff">✦</i>';nm=`별가루 ${o.sd}`}
- else if(o.ex){img='<i class="psic" style="color:#c46aff">⬆</i>';nm=`진화 +${o.ex}`;sub='장착한 스킨'}
+ if(o.sk){const k=SKIN[o.sk]||{},t=SK_TIER[o.sk]|0;img=`<img src="${skinPrev(o.sk,'')}" alt="">`;nm=k.n||o.sk;sub=`<span class="tier t${t}">${TIER_N[t]}</span>${/한정/.test(k.d||'')?' <span class="tier lim">한정</span>':''}`;img=`<span class="psim">${img}</span>`}
+ else if(o.tr){const k=TRAIL[o.tr]||{};img=`<i class="psic tr" style="--c:${k.c}">✧</i>`;nm=k.n||o.tr;sub='발자국'}
+ else if(o.tt){img='<i class="psic tt">◆</i>';nm=(data&&data.pt&&data.pt[o.tt])||'칭호';sub='칭호'}
+ else if(o.c){img='<i class="psic co">◎</i>';nm=`${o.c}`;sub='코인'}
+ else if(o.sd){img='<i class="psic sd">✦</i>';nm=`${o.sd}`;sub='별가루'}
+ else if(o.ex){img='<i class="psic ex">▲</i>';nm=`+${o.ex}`;sub='진화 경험치'}
  return`<div class="psrw${lock?' lk':''}">${img}<div><b>${esc(nm)}</b>${sub?`<small>${sub}</small>`:''}</div></div>`}
 function dleft(end){const ms=end-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return ms<=0?'곧 끝나요':d>0?`${d}일 ${h}시간 남음`:`${h}시간 남음`}
 function render(p){const el=p.querySelector('#psB');if(!el)return;const D=data;
  if(!D){el.innerHTML='<p class="txt">불러오는 중…</p>';return}
  const lv=D.lv,cur=lv>=D.max?D.per:D.xp-lv*D.per,canF=[],canP=[];for(let l=1;l<=lv;l++){if(!D.f.includes(l))canF.push(l);if(D.prem&&!D.p.includes(l))canP.push(l)}const can=canF.length+canP.length;
- const head=`<div class="pshd"><div><b>${esc(D.name)}</b><small>${dleft(D.end)}</small></div><div class="pslv">Lv.<b>${lv}</b><small>/${D.max}</small></div></div>
-  <div class="psxp"><i style="width:${Math.round(cur/D.per*100)}%"></i><span>${lv>=D.max?'최고 레벨!':`${cur} / ${D.per}`}</span></div>
-  <div class="pssd">별가루 <b>✦ ${D.sd}</b> <small>· 게임에서 1등 ✦2 · 3등 안 ✦1 · 점프 타워 10콤보마다 ✦1 · 경쟁전 승리 ✦3 · 오늘의 퀘스트 모두 완료 ✦5 (게임으로는 하루 40개까지)</small></div>
+ const rar=o=>o.sk?['c','r','e','l'][SK_TIER[o.sk]|0]:o.tr?'t':o.tt?'l':o.ex?'e':'n';
+ const nxt=lv<D.max?D.table[lv]:null,nxtTxt=nxt?[nxt[0],D.prem?nxt[1]:null].filter(Boolean).map(o=>o.sk?(SKIN[o.sk]||{}).n:o.tr?(TRAIL[o.tr]||{}).n:o.tt?(D.pt[o.tt]||'칭호'):o.c?`코인 ${o.c}`:o.sd?`별가루 ${o.sd}`:`진화 +${o.ex}`).join(' · '):'';
+ const head=`<div class="sphero"><div class="sphl"><small>SEASON ${D.s}</small><b>${esc(D.name)}</b><span class="spd">${dleft(D.end)}</span></div><div class="splv"><small>LEVEL</small><b>${lv}</b><i>/ ${D.max}</i></div></div>
+  <div class="spxp"><div class="spbar"><i style="width:${Math.round(cur/D.per*100)}%"></i></div><div class="spxl"><span>${lv>=D.max?'최고 레벨 달성':`${cur} / ${D.per} EXP`}</span>${nxtTxt?`<span>다음 <b>${esc(nxtTxt)}</b></span>`:''}</div></div>
+  <div class="spcur"><span class="spsd">✦ <b>${D.sd}</b> 별가루</span><details class="spinfo"><summary>모으는 법</summary><p>1등 ✦2 · 3등 안 ✦1 · 점프 타워 10콤보마다 ✦1 · 경쟁전 승리 ✦3 · 오늘의 퀘스트 모두 완료 ✦5<br>게임으로는 하루 40개까지 모여요. 패스 경험치는 레벨 경험치와 같이 쌓여요.</p></details></div>
   <div class="rktabs"><button class="pb${tab==='pass'?' main':''}" data-pt="pass">시즌 패스</button><button class="pb${tab==='chal'?' main':''}" data-pt="chal">도전 스킨</button><button class="pb${tab==='book'?' main':''}" data-pt="book">도감</button></div>`;
  let body='';
- if(tab==='pass'){body=`<div class="btns" style="margin:4px 0">${can?`<button class="pb main" id="psAll">보상 ${can}개 모두 받기</button>`:''}${D.prem?'<span class="psprem on">프리미엄 패스 사용 중</span>':`<button class="pb${D.sd>=D.price?' main':''}" id="psBuy">프리미엄 열기 · ✦${D.price}</button>`}</div>
-  <p class="txt cpsm">게임을 하면 패스 경험치가 쌓여요 (레벨 경험치와 같아요). 프리미엄 칸에는 한정 스킨과 발자국이 있어요.</p>
-  <div class="pslist"><div class="psrow ph2"><span>레벨</span><span>무료</span><span>프리미엄</span></div>${D.table.map((r,i)=>{const l=i+1,reach=l<=lv,gf=D.f.includes(l),gp=D.p.includes(l);
-   return`<div class="psrow${reach?' on':''}${l===lv+1?' nx':''}"><span class="psl">${l}</span><div class="pscell${gf?' got':''}">${rwHtml(r[0],false)}${gf?'<em>받음</em>':''}</div><div class="pscell pr${gp?' got':''}">${rwHtml(r[1],!D.prem)}${gp?'<em>받음</em>':D.prem?'':'<em class="lkm">🔒</em>'}</div></div>`}).join('')}</div>`}
+ if(tab==='pass'){const cell=(o,got,ready,lock,pr)=>`<div class="spc ${rar(o)}${pr?' pr':''}${got?' got':''}${ready?' rd':''}${lock?' lk':''}">${rwHtml(o,lock)}${got?'<em class="ok">✓</em>':lock?'<em class="lkm">🔒</em>':ready?'<em class="go">받기</em>':''}</div>`;
+  body=`${D.prem?'':`<div class="spprem"><div><small>PREMIUM PASS</small><b>프리미엄 패스</b><span>한정 오로라 모찌 · 발자국 4종 · 칭호 오로라의 주인</span></div><button class="pb${D.sd>=D.price?' main':''}" id="psBuy">✦ ${D.price} 열기</button></div>`}
+  ${can?`<button class="pb main spall" id="psAll">받을 보상 ${can}개 모두 받기</button>`:''}
+  <div class="sptrack"><div class="sphead"><span></span><span>무료</span><span class="pr">${D.prem?'프리미엄 ✓':'프리미엄'}</span></div>${D.table.map((r,i)=>{const l=i+1,reach=l<=lv,gf=D.f.includes(l),gp=D.p.includes(l);
+   return`<div class="sprow${reach?' on':''}${l===lv+1?' nx':''}${l===lv?' cur':''}"><div class="spnode"><b>${l}</b></div>${cell(r[0],gf,reach&&!gf,false,false)}${cell(r[1],gp,reach&&D.prem&&!gp,!D.prem,true)}</div>`}).join('')}</div>`}
  else if(tab==='book')body=bookHtml();
  else{body=`<p class="txt cpsm">도전 스킨은 상점에도 패스에도 없어요. 도전을 깨면 바로 받아요!</p><div class="pslist">${D.chal.map(c=>{const k=SKIN[c.id]||{},t=SK_TIER[c.id]|0;
    return`<div class="shit${c.done?' eq':' lock'}"><img src="${skinPrev(c.id,'')}" alt=""><div class="shtx"><b>${esc(k.n||c.id)} <span class="tier t${t}">${TIER_N[t]}</span></b><small>${esc(c.t)}</small><div class="skbar"><i style="width:${Math.round(c.v/c.n*100)}%"></i></div><small>${c.done?'얻었어요!':`${c.v} / ${c.n}`}</small></div>${c.done?'<span class="sheq">가지고 있어요</span>':''}</div>`}).join('')}</div>`}
  el.innerHTML=head+body;
  el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{tab=b.dataset.pt;render(p)});
- el.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{bookSel=b.dataset.bk;render(p);const d=p.querySelector('.bkdet');if(d)d.scrollIntoView({block:'nearest'})});
+ el.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{bookSel=b.dataset.bk;render(p);const d=p.querySelector('.bkdet');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})});
  const a=el.querySelector('#psAll');if(a)a.onclick=async()=>{a.disabled=true;try{const r=await api('/api/pass/claim',{id:G.account.id,key:G.account.key},15000);data=r.pass;walSet(r.wallet);G.vib([50,30,50]);try{G.Music.beep(880,.12)}catch(e){}
    const said=r.got.map(g=>g.k==='coins'?`코인 +${g.v}`:g.k==='sd'?`별가루 +${g.v}${g.why?` (${g.why})`:''}`:g.k==='ex'?`진화 +${g.v}`:g.k==='sk'?`스킨: ${(SKIN[g.v]||{}).n||g.v}`:g.k==='tr'?`발자국: ${(TRAIL[g.v]||{}).n||g.v}`:g.k==='tt'?`칭호: 《${g.n}》`:'');
    showDialog('보상을 받았어요!',said.filter(Boolean).join('\n'),[{label:'확인',main:true,fn:()=>open()}]);if(r.ev&&r.ev.length)G.emit('earned',{ev:r.ev})}catch(e){toast((e.data&&e.data.msg)||'받지 못했어요');render(p)}};
- const b=el.querySelector('#psBuy');if(b)b.onclick=()=>{if(D.sd<D.price){toast(`별가루가 ${D.price-D.sd}개 모자라요`);return}if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=`정말 열까요? (✦${D.price} 사용)`;b.classList.add('main');return}
+ const b=el.querySelector('#psBuy');if(b)b.onclick=()=>{if(D.sd<D.price){toast(`별가루가 ${D.price-D.sd}개 모자라요`);return}if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=`한 번 더 누르면 열려요`;b.classList.add('main');return}
    b.disabled=true;api('/api/pass/buy',{id:G.account.id,key:G.account.key},15000).then(r=>{data=r.pass;walSet(r.wallet);toast('프리미엄 패스를 열었어요!');render(p)}).catch(e=>{toast((e.data&&e.data.msg)||'열지 못했어요');render(p)})};
- const nx=el.querySelector('.psrow.nx');if(nx&&tab==='pass'&&!p._sc){p._sc=1;setTimeout(()=>nx.scrollIntoView({block:'center'}),30)}}
+ const nx=el.querySelector('.sprow.cur')||el.querySelector('.sprow.nx'),tk=el.querySelector('.sptrack');if(nx&&tk&&tab==='pass')tk.scrollTop=Math.max(0,nx.offsetTop-tk.clientHeight/2+nx.clientHeight/2);}
 function open(t){if(t)tab=t;if(!canRec()){toast('시즌 패스는 로그인해야 쓸 수 있어요');return}
  openPanel('pass','시즌 패스',`<div id="psB"></div>`,p=>{render(p);api('/api/pass',{id:G.account.id,key:G.account.key},15000).then(r=>{data=r;if(panelKind==='pass')render(p)}).catch(()=>{const e=p.querySelector('#psB');if(e)e.innerHTML='<p class="txt">불러오지 못했어요</p>'})})}
 // 1등 세리머니: 내 스킨 전용 효과가 화면 가득 · 큰 모찌가 폴짝
@@ -5753,7 +5917,7 @@ function renderBook(){const tb=$('bkTabs'),el=$('bkBody');if(!tb||!el)return;con
  const tabs=[['me','내 정보'],['quest','오늘의 퀘스트'],['ach','업적·칭호'],['gift','선물 보내기']];
  tb.innerHTML=tabs.map(([k,n])=>`<button class="pb${k===bookTab?' main':''}" data-bt="${k}">${n}</button>`).join('');tb.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{bookTab=b.dataset.bt;renderBook()});
  if(!M){el.innerHTML='<p class="txt">불러오는 중…</p>';return}
- if(bookTab==='me'){const st=M.st||{};el.innerHTML=`<div class="bkme"><canvas id="bkMo" width="120" height="120"></canvas><div><p class="txt" style="font-size:20px;margin:0"><b>Lv.${M.lv}</b> ${esc(G.settings.nick||'모찌')}</p>${M.rank?`<p class="txt" style="margin:2px 0">경쟁전 <span class="cpb r${M.rank.t}" style="background:${G.RANK_C[M.rank.t][0]};color:${G.RANK_C[M.rank.t][1]}">${G.RANK_N[M.rank.t]}</span> <small>${M.rank.t>=7?'프로 점수 '+M.rank.p:M.rank.p+' / '+M.rank.need}</small></p>`:''}${M.tt?`<p class="txt" style="color:#ffd23f;margin:2px 0">《${esc(M.tt)}》</p>`:''}
+ if(bookTab==='me'){const st=M.st||{};el.innerHTML=`<div class="bkme"><canvas id="bkMo" width="120" height="120"></canvas><div><p class="txt" style="font-size:20px;margin:0"><b>Lv.${M.lv}</b> ${esc(G.settings.nick||'모찌')}</p>${M.rank?`<p class="txt" style="margin:2px 0">경쟁전 <span class="cpb r${M.rank.t}" style="background:${G.RANK_C[M.rank.t][0]};color:${G.RANK_C[M.rank.t][1]}">${G.RANK_N[M.rank.t]}</span> <small>${M.rank.t>=7?'프로 점수 '+M.rank.p:M.rank.p+' / '+M.rank.need}</small></p>`:''}${M.tt?`<p class="txt" style="margin:4px 0">${G.ttlHtml(M.tt)}</p>`:''}
   <p class="txt" style="margin:6px 0 2px">경험치 ${M.cur} / ${M.need}</p>${bar(M.cur/M.need)}<p class="txt" style="font-size:12px;opacity:.8">레벨이 오를 때마다 (레벨 × 20) 코인을 받아요.</p></div></div>
   <div class="sec">기록</div><div class="bkst"><div><b>${st.play||0}</b><small>게임 판수</small></div><div><b>${st.win||0}</b><small>1등</small></div><div><b>${st.earned||0}</b><small>번 코인</small></div><div><b>${st.gift||0}</b><small>보낸 선물</small></div><div><b>${st.quest||0}</b><small>끝낸 퀘스트</small></div><div><b>${(M.ach||[]).filter(a=>a.done).length}/${(M.ach||[]).length}</b><small>업적</small></div></div>
   ${M.admin?'<div class="sec">관리자</div><p class="txt">채팅에 <b>/명령어</b>를 치면 관리자 명령어를 볼 수 있어요.</p>':''}`;
@@ -5762,7 +5926,7 @@ function renderBook(){const tb=$('bkTabs'),el=$('bkBody');if(!tb||!el)return;con
   q.map((x,i)=>`<div class="bkq${x.done?' done':''}"><div><b>${esc(x.t)}</b>${bar(x.p/x.n,x.p>=x.n?'#4dff88':'#ffd23f')}<small>${Math.min(x.p,x.n)} / ${x.n} · 보상 ${x.c}코인</small></div>${x.done?'<span class="ok">받음 ✓</span>':`<button class="pb${x.p>=x.n?' main':''}" data-qk="${i}" ${x.p>=x.n?'':'disabled'}>받기</button>`}</div>`).join('')+
   `<div class="bkq${M.qall?' done':''}"><div><b>보너스 · 3개 모두 끝내기</b><small>보상 100코인 + 경험치 50</small></div>${M.qall?'<span class="ok">받음 ✓</span>':`<button class="pb${allDone?' main':''}" data-qall="1" ${allDone?'':'disabled'}>받기</button>`}</div>`;
   el.querySelectorAll('[data-qk],[data-qall]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('/api/quest/claim',{...sAcc(),k:+b.dataset.qk||0,all:!!b.dataset.qall});SOC.me=r.me;walSet(r.me.wallet);G.emit('earned',{ev:r.ev});renderBook()}catch(e){toast('아직 받을 수 없어요');renderBook()}});return}
- if(bookTab==='ach'){const ts=M.titles||[];el.innerHTML=`<div class="sec">칭호 고르기 <small style="opacity:.75">(닉네임 아래에 보여요)</small></div><div class="rktabs"><button class="pb${!M.title?' main':''}" data-tt="">없음</button>${ts.map(t=>`<button class="pb${M.title===t.id?' main':''}" data-tt="${t.id}">${esc(t.t)}</button>`).join('')}</div>
+ if(bookTab==='ach'){const ts=M.titles||[];el.innerHTML=`<div class="sec">칭호 고르기 <small style="opacity:.75">(닉네임 아래에 보여요)</small></div><div class="ttgrid"><button class="pb ttb${!M.title?' on':''}" data-tt="">없음</button>${ts.map(t=>`<button class="pb ttb${M.title===t.id?' on':''}" data-tt="${t.id}">${G.ttlHtml(t.t)}</button>`).join('')}</div>
   <div class="sec">업적 (${(M.ach||[]).filter(a=>a.done).length}/${(M.ach||[]).length})</div>`+(M.ach||[]).map(a=>`<div class="bkq${a.done?' done':''}"><div><b>${a.done?'🏅 ':'🔒 '}${esc(a.t)}</b><small>${esc(a.d)} · 보상 ${a.c}코인${a.done?' · 칭호를 쓸 수 있어요':''}</small></div></div>`).join('');
   el.querySelectorAll('[data-tt]').forEach(b=>b.onclick=async()=>{try{const r=await api('/api/title',{...sAcc(),t:b.dataset.tt});SOC.me=r.me;netSend(true);toast(r.me.tt?`칭호: ${r.me.tt}`:'칭호를 뺐어요');renderBook()}catch(e){toast('바꾸지 못했어요')}});return}
  if(bookTab==='gift'){const online=[...NET.remotes.values()].map(r=>r.nick);const items=[...ACCS,...EMOS,...DANCES,...(G.KDECO||[])];
@@ -6077,13 +6241,10 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-16b',title:'스킨이 더 특별해졌어요!',items:[
- ['스킨 도감','메뉴 → 시즌 패스 · 스킨 도감에서 모은 스킨을 볼 수 있어요. 등급별로 다 모으면 칭호를 받아요!'],
- ['진화 3단계 특별 모습','3단계가 되면 왕관이 생겨요. 레어는 망토, 에픽은 날개, 전설은 금빛 날개와 빛나는 고리까지!'],
- ['스킨 전용 효과','대시하거나 점프 타워에서 점프하면 스킨마다 다른 효과가 나와요. 불꽃은 불티, 구름은 뭉게구름, 벚꽃은 꽃잎!'],
- ['등장 연출','에픽 · 전설 스킨으로 광장에 오면 빛 기둥이 내려와요. 전설이면 모두에게 등장 알림이 떠요.'],
- ['1등 세리머니','여럿이 하는 게임에서 1등하거나 경쟁전에서 이기면 내 스킨의 세리머니가 화면 가득 펼쳐져요.'],
- ['시작 전 카드','에픽 · 전설 스킨을 낀 모찌는 카드 테두리가 빛나요.']]};
+const UPD={v:'2026-12-16c',title:'모찌 광장이 새 옷을 입었어요',items:[
+ ['새 디자인','창 · 버튼 · 탭 · 알림이 더 깔끔하고 고급스럽게 바뀌었어요. 픽셀 느낌은 그대로!'],
+ ['칭호 등급','칭호에도 등급이 생겼어요. 전설은 금빛으로 반짝, 에픽은 보랏빛, 시즌 칭호는 얼음빛, 레어는 푸른빛 명판이에요.'],
+ ['새 시즌 패스 화면','시즌 패스가 눈꽃 배너 · 레벨 길 · 보상 카드로 새로워졌어요. 받을 보상은 금빛으로 빛나요.']]};
 G.UPD=UPD;
 (function updWatch(){let shown=false;const seen=()=>{try{return localStorage.getItem('mochi_upd')===UPD.v}catch(e){return true}};
  const tick=()=>{if(shown||seen())return;const tut=$('tut');if(!G.started||G.scene!=='plaza'||panelKind||(tut&&tut.style.display!=='none'&&tut.offsetParent))return;
