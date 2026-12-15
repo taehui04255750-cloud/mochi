@@ -434,8 +434,10 @@ function api(req, res, p, u) {
     }
     if (p === '/api/comp/start') { const r = rankOf(x), pool = [...COMP_GAMES], games = [];
       for (let i = 0; i < 2; i++) games.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-      x.cm = { mid: crypto.randomBytes(6).toString('hex'), games, T: r.t, t0: Date.now() }; markDirty();
-      json(res, 200, { mid: x.cm.mid, games, T: r.t, rank: rankPub(x), lim: JUMP_LIM[r.t] }); return; }
+      // 승급전: 이번 판 두 게임을 다 잘하면 바로 다음 랭크로 올라가는 판 (봇이 매우 강해져요)
+      const promo = r.t < 7 && r.p + 2 * TIERS[r.t].G >= TIERS[r.t].need;
+      x.cm = { mid: crypto.randomBytes(6).toString('hex'), games, T: r.t, t0: Date.now(), promo }; markDirty();
+      json(res, 200, { mid: x.cm.mid, games, T: r.t, promo, rank: rankPub(x), lim: JUMP_LIM[r.t] }); return; }
     if (p === '/api/comp/end') { const cm = x.cm; if (!cm || cm.mid !== String(d.mid || '')) { json(res, 400, { error: 'match' }); return; }
       const rs = Array.isArray(d.res) ? d.res : []; const quick = Date.now() - cm.t0 < 25000; x.cm = null;
       const r = rankOf(x), T = cm.T, lines = cm.games.map((g, i) => { const o = rs[i] && typeof rs[i] === 'object' ? rs[i] : { quit: 1 }; let [pts, why] = compScore(T, g, o); if (quick && pts > 0) { pts = 0; why = '너무 빨리 끝났어요'; } return { g, n: COMP_NAME[g], pts, why }; });
