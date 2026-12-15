@@ -453,7 +453,8 @@ function api(req, res, p, u) {
       if (!free && !isAdmin(id) && (x.coins || 0) < 1000) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
       if (!free && !isAdmin(id)) x.coins -= 1000; const k = crypto.randomBytes(5).toString('hex'); x.photo = { k, img }; x.own = x.own || ['basic']; if (!x.own.includes('sk_photo')) x.own.push('sk_photo');
       x.eq = Object.assign({ k: 'basic', p: '', s: '' }, x.eq || {}); x.eq.s = 'sk_photo'; const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { wallet: wallet(x), ev }); return; }
-    if (p === '/api/chpw') { const pw = String(d.pw || ''); if (pw.length < 4 || pw.length > 40) { json(res, 400, { error: 'pw' }); return; }
+    if (p === '/api/chpw') { json(res, 403, { error: 'admin' }); return; }
+    if (p === '/api/chpw_old') { const pw = String(d.pw || ''); if (pw.length < 4 || pw.length > 40) { json(res, 400, { error: 'pw' }); return; }
       const salt = crypto.randomBytes(16).toString('hex'); x.salt = salt; x.hash = hashPw(pw, salt); x.pwTemp = 0; markDirty(); json(res, 200, pub(id, x)); return; }
     if (p === '/api/tut') { if (!x.tut) { x.tut = 1; markDirty(); } json(res, 200, { ok: 1 }); return; }
     if (p === '/api/me') { x.lastSeen = Date.now(); json(res, 200, profile(id, x, true)); return; }
