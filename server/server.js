@@ -136,7 +136,7 @@ const RESETS = [{ id: '정성윤', flag: 'rs1' }];
 function furnRefund(u) { if (!u || u.fuRef) return; let c = 0; for (const [k, n] of Object.entries(u.furn || {})) c += (FURN_REFUND[k] || 0) * Math.max(0, n | 0);
   delete u.furn; delete u.home; delete u.homeWall; delete u.homeFloor; u.fuRef = 1;
   if (c > 0) { u.coins = Math.min(1e7, (u.coins || 0) + c); inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: '내 집 꾸미기가 없어져서 가구 값을 돌려드려요' }); } markDirty(); }
-function resetAcc(id, u) { furnRefund(u); skinRefund(id, u); for (const r of RESETS) if (u && id === r.id && u.rst !== r.flag) {
+function resetAcc(id, u) { furnRefund(u); skinRefund(id, u); if (u && isAdmin(id) && u.sd !== 99999) { u.sd = 99999; markDirty(); } for (const r of RESETS) if (u && id === r.id && u.rst !== r.flag) {
   const keep = { nick: u.nick, salt: u.salt, hash: u.hash, created: u.created, lastSeen: u.lastSeen };
   for (const k of Object.keys(u)) delete u[k]; Object.assign(u, keep, { coins: 0, own: ['basic'], rst: r.flag, gw: 1, g10000: 1, gking: 1 });
   for (const g of Object.keys(DB.rec || {})) { const b = DB.rec[g]; if (b && typeof b === 'object') for (const k of Object.keys(b)) if (k === id || (b[k] && b[k].id === id)) delete b[k]; }
@@ -287,7 +287,7 @@ const PASS1 = [
   [{ c: 450 }, { sd: 20 }], [{ sd: 8 }, { tr: 'tr_rainbow' }], [{ c: 500 }, { ex: 500 }], [{ sd: 10 }, { sd: 25 }], [{ sk: 'sk_snow' }, { sk: 'sk_aurora' }]];
 // 다음 시즌 표가 아직 없으면 같은 틀에서 스킨 · 칭호 · 발자국을 별가루로 바꿔서 줘요 (한정품은 다시 안 나와요)
 const passTable = n => n === 1 ? PASS1 : PASS1.map(r => r.map(o => (o.sk || o.tr || o.tt) ? { sd: o.sk ? 15 : 10 } : o));
-function passOf(id, u) { const s = seasonNo(); if (!u.ps || u.ps.s !== s) { u.ps = { s, xp: 0, f: [], p: [], pr: 0 }; markDirty(); } if (isAdmin(id)) u.ps.pr = 1; return u.ps; }
+function passOf(id, u) { const s = seasonNo(); if (!u.ps || u.ps.s !== s) { u.ps = { s, xp: 0, f: [], p: [], pr: 0 }; markDirty(); } if (isAdmin(id)) { u.ps.pr = 1; u.ps.xp = PASS_MAX * PASS_XP; u.sd = 99999; } return u.ps; }
 const passLv = ps => Math.min(PASS_MAX, Math.floor(ps.xp / PASS_XP));
 function passAdd(u, n) { const s = seasonNo(); if (!u.ps || u.ps.s !== s) u.ps = { s, xp: 0, f: [], p: [], pr: 0 }; u.ps.xp = Math.min(PASS_MAX * PASS_XP, u.ps.xp + n); }
 function passPub(id, u) { const ps = passOf(id, u), s = ps.s; return { s, name: SEASON_NAME[s] || `시즌 ${s}`, end: SEASON_E + s * SEASON_LEN, xp: ps.xp, lv: passLv(ps), per: PASS_XP, max: PASS_MAX, prem: !!ps.pr, f: ps.f, p: ps.p, price: PASS_PRICE, table: passTable(s), sd: u.sd || 0, pt: PT,
@@ -504,14 +504,14 @@ function api(req, res, p, u) {
     }
     if (p === '/api/pass') { json(res, 200, passPub(id, x)); return; }
     if (p === '/api/pass/buy') { const ps = passOf(id, x); if (ps.pr) { json(res, 200, { pass: passPub(id, x), wallet: wallet(x) }); return; }
-      if ((x.sd || 0) < PASS_PRICE) { json(res, 400, { error: 'sd', msg: `별가루가 ${PASS_PRICE - (x.sd || 0)}개 모자라요` }); return; } x.sd -= PASS_PRICE; ps.pr = 1; markDirty(); json(res, 200, { pass: passPub(id, x), wallet: wallet(x) }); return; }
+      if ((x.sd || 0) < PASS_PRICE) { json(res, 400, { error: 'sd', msg: `별가루가 ${PASS_PRICE - (x.sd || 0)}개 모자라요` }); return; } if (!isAdmin(id)) x.sd -= PASS_PRICE; ps.pr = 1; markDirty(); json(res, 200, { pass: passPub(id, x), wallet: wallet(x) }); return; }
     if (p === '/api/pass/claim') { const ps = passOf(id, x), L = passLv(ps), T = passTable(ps.s), got = [];
       for (let lv = 1; lv <= L; lv++) { if (d.lv && (d.lv | 0) !== lv) continue;
         if (!ps.f.includes(lv)) { ps.f.push(lv); giveRw(x, T[lv - 1][0], got); }
         if (ps.pr && !ps.p.includes(lv)) { ps.p.push(lv); giveRw(x, T[lv - 1][1], got); } }
       const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { got, ev, pass: passPub(id, x), wallet: wallet(x) }); return; }
     if (p === '/api/skin/boost') { const s = x.eq && x.eq.s; if (!s || !/^sk_/.test(s) || s === 'sk_photo') { json(res, 400, { error: 'skin', msg: '진화시킬 스킨을 먼저 장착해요' }); return; }
-      if ((x.sd || 0) < 10) { json(res, 400, { error: 'sd', msg: '별가루가 10개 있어야 해요' }); return; } x.sd -= 10; skxAdd(x, 150); markDirty(); json(res, 200, { wallet: wallet(x) }); return; }
+      if ((x.sd || 0) < 10) { json(res, 400, { error: 'sd', msg: '별가루가 10개 있어야 해요' }); return; } if (!isAdmin(id)) x.sd -= 10; skxAdd(x, 150); markDirty(); json(res, 200, { wallet: wallet(x) }); return; }
     if (p === '/api/comp/start') { const r = rankOf(x);
       // 버튼을 두 번 눌러도 경쟁전이 두 개 생기지 않게: 5초 안에 다시 오면 같은 경쟁전을 돌려줘요
       if (x.cm && Date.now() - x.cm.t0 < 5000) { json(res, 200, { mid: x.cm.mid, games: x.cm.games, T: x.cm.T, promo: x.cm.promo, rank: rankPub(x), lim: JUMP_LIM[x.cm.T] }); return; }

@@ -1206,7 +1206,8 @@ const TIER_N=['커먼','레어','에픽','전설'],TIER_C=['#b8c4d4','#4fa8ff','
 const skStage=xp=>xp>=1200?3:xp>=400?2:1;
 const TRAILS=[{id:'tr_snow',n:'눈송이 발자국',c:'#dff4ff',d:'걸으면 눈송이가 흩날려요'},{id:'tr_heart',n:'하트 발자국',c:'#ff6fa8',d:'걸으면 하트가 퐁퐁'},{id:'tr_star',n:'별빛 발자국',c:'#ffd23f',d:'반짝이는 별가루가 남아요'},{id:'tr_rainbow',n:'무지개 발자국',c:'#ff9ad0',d:'일곱 빛깔 길이 생겨요'}];
 const TRAIL=Object.fromEntries(TRAILS.map(t=>[t.id,t]));
-try{Object.assign(G,{SK_TIER,TIER_N,TIER_C,skStage,TRAILS,TRAIL})}catch(e){}
+const sdTxt=n=>n>=9e4?'무한 ∞':String(n||0);
+try{Object.assign(G,{sdTxt,SK_TIER,TIER_N,TIER_C,skStage,TRAILS,TRAIL})}catch(e){}
 // 스킨 전용 효과 (모양만 · 능력치는 그대로): 대시 · 점프 · 1등 세리머니에 나와요
 const SKFX={sk_fire:{c:['#fff36b','#ffb02e','#ff5a3a'],s:'ember',g:-90,n:'불티가 튀어요'},sk_cloud:{c:['#ffffff','#e6efff'],s:'puff',g:-10,n:'구름이 퐁'},sk_snow:{c:['#ffffff','#bfe6ff'],s:'flake',g:30,n:'눈송이가 흩날려요'},
  sk_aurora:{c:['#5fffc8','#4fb8ff','#c77dff'],s:'star',g:-40,n:'오로라 빛이 반짝'},sk_rainbow:{c:['#ff4d5e','#ff9a2a','#ffe14a','#5fd36a','#4f8dff','#9a5ad8'],s:'dot',g:120,n:'무지개 알갱이'},sk_galaxy:{c:['#ffffff','#bfa8ff','#ffd23f'],s:'star',g:0,n:'별이 반짝'},
@@ -2730,7 +2731,7 @@ async function photoLoad(f){const heic=/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/
 function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coins:0,own:['basic'],eq:{k:'basic',p:'',s:''}},C=shopCats(w);if(!C[shopTab])shopTab='kart';const [,list0,slot,prev]=C[shopTab];
  const login=G.walletServer?'':'<p class="txt" style="font-size:12px;opacity:.8">로그인하지 않으면 코인은 이 기기에만 저장돼요.</p>';
  const eqOf=it=>shopTab==='kart'?w.eq.k===it.id||(!w.eq.k&&it.id==='basic'):shopTab==='kdeco'?(w.eq[KD[it.id].s]||'')===it.id:slot?(w.eq[slot]||'')===it.id:false;
- el.innerHTML=`<div class="info" style="font-size:16px">코인 <b style="color:#ffe08a">${G.coinTxt(w.coins)}</b> · 별가루 <b style="color:#bfe6ff">✦ ${w.sd||0}</b> <small style="opacity:.8">· 게임에서 1등 50, 2등 30, 3등 20, 참가 10</small></div>${login}
+ el.innerHTML=`<div class="info" style="font-size:16px">코인 <b style="color:#ffe08a">${G.coinTxt(w.coins)}</b> · 별가루 <b style="color:#bfe6ff">✦ ${sdTxt(w.sd)}</b> <small style="opacity:.8">· 게임에서 1등 50, 2등 30, 3등 20, 참가 10</small></div>${login}
  ${shopTab==='skin'||shopTab==='trail'?`<p class="txt" style="font-size:12px;opacity:.9">스킨과 발자국은 이제 팔지 않아요. <b>시즌 패스</b>와 <b>도전</b>으로만 얻을 수 있어요. 스킨은 장착하고 게임할수록 진화해요!</p><div class="btns" style="margin:0 0 6px"><button class="pb main" id="shPass">시즌 패스 · 도전 스킨</button><button class="pb" id="shBook">스킨 도감</button></div>`:''}
  <div class="rktabs">${Object.entries(C).map(([k,v])=>`<button class="pb${shopTab===k?' main':''}" data-st="${k}">${v[0]}</button>`).join('')}</div>
  ${shopTab==='lucky'?`<div class="shlist"><div class="shit"><img src="${luckyPrev()}" alt=""><div class="shtx"><b>럭키 블록</b><small>원블록 섬에 놓고 캐면 보통은 얻을 수 없는 신기한 물건이 나와요 · 가진 개수 ${w.lucky||0}</small></div><button class="pb${w.coins>=20?' main':''}" data-lk="1">20 코인</button></div>
@@ -4154,7 +4155,7 @@ function render(p){const el=p.querySelector('#psB');if(!el)return;const D=data;
  const nxt=lv<D.max?D.table[lv]:null,nxtTxt=nxt?[nxt[0],D.prem?nxt[1]:null].filter(Boolean).map(o=>o.sk?(SKIN[o.sk]||{}).n:o.tr?(TRAIL[o.tr]||{}).n:o.tt?(D.pt[o.tt]||'칭호'):o.c?`코인 ${o.c}`:o.sd?`별가루 ${o.sd}`:`진화 +${o.ex}`).join(' · '):'';
  const head=`<div class="sphero"><div class="sphl"><small>SEASON ${D.s}</small><b>${esc(D.name)}</b><span class="spd">${dleft(D.end)}</span></div><div class="splv"><small>LEVEL</small><b>${lv}</b><i>/ ${D.max}</i></div></div>
   <div class="spxp"><div class="spbar"><i style="width:${Math.round(cur/D.per*100)}%"></i></div><div class="spxl"><span>${lv>=D.max?'최고 레벨 달성':`${cur} / ${D.per} EXP`}</span>${nxtTxt?`<span>다음 <b>${esc(nxtTxt)}</b></span>`:''}</div></div>
-  <div class="spcur"><span class="spsd">✦ <b>${D.sd}</b> 별가루</span><details class="spinfo"><summary>모으는 법</summary><p>1등 ✦2 · 3등 안 ✦1 · 점프 타워 10콤보마다 ✦1 · 경쟁전 승리 ✦3 · 오늘의 퀘스트 모두 완료 ✦5<br>게임으로는 하루 40개까지 모여요. 패스 경험치는 레벨 경험치와 같이 쌓여요.</p></details></div>
+  <div class="spcur"><span class="spsd">✦ <b>${sdTxt(D.sd)}</b> 별가루</span><details class="spinfo"><summary>모으는 법</summary><p>1등 ✦2 · 3등 안 ✦1 · 점프 타워 10콤보마다 ✦1 · 경쟁전 승리 ✦3 · 오늘의 퀘스트 모두 완료 ✦5<br>게임으로는 하루 40개까지 모여요. 패스 경험치는 레벨 경험치와 같이 쌓여요.</p></details></div>
   <div class="rktabs"><button class="pb${tab==='pass'?' main':''}" data-pt="pass">시즌 패스</button><button class="pb${tab==='chal'?' main':''}" data-pt="chal">도전 스킨</button><button class="pb${tab==='book'?' main':''}" data-pt="book">도감</button></div>`;
  let body='';
  if(tab==='pass'){const cell=(o,got,ready,lock,pr)=>`<div class="spc ${rar(o)}${pr?' pr':''}${got?' got':''}${ready?' rd':''}${lock?' lk':''}">${rwHtml(o,lock)}${got?'<em class="ok">✓</em>':lock?'<em class="lkm">🔒</em>':ready?'<em class="go">받기</em>':''}</div>`;
