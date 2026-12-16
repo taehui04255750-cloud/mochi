@@ -305,6 +305,16 @@ function skinRefund(id, u) { if (!u || u.skRef) return; u.skRef = 1; if (isAdmin
   if (u.eq && u.eq.s && u.eq.s !== 'sk_photo' && !u.own.includes(u.eq.s)) u.eq.s = '';
   if (c > 0) { u.coins = Math.min(1e7, (u.coins || 0) + c); inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `스킨이 희귀 아이템으로 바뀌어서 산 스킨 ${n}개 값을 돌려드려요` }); }
   markDirty(); }
+// 경쟁전 결과 계산 · 저장 (end와, 끝내지 않은 경쟁전 정리에 같이 써요)
+function compSettle(x, cm, rs) { const quick = Date.now() - cm.t0 < 25000;
+  const r = rankOf(x), T = cm.T, lines = cm.games.map((g, i) => { const o = rs[i] && typeof rs[i] === 'object' ? rs[i] : { quit: 1 }; let [pts, why] = compScore(T, g, o); if (quick && pts > 0) { pts = 0; why = '너무 빨리 끝났어요'; } return { g, n: COMP_NAME[g], pts, why }; });
+  let total = lines.reduce((a, l) => a + l.pts, 0); const win = total > 0, t0 = r.t;
+  // 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요
+  if (!win) { const lp = compLoss(T); lines.push({ g: 'lose', n: '경쟁전 패배', pts: lp, why: '두 게임 합계가 0 이하' }); total += lp; }
+  r.n++; if (win) r.w++;
+  compApply(r, total);
+  r.best = Math.max(r.best || 0, r.t); const coins = win ? 60 : 20; x.coins = Math.min(1e7, (x.coins || 0) + coins); const ev = []; addXp(x, win ? 40 : 15, ev); skxAdd(x, win ? 40 : 15); const sd = win ? sdAdd(x, 3, true) : 0; chalCheck(x, ev); checkAch(x, ev); markDirty();
+  return { lines, total, win, up: r.t > t0, coins, sd, ev }; }
 function checkAch(u, out) { u.ach = u.ach || []; for (const a of ACH) if (!u.ach.includes(a.id) && a.f(u)) { u.ach.push(a.id); u.coins = Math.min(1e7, (u.coins || 0) + a.c); if (out) out.push({ k: 'ach', t: a.t, c: a.c }); } }
 function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }]).slice(-20); }
 function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })).concat((u.ptt || []).filter(k => PT[k]).map(k => ({ id: k, t: PT[k] }))).concat(COL.filter(c => colDone(u, c)).map(c => ({ id: c.id, t: c.t }))); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
@@ -502,22 +512,23 @@ function api(req, res, p, u) {
       const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { got, ev, pass: passPub(id, x), wallet: wallet(x) }); return; }
     if (p === '/api/skin/boost') { const s = x.eq && x.eq.s; if (!s || !/^sk_/.test(s) || s === 'sk_photo') { json(res, 400, { error: 'skin', msg: '진화시킬 스킨을 먼저 장착해요' }); return; }
       if ((x.sd || 0) < 10) { json(res, 400, { error: 'sd', msg: '별가루가 10개 있어야 해요' }); return; } x.sd -= 10; skxAdd(x, 150); markDirty(); json(res, 200, { wallet: wallet(x) }); return; }
-    if (p === '/api/comp/start') { const r = rankOf(x), pool = [...COMP_GAMES], games = [];
+    if (p === '/api/comp/start') { const r = rankOf(x);
+      // 버튼을 두 번 눌러도 경쟁전이 두 개 생기지 않게: 5초 안에 다시 오면 같은 경쟁전을 돌려줘요
+      if (x.cm && Date.now() - x.cm.t0 < 5000) { json(res, 200, { mid: x.cm.mid, games: x.cm.games, T: x.cm.T, promo: x.cm.promo, rank: rankPub(x), lim: JUMP_LIM[x.cm.T] }); return; }
+      // 끝내지 않은 경쟁전이 남아 있으면, 가지고 있던 결과로 마무리해요 (못 한 게임은 진 걸로)
+      let prev = null; if (x.cm) { const pr = d.prev && d.prev.mid === x.cm.mid && Array.isArray(d.prev.res) ? d.prev.res : []; prev = compSettle(x, x.cm, pr); x.cmLast = { mid: x.cm.mid, out: prev }; x.cm = null; }
+      const r2 = rankOf(x), pool = [...COMP_GAMES], games = [];
       for (let i = 0; i < 2; i++) games.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
       // 승급전: 이번 판 두 게임을 다 잘하면 바로 다음 랭크로 올라가는 판 (봇이 매우 강해져요)
-      const promo = r.t < 7 && r.p + 2 * TIERS[r.t].G >= TIERS[r.t].need;
-      x.cm = { mid: crypto.randomBytes(6).toString('hex'), games, T: r.t, t0: Date.now(), promo }; markDirty();
-      json(res, 200, { mid: x.cm.mid, games, T: r.t, promo, rank: rankPub(x), lim: JUMP_LIM[r.t] }); return; }
-    if (p === '/api/comp/end') { const cm = x.cm; if (!cm || cm.mid !== String(d.mid || '')) { json(res, 400, { error: 'match' }); return; }
-      const rs = Array.isArray(d.res) ? d.res : []; const quick = Date.now() - cm.t0 < 25000; x.cm = null;
-      const r = rankOf(x), T = cm.T, lines = cm.games.map((g, i) => { const o = rs[i] && typeof rs[i] === 'object' ? rs[i] : { quit: 1 }; let [pts, why] = compScore(T, g, o); if (quick && pts > 0) { pts = 0; why = '너무 빨리 끝났어요'; } return { g, n: COMP_NAME[g], pts, why }; });
-      let total = lines.reduce((a, l) => a + l.pts, 0); const win = total > 0, t0 = r.t;
-      // 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요
-      if (!win) { const lp = compLoss(T); lines.push({ g: 'lose', n: '경쟁전 패배', pts: lp, why: '두 게임 합계가 0 이하' }); total += lp; }
-      r.n++; if (win) r.w++;
-      compApply(r, total);
-      r.best = Math.max(r.best || 0, r.t); const coins = win ? 60 : 20; x.coins = Math.min(1e7, (x.coins || 0) + coins); const ev = []; addXp(x, win ? 40 : 15, ev); skxAdd(x, win ? 40 : 15); const sd = win ? sdAdd(x, 3, true) : 0; chalCheck(x, ev); checkAch(x, ev); markDirty();
-      json(res, 200, { lines, total, win, up: r.t > t0, coins, sd, ev, rank: rankPub(x), wallet: wallet(x) }); return; }
+      const promo = r2.t < 7 && r2.p + 2 * TIERS[r2.t].G >= TIERS[r2.t].need;
+      x.cm = { mid: crypto.randomBytes(6).toString('hex'), games, T: r2.t, t0: Date.now(), promo }; markDirty();
+      json(res, 200, { mid: x.cm.mid, games, T: r2.t, promo, prev, rank: rankPub(x), lim: JUMP_LIM[r2.t] }); return; }
+    if (p === '/api/comp/end') { const mid = String(d.mid || '');
+      // 같은 결과를 다시 보내도 (응답이 끊겼을 때) 한 번만 저장하고 같은 결과를 돌려줘요
+      if (x.cmLast && x.cmLast.mid === mid) { json(res, 200, { ...x.cmLast.out, again: 1, rank: rankPub(x), wallet: wallet(x) }); return; }
+      const cm = x.cm; if (!cm || cm.mid !== mid) { json(res, 400, { error: 'match' }); return; }
+      const out = compSettle(x, cm, Array.isArray(d.res) ? d.res : []); x.cmLast = { mid, out }; x.cm = null; markDirty();
+      json(res, 200, { ...out, rank: rankPub(x), wallet: wallet(x) }); return; }
     if (p === '/api/photo/set') { const img = String(d.img || ''); if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 60000) { json(res, 400, { error: 'img' }); return; }
       const free = !x.photo; // 처음 만드는 사진은 무료
       if (!free && !isAdmin(id) && (x.coins || 0) < 1000) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }

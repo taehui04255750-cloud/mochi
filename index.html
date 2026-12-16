@@ -4002,14 +4002,30 @@ function openLobby(){const r=myRank(),login=typeof canRec==='function'&&canRec()
  p=>{const b=p.querySelector('#cpGo');if(b)b.onclick=()=>begin();
   api('/api/comp/top',null,12000).then(L=>{const el=$('cpTop');if(!el)return;el.innerHTML=L&&L.length?L.map((q,i)=>`<div class="q"><b>${i+1}</b> ${esc(q.nick)} ${badge(q.t)}<span style="float:right">${q.t>=7?'프로 점수 ':''}${q.p}</span></div>`).join(''):'<div class="q">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</div>'}).catch(()=>{const el=$('cpTop');if(el)el.innerHTML='<div class="q">랭킹을 불러오지 못했어요</div>'})})}
 // ---------------- 한 판 ----------------
-async function begin(){if(C.on)return;try{const r=await api('/api/comp/start',{id:G.account.id,key:G.account.key},15000);
-  Object.assign(C,{on:true,cur:null,mid:r.mid,games:r.games,T:r.T,promo:!!r.promo,lim:r.lim||JLIM[r.T],lives:LIVES(r.T),i:0,res:[],done:false,t0:Date.now()});
+// 진행 중인 경쟁전을 기기에 저장해 둬요 (앱이 꺼져도 이어 하거나 결과를 다시 보낼 수 있게)
+const PK=()=>'mochi_comp_pend_'+((G.account&&G.account.id)||'');
+function pendSave(){try{localStorage.setItem(PK(),JSON.stringify({mid:C.mid,games:C.games,T:C.T,promo:C.promo,lim:C.lim,lives:C.lives,i:C.i,res:C.res,t:Date.now()}))}catch(e){}}
+function pendGet(){try{const o=JSON.parse(localStorage.getItem(PK())||'null');return o&&o.mid&&Date.now()-o.t<12*3600e3?o:null}catch(e){return null}}
+function pendClear(){try{localStorage.removeItem(PK())}catch(e){}}
+async function begin(force){if(C.on||C.starting)return;const pd=pendGet();if(pd&&!force){resumeAsk(pd);return}
+ C.starting=true;try{const r=await api('/api/comp/start',{id:G.account.id,key:G.account.key,prev:pd?{mid:pd.mid,res:pd.res}:undefined},15000);pendClear();
+  Object.assign(C,{on:true,cur:null,mid:r.mid,games:r.games,T:r.T,promo:!!r.promo,lim:r.lim||JLIM[r.T],lives:LIVES(r.T),i:0,res:[],done:false,t0:Date.now()});pendSave();
+  if(r.prev){try{if(G.soc&&G.soc.me)G.soc.me.rank=r.rank}catch(e){}toast(`지난 경쟁전은 끝내지 않아서 ${r.prev.total>=0?'+':''}${r.prev.total} 포인트로 기록됐어요`)}
   try{fetch((typeof wsBase==='function'&&wsBase()||'')+'/api/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({g:'comp',id:G.account.id,key:G.account.key})}).catch(()=>{})}catch(e){}
-  intro()}catch(e){toast('경쟁전을 시작하지 못했어요. 잠시 뒤 다시 해 보세요')}}
+  intro()}catch(e){toast('경쟁전을 시작하지 못했어요. 잠시 뒤 다시 해 보세요')}finally{C.starting=false}}
+// 끝내지 않은 경쟁전: 이어 하기 · 결과 저장 · 그만두기
+function resumeAsk(pd){const done=pd.i>=2;
+ openPanel('compres2','끝나지 않은 경쟁전',`<p class="txt">${done?'두 게임을 다 했는데 결과가 아직 저장되지 않았어요.':`경쟁전 ${pd.i}/2 게임까지 했어요. 이어서 할 수 있어요!`}</p>
+  <div class="rcres">${pd.games.map((g,i)=>`<div class="q"><b>${i+1}. ${GN[g]}</b><span style="float:right">${i<pd.i?rawLine(g,pd.res[i]):'아직 안 함'}</span></div>`).join('')}</div>
+  <div class="btns">${done?'<button class="pb main" id="crS">결과 저장하기</button>':'<button class="pb main" id="crR">이어서 하기</button>'}<button class="pb" id="crN">${done?'저장 안 하고 새로 시작':'그만두고 새로 시작 (남은 게임은 진 걸로)'}</button></div>`,
+  p=>{const S=p.querySelector('#crS'),R=p.querySelector('#crR');
+   if(S)S.onclick=()=>{Object.assign(C,{on:true,cur:null,...pd,done:true});finish()};
+   if(R)R.onclick=()=>{Object.assign(C,{on:true,cur:null,...pd,done:false,t0:Date.now()});if(C.i===0)intro();else midPanel(C.games[0],rawLine(C.games[0],C.res[0]))};
+   p.querySelector('#crN').onclick=()=>{closePanel();begin(true)}})}
 function intro(){const t=C.T;openPanel('compgo',(C.promo?'승급전! · ':'경쟁전 · ')+TN[t],`${C.promo?`<div class="cppromo">승급전<small>두 게임 다 잘하면 ${TN[t+1]}(으)로 승급! 대신 봇이 매우 강해요</small></div>`:''}<p class="txt">이번 경쟁전 게임이에요! ${badge(t)} 랭크라서 봇이 ${['조금 약해요','보통이에요','조금 강해요','강해요','꽤 강해요','아주 강해요','엄청 강해요','최강이에요'][t]}.</p>
  <div class="rcres">${C.games.map((g,i)=>{const bt=buffText(g,t,C.promo);return`<div class="q"><b>${i+1}. ${GN[g]}</b><br><small>${ruleOf(g,t)}</small>${bt?`<br><small style="color:#ff9a8a">봇 버프: ${bt}</small>`:''}</div>`}).join('')}</div>
  <p class="txt cpsm">중간에 나가면 그 게임은 진 걸로 쳐요.</p><div class="btns"><button class="pb main" id="cpS">1번째 게임 시작 · ${GN[C.games[0]]}</button><button class="pb" id="cpQ">그만두기 (진 걸로 쳐요)</button></div>`,
- p=>{p.querySelector('#cpS').onclick=()=>launch(C.games[0]);p.querySelector('#cpQ').onclick=()=>{C.res=[{quit:1},{quit:1}];finish()}})}
+ p=>{p.querySelector('#cpS').onclick=()=>launch(C.games[0]);p.querySelector('#cpQ').onclick=()=>{C.res=[{quit:1},{quit:1}];C.i=2;pendSave();finish()}})}
 function launch(g){C.bf=buffOf(g,C.T,C.promo);if(g==='rhythm'){rhythmOpt();return}closePanel();C.cur=g;C.done=false;C.lt=Date.now();
  try{if(g==='tag')G.Tag.start(4);else if(g==='jump')G.Jump.start(null);else if(g==='kart'){const n=(G.Kart.TRACKS||[0,1,2]).length||3;G.Kart.start(Math.floor(Math.random()*n),null)}else if(g==='balloon')G.Balloon.start(null);else if(g==='duel')G.Duel.start(null)}
  catch(e){console.error(e);report(g,{quit:1});return}
@@ -4026,15 +4042,24 @@ function rhythmOpt(){let sp=1,full=false;const R=G.Rhythm;
 function watch(){clearInterval(C.watch);C.watch=setInterval(()=>{if(!C.on||!C.cur){clearInterval(C.watch);return}const o=GOBJ(C.cur);if(Date.now()-C.lt>2500&&o&&!o.running&&!C.done)report(C.cur,{quit:1})},500)}
 function report(g,d){if(!C.on||C.cur!==g||C.done)return;C.done=true;clearInterval(C.watch);C.res[C.i]=d||{quit:1};C.cur=null;
  try{if(g==='rhythm')G.Rhythm.setSpd(1);const o=GOBJ(g);if(o&&o.running)o.stop()}catch(e){}
- const line=rawLine(g,d);C.i++;
- if(C.i<2){const nx=C.games[1];setTimeout(()=>openPanel('compmid','경쟁전 1/2 끝!',`<div class="rcres"><div class="q"><b>${GN[g]}</b><span style="float:right">${line}</span></div></div>
-  <p class="txt">다음 게임은 <b>${GN[nx]}</b>이에요!<br><small>${ruleOf(nx,C.T)}</small>${buffText(nx,C.T,C.promo)?`<br><small style="color:#ff9a8a">봇 버프: ${buffText(nx,C.T,C.promo)}</small>`:''}</p><div class="btns"><button class="pb main" id="cpN">2번째 게임 시작 · ${GN[nx]}</button><button class="pb" id="cpQ">그만두기 (진 걸로 쳐요)</button></div>`,
-  p=>{p.querySelector('#cpN').onclick=()=>launch(nx);p.querySelector('#cpQ').onclick=()=>{C.res[1]={quit:1};finish()}}),350)}
+ const line=rawLine(g,d);C.i++;pendSave();
+ if(C.i<2)setTimeout(()=>midPanel(g,line),350);
  else setTimeout(finish,350)}
+function midPanel(g,line){{const nx=C.games[1];openPanel('compmid','경쟁전 1/2 끝!',`<div class="rcres"><div class="q"><b>${GN[g]}</b><span style="float:right">${line}</span></div></div>
+  <p class="txt">다음 게임은 <b>${GN[nx]}</b>이에요!<br><small>${ruleOf(nx,C.T)}</small>${buffText(nx,C.T,C.promo)?`<br><small style="color:#ff9a8a">봇 버프: ${buffText(nx,C.T,C.promo)}</small>`:''}</p><div class="btns"><button class="pb main" id="cpN">2번째 게임 시작 · ${GN[nx]}</button><button class="pb" id="cpQ">그만두기 (진 걸로 쳐요)</button></div>`,
+  p=>{p.querySelector('#cpN').onclick=()=>launch(nx);p.querySelector('#cpQ').onclick=()=>{C.res[1]={quit:1};C.i=2;pendSave();finish()}})}}
 function rawLine(g,d){if(!d||d.quit)return d&&d.why?d.why:'중간에 나감';if(g==='jump')return d.t?`${d.t.toFixed(1)}초 골인`:'시간 초과';if(g==='rhythm')return d.ok?`성공 · 정확도 ${d.acc}%`:'생명을 다 잃었어요';if(g==='balloon')return d.place===1?`우승 · 하트 ${d.hp}개`:`${d.place}등`;return`${d.place}등 / ${d.n}명`}
-async function finish(){const old=myRank();let r;
- try{r=await api('/api/comp/end',{id:G.account.id,key:G.account.key,mid:C.mid,res:C.res},15000)}catch(e){C.on=false;toast('결과를 저장하지 못했어요');return}
- C.on=false;C.cur=null;try{if(G.soc&&G.soc.me)G.soc.me.rank=r.rank;if(r.wallet)walSet(r.wallet);if(r.ev&&r.ev.length)G.emit('earned',{ev:r.ev});netSend(true)}catch(e){}
+// 결과 저장: 실패하면 몇 번 더 시도하고, 그래도 안 되면 기기에 남겨 뒀다가 다시 보내요
+async function finish(){if(C.saving)return;C.saving=true;const old=myRank();let r=null,gone=false;C.cur=null;
+ openPanel('compsave','경쟁전 결과 저장 중',`<p class="txt" id="csT">결과를 저장하고 있어요…</p>`);
+ const waits=[0,1500,3000,6000,10000,15000];
+ for(let k=0;k<waits.length&&!r&&!gone;k++){if(waits[k]){const t=$('csT');if(t)t.textContent=`인터넷이 느려요. 다시 저장하는 중… (${k}/${waits.length-1})`;await new Promise(z=>setTimeout(z,waits[k]))}
+  try{r=await api('/api/comp/end',{id:G.account.id,key:G.account.key,mid:C.mid,res:C.res},15000)}catch(e){if(e&&e.message==='match')gone=true}}
+ C.saving=false;
+ if(!r){C.on=false;if(gone){pendClear();openPanel('compsave','저장하지 못했어요',`<p class="txt">이 경쟁전은 서버에서 찾을 수 없어요. (다른 기기에서 새 경쟁전을 시작했을 수 있어요)</p><div class="btns"><button class="pb main" id="csB">닫기</button></div>`,p=>p.querySelector('#csB').onclick=()=>closePanel());return}
+  openPanel('compsave','저장하지 못했어요',`<p class="txt">인터넷이 연결되지 않아 결과를 저장하지 못했어요.<br>결과는 이 기기에 남아 있어요. 다음에 앱을 열면 자동으로 다시 저장해요.</p><div class="btns"><button class="pb main" id="csR">다시 저장하기</button><button class="pb" id="csB">나중에</button></div>`,
+   p=>{p.querySelector('#csR').onclick=()=>{C.on=true;finish()};p.querySelector('#csB').onclick=()=>closePanel()});return}
+ pendClear();C.on=false;C.cur=null;try{if(G.soc&&G.soc.me)G.soc.me.rank=r.rank;if(r.wallet)walSet(r.wallet);if(r.ev&&r.ev.length)G.emit('earned',{ev:r.ev});netSend(true)}catch(e){}
  try{const i=PLAZA.portals.findIndex(p=>p.game==='comp');if(i>=0&&G.scene==='plaza')G.placeAt(PLAZA.portals[i])}catch(e){}
  const nr=r.rank,up=r.up;if(up){G.vib&&G.vib([80,50,80,50,160]);sfxUp()}if(r.win&&G.celebrate)setTimeout(()=>G.celebrate(up?'승급!':'승리!'),400);
  openPanel('compres',up?'승급!':'경쟁전 결과',`${up?`<div class="cpup">${badge(old.t,true)} <span style="font-size:22px">→</span> ${badge(nr.t,true)}<p class="txt" style="color:#ffd23f;font-size:18px;margin:6px 0">${TN[nr.t]} 승급을 축하해요!</p></div>`:''}
@@ -4046,6 +4071,8 @@ async function finish(){const old=myRank();let r;
   p=>{p.querySelector('#cpA').onclick=()=>{closePanel();begin()};p.querySelector('#cpB').onclick=()=>closePanel()})}
 function sfxUp(){try{const a=G.audioCtx||new (window.AudioContext||window.webkitAudioContext)();G.audioCtx=a;[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,a.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.12+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+i*.12);o.stop(a.currentTime+i*.12+.32)})}catch(e){}}
 G.on('enterGame',g=>{if(g==='comp')openLobby()});
+(()=>{let tried='';setInterval(()=>{try{if(!G.started||C.on||C.starting||!canRec()||G.scene!=='plaza')return;const pd=pendGet();if(!pd||tried===pd.mid)return;tried=pd.mid;
+  if(pd.i>=2){if(!panelKind){Object.assign(C,{on:true,cur:null,...pd,done:true});finish()}}else toast('끝나지 않은 경쟁전이 있어요. 경쟁전 포탈에서 이어서 할 수 있어요')}catch(e){}},3000)})();
 return{openLobby,begin,state:C,ruleOf,launch,buffOf,buffText}})();
 G.Comp=Comp;
 // =====================================================================
@@ -6241,7 +6268,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-16e',title:'모찌 광장이 새 옷을 입었어요',items:[
+const UPD={v:'2026-12-16f',title:'모찌 광장이 새 옷을 입었어요',items:[
+ ['경쟁전 저장 고침','경쟁전 결과가 가끔 저장되지 않던 문제를 고쳤어요. 인터넷이 느려도 다시 저장하고, 앱이 꺼져도 이어서 하거나 결과를 다시 보낼 수 있어요.'],
  ['술래잡기 1분','술래잡기 한 판이 2분에서 1분으로 짧아졌어요. 더 빠르고 짜릿하게!'],
  ['프리미엄 패스','프리미엄 패스는 이제 별가루 200개로 열어요. 이미 연 모찌는 그대로예요.'],
  ['경쟁전','모찌 결투는 경쟁전에서 빠졌어요. 경쟁전은 술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 리듬 모찌 중 2개가 나와요. 모찌 결투는 일반 게임으로 그대로 할 수 있어요.'],
