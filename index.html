@@ -3917,7 +3917,7 @@ function hud(t){const g=S,me=g.me,sat=window.__sat||0;px('rgba(14,20,40,.8)',8,8
 // ---------------- 결과 ----------------
 function rank(){return[...S.list].sort((a,b)=>(b.alive-a.alive)||(b.alive&&a.alive?((b.k-a.k)||(Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y))):((b.outT||0)-(a.outT||0))))}
 function results(){if(resShown||!running)return;resShown=true;const r=rank(),me=S.me,i=r.indexOf(me);
- if(isComp()){G.comp.report('push',{place:i+1,n:r.length,k:me.k});return}
+ if(isComp()){G.comp.report('push',{place:i+1,n:r.length,k:me.k,et:Math.round((S.endT||TLIM)*10)/10});return}
  if(i===0&&r.length>1&&G.recAdd)G.recAdd('push');if(G.earn)G.earn('push',i+1,r.length);
  const rows=r.map((q,k)=>`<div class="q"><b>${k+1}등</b> ${esc(q.name)}${q.me?' (나)':''}<span style="float:right">${q.alive?'살아남음':'풍덩'}${q.k?` · ${q.k}명 밀어냄`:''}</span></div>`).join('');
  openPanel('pures','모찌 밀어내기 결과',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${i===0?'우승! 떡판의 주인':`${i+1}등`}</p><div class="rcres">${rows}</div>
@@ -4245,7 +4245,7 @@ function ruleOf(g,t){const hi=t>=3;
  if(g==='jump'){const b=JBIG[t];return`${JLIM[t]}초 안에 꼭대기까지!${b?` ${b[0]}초 안이면 ${b[1]} 가산점`:''}${hi?' · 빠를수록 더 받아요':''}`}
  if(g==='kart')return`8명 중 1~4등은 포인트, 6등부터 깎여요${hi?' · 1등이 2등보다 멀리 앞서면 가산점':''}`;
  if(g==='balloon')return`하트 ${HEARTS(t)}개로 시작 · 최후의 1명이면 포인트${hi?' · 하트가 많이 남으면 가산점':''}`;
- if(g==='push')return`1등 · 2등은 포인트, 3등 · 4등은 포인트가 깎여요${hi?' · 우승하면 밀어낸 수만큼 가산점':''}`;
+ if(g==='push')return`1등 · 2등은 포인트, 3등 · 4등은 깎여요 · 밀어낸 수만큼 가산점${hi?'(많이)':''} · 40초 안에 우승하면 가산점 · 혼자 다 밀어내면 큰 가산점 · 2명 이상 밀어내면 감점 절반`;
  if(g==='duel')return'무기는 랜덤! 쓰러뜨린 수로 등수가 정해져요';
  if(g==='rhythm')return`생명 ${LIVES(t)}개 · 노래는 랜덤(쉬운 곡 빼고) · 빠르기 · 완곡을 고르면 가산점${hi?'(많이)':''}`;return''}
 // ---------------- 입장 화면 ----------------
@@ -6526,9 +6526,9 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-16h',title:'새 게임 · 모찌 밀어내기!',items:[
+const UPD={v:'2026-12-16i',title:'새 게임 · 모찌 밀어내기!',items:[
  ['모찌 밀어내기','서바이벌 옆 주황 포탈에 새 게임이 생겼어요! 둥근 떡판 위에서 밀기 버튼으로 돌진해 친구를 물에 빠뜨려요. 마지막까지 남으면 우승! 혼자 하면 컴퓨터 3명, 친구와는 2~6명이 할 수 있어요.'],
- ['경쟁전에 밀어내기','경쟁전에도 모찌 밀어내기가 들어갔어요. 이제 6개 게임 중 2개가 나와요.'],
+ ['경쟁전에 밀어내기','경쟁전에도 모찌 밀어내기가 들어갔어요. 이제 6개 게임 중 2개가 나와요. 밀어낸 수, 40초 안에 우승, 혼자 다 밀어내기로 가산점을 받아요!'],
  ['에픽 · 전설 3단계','에픽과 전설 스킨은 3단계 모습이 스킨마다 달라졌어요! 불사조 날개, 행성 고리, 무지개 후광, 황제의 망토… 도감에서 미리 볼 수 있어요.'],
  ['경쟁전 저장 고침','경쟁전 결과가 가끔 저장되지 않던 문제를 고쳤어요. 인터넷이 느려도 다시 저장하고, 앱이 꺼져도 이어서 하거나 결과를 다시 보낼 수 있어요.'],
  ['술래잡기 1분','술래잡기 한 판이 2분에서 1분으로 짧아졌어요. 더 빠르고 짜릿하게!'],

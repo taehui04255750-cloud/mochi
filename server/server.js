@@ -223,8 +223,15 @@ function compScore(T, g, r) {
   const { G, L } = TIERS[T], hi = T >= 3, pl = r.place | 0, R = Math.round, lose = f => -R(G * f * L);
   if (r.quit) return [lose(.6), '중간에 나감'];
   if (g === 'tag') return pl === 1 ? [G, '1등'] : pl === 2 ? [R(G * .6), '2등'] : [lose(pl === 3 ? .3 : .5), pl + '등'];
-  if (g === 'push') { if (pl === 1) { const k = Math.max(0, Math.min(5, r.k | 0)); let p = G, why = '1등 · 떡판의 주인'; if (hi && k > 0) { p += R(G * .15 * Math.min(3, k)); why += ` · ${k}명 밀어냄 가산점`; } return [p, why]; }
-    return pl === 2 ? [R(G * .4), '2등'] : [lose(pl === 3 ? .3 : .5), pl + '등']; }
+  if (g === 'push') { // 가산점: 밀어낸 수(모든 등수) · 빠른 우승 · 혼자 다 밀어내기 · 많이 밀어내면 감점 줄이기
+    const k = Math.max(0, Math.min(5, r.k | 0)), n = Math.max(2, Math.min(6, r.n | 0 || 4)), et = +r.et || 0, kb = hi ? .15 : .1;
+    if (pl === 1) { let p = G, why = '1등 · 떡판의 주인';
+      if (k) { p += R(G * kb * Math.min(3, k)); why += ` · ${k}명 밀어냄`; }
+      if (et > 0 && et < 40) { p += R(G * (hi ? .3 : .15)); why += ' · 40초 안에 끝냄'; }
+      if (k >= n - 1) { p += R(G * (hi ? .25 : .1)); why += ' · 혼자 다 밀어냄!'; }
+      return [p, why]; }
+    if (pl === 2) { let p = R(G * .4), why = '2등'; if (k) { p += R(G * kb * .5 * Math.min(3, k)); why += ` · ${k}명 밀어냄`; } return [p, why]; }
+    let p = lose(pl === 3 ? .3 : .5), why = pl + '등'; if (k >= 2) { p = Math.round(p / 2); why += ` · ${k}명 밀어내서 감점 절반`; } return [p, why]; }
   if (g === 'duel') return pl === 1 ? [G, '1등'] : pl === 2 ? [R(G * .4), '2등'] : [lose(pl === 3 ? .3 : .5), pl + '등'];
   if (g === 'jump') { const lim = JUMP_LIM[T], t = +r.t; if (!(t > 0) || t > lim) return [lose(.5), `${lim}초 안에 못 들어옴`];
     let p = G, why = `${t.toFixed(1)}초 (제한 ${lim}초)`;
