@@ -2797,7 +2797,7 @@ G.on('enterGame',id=>{if(id==='race')Kart.openLobby()});
 // =====================================================================
 const Tag=(()=>{
 const MAP=["########################################", "#.....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,....#", "#.TT..,......B.........F......B..,..TT.#", "#.TT..,..BBB.B..###..........BB..,..TT.#", "#.....,......B..#.....TT.........,.....#", "#..F..,.........#.....TT....###..,..F..#", "#.....,..##.....#...........#....,.....#", "#,,,,,,,,#,,,,,,,,,,,,,,,,,,#,,,,,,,,,,#", "#.....,..#.....,...WWWWW....#....,.....#", "#.BB..,........,..WWWWWWW........,..BB.#", "#.BB..,..TT....,..WWWWWWW....TT..,..BB.#", "#.....,..TT....,...WWWWW.....TT..,.....#", "#..F..,........,.................,..F..#", "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#", "#.....,....###.,......BBBB.......,.....#", "#.TT..,......#.,..F.........###..,..TT.#", "#.TT..,......#.,..............#..,..TT.#", "#.....,..BB....,....TT........#..,.....#", "#.....,..BB....,....TT....BB.....,..F..#", "#..F..,........,..........BB.....,.....#", "#.....,..###...,....###..........,.TT..#", "#.....,....#...,......#....F.....,.TT..#", "#.TT..,....#...,......#..........,.....#", "#.TT..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,....#", "#......................................#", "########################################"];
-const TS=32,MW=MAP[0].length,MH=MAP.length,WW=MW*TS,WH=MH*TS,R=12,MAXV=200,ROUND=120,SOLIDT='#TBW';
+const TS=32,MW=MAP[0].length,MH=MAP.length,WW=MW*TS,WH=MH*TS,R=12,MAXV=200,ROUND=60,SOLIDT='#TBW';
 const COLS=['#fff4e2','#a9d4ff','#ffb3c4','#b8f0a6','#fff1cc','#efe3ff'];
 const SPAWN=[[3,1],[36,24],[36,1],[3,24],[20,12],[20,24]].map(([x,y])=>[x*TS+TS/2,y*TS+TS/2]);
 const clean=v=>String(v==null?'':v).replace(/[\u0000-\u001f<>&"']/g,'').slice(0,12);
@@ -2955,7 +2955,7 @@ const lobbyPeers=()=>NET.room.peers().filter(p=>p.kind==='viewer'&&!(p.isMe&&p.s
 const lobbySet=v=>{if(NET.room)NET.room.presence({tq:v}).catch(()=>{})};
 function lobbyStop(){clearInterval(LB.timer);LB.timer=0;if(LB.mode)lobbySet(null);LB.mode=null}
 function openLobby(){lobbyStop();const on=lobbyOn();
- openPanel('tgparty','모찌 술래잡기',`<p class="txt">술래에게 닿거나 술래의 몽둥이에 맞으면 내가 술래가 돼요!<br>술래는 몽둥이를 휘두르고 덫을 놓을 수 있어요. 덫을 밟으면 3초 동안 못 움직여요.<br>2분 동안 술래였던 시간이 가장 짧은 모찌가 1등이에요.</p>
+ openPanel('tgparty','모찌 술래잡기',`<p class="txt">술래에게 닿거나 술래의 몽둥이에 맞으면 내가 술래가 돼요!<br>술래는 몽둥이를 휘두르고 덫을 놓을 수 있어요. 덫을 밟으면 3초 동안 못 움직여요.<br>1분 동안 술래였던 시간이 가장 짧은 모찌가 1등이에요.</p>
  <div class="c3pp"><button class="pb main" data-n="1">혼자 (컴퓨터와)</button>${[2,3,4,5].map(n=>`<button class="pb" data-n="${n}" ${on?'':'disabled'}>${n}명 방</button>`).join('')}</div>
  ${on?'<div id="tgrooms"></div>':'<p class="txt" style="opacity:.75;font-size:12px">친구와 같이 하기는 온라인으로 접속했을 때만 돼요.</p>'}`,
  p=>{p.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n===1){closePanel();setTimeout(()=>start(4),50)}else hostWait(n)})});
@@ -6241,7 +6241,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-16d',title:'모찌 광장이 새 옷을 입었어요',items:[
+const UPD={v:'2026-12-16e',title:'모찌 광장이 새 옷을 입었어요',items:[
+ ['술래잡기 1분','술래잡기 한 판이 2분에서 1분으로 짧아졌어요. 더 빠르고 짜릿하게!'],
  ['경쟁전','모찌 결투는 경쟁전에서 빠졌어요. 경쟁전은 술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 리듬 모찌 중 2개가 나와요. 모찌 결투는 일반 게임으로 그대로 할 수 있어요.'],
  ['새 디자인','창 · 버튼 · 탭 · 알림이 더 깔끔하고 고급스럽게 바뀌었어요. 픽셀 느낌은 그대로!'],
  ['칭호 등급','칭호에도 등급이 생겼어요. 전설은 금빛으로 반짝, 에픽은 보랏빛, 시즌 칭호는 얼음빛, 레어는 푸른빛 명판이에요.'],
