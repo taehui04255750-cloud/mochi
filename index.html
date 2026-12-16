@@ -3957,7 +3957,7 @@ $('duExit').onclick=()=>showDialog('모찌 결투 나가기','동굴로 돌아�
 return{start,stop,open:LB.open,get state(){return S},get running(){return running},WP}})();
 G.Duel=Duel;
 // =====================================================================
-//  경쟁전: 6개 게임 중 서버가 고른 2개를 연달아 해서 랭크 포인트를 얻어요
+//  경쟁전: 5개 게임 중 (모찌 결투는 뺐어요) 서버가 고른 2개를 연달아 해서 랭크 포인트를 얻어요
 //  브론즈 → 실버 → 골드 → 다이아몬드 → 신화 → 전설 → 마스터 → 프로
 // =====================================================================
 const Comp=(()=>{
@@ -3994,9 +3994,9 @@ function ruleOf(g,t){const hi=t>=3;
 // ---------------- 입장 화면 ----------------
 function openLobby(){const r=myRank(),login=typeof canRec==='function'&&canRec();
  openPanel('comp','경쟁전',`<div class="cpme">${badge(r.t,true)}<div style="flex:1"><b style="font-size:16px">${esc(G.settings.nick||'모찌')}</b><p class="txt cpsm" style="margin:2px 0">경쟁전 ${r.games||0}판 · ${r.w||0}승</p>${bar(r)}</div></div>
- <p class="txt">술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 모찌 결투 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>잘하면 포인트를 얻어 랭크가 올라가요. 랭크가 높을수록 봇이 강해져요!<br><small style="color:#ffb3b3">진 게임은 포인트가 깎이고, 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요.</small></p>
+ <p class="txt">술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>잘하면 포인트를 얻어 랭크가 올라가요. 랭크가 높을수록 봇이 강해져요!<br><small style="color:#ffb3b3">진 게임은 포인트가 깎이고, 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요.</small></p>
  <div class="btns" style="margin:8px 0"><button class="pb main big" id="cpGo"${login?'':' disabled'}>경쟁전 시작</button></div>${login?'':'<p class="txt cpsm" style="color:#ffb3c4">경쟁전은 로그인해야 할 수 있어요 (랭크가 계정에 저장돼요)</p>'}
- <div class="sec">지금 내 랭크(${TN[r.t]})의 규칙</div><div class="rcres">${Object.keys(GN).map(g=>`<div class="q"><b>${GN[g]}</b><br><small>${ruleOf(g,r.t)}</small></div>`).join('')}</div>
+ <div class="sec">지금 내 랭크(${TN[r.t]})의 규칙</div><div class="rcres">${Object.keys(GN).filter(g=>g!=='duel').map(g=>`<div class="q"><b>${GN[g]}</b><br><small>${ruleOf(g,r.t)}</small></div>`).join('')}</div>
  <div class="sec">랭크 올리기</div><div class="rcres">${TN.slice(0,7).map((n,i)=>`<div class="q">${badge(i)} → ${badge(i+1)}<span style="float:right">${NEED[i]} 포인트</span></div>`).join('')}</div>
  <div class="sec">경쟁전 랭킹</div><div class="rcres" id="cpTop"><div class="q">불러오는 중…</div></div>`,
  p=>{const b=p.querySelector('#cpGo');if(b)b.onclick=()=>begin();
@@ -6241,7 +6241,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-16c',title:'모찌 광장이 새 옷을 입었어요',items:[
+const UPD={v:'2026-12-16d',title:'모찌 광장이 새 옷을 입었어요',items:[
+ ['경쟁전','모찌 결투는 경쟁전에서 빠졌어요. 경쟁전은 술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 리듬 모찌 중 2개가 나와요. 모찌 결투는 일반 게임으로 그대로 할 수 있어요.'],
  ['새 디자인','창 · 버튼 · 탭 · 알림이 더 깔끔하고 고급스럽게 바뀌었어요. 픽셀 느낌은 그대로!'],
  ['칭호 등급','칭호에도 등급이 생겼어요. 전설은 금빛으로 반짝, 에픽은 보랏빛, 시즌 칭호는 얼음빛, 레어는 푸른빛 명판이에요.'],
  ['새 시즌 패스 화면','시즌 패스가 눈꽃 배너 · 레벨 길 · 보상 카드로 새로워졌어요. 받을 보상은 금빛으로 빛나요.']]};
