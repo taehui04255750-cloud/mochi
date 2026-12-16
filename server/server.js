@@ -215,7 +215,7 @@ const ACH = [
 // need: 다음 랭크까지 포인트 · G: 한 게임을 잘 해냈을 때 기본 포인트 · L: 졌을 때 깎이는 비율
 const TIERS = [{ n: '브론즈', need: 100, G: 17, L: .5 }, { n: '실버', need: 300, G: 30, L: .7 }, { n: '골드', need: 500, G: 36, L: 1 }, { n: '다이아몬드', need: 2000, G: 67, L: 1 },
   { n: '신화', need: 3000, G: 84, L: 1 }, { n: '전설', need: 4000, G: 80, L: 1 }, { n: '마스터', need: 5000, G: 84, L: 1 }, { n: '프로', need: 0, G: 90, L: 1 }];
-const COMP_GAMES = ['tag', 'jump', 'kart', 'balloon', 'push', 'rhythm'], COMP_NAME = { tag: '술래잡기', jump: '점프 타워', kart: '모찌 카트', balloon: '물풍선 전쟁', push: '모찌 밀어내기', duel: '모찌 결투', rhythm: '리듬 모찌' };
+const COMP_GAMES = ['tag', 'jump', 'kart', 'balloon', 'rhythm'], COMP_NAME = { tag: '술래잡기', jump: '점프 타워', kart: '모찌 카트', balloon: '물풍선 전쟁', push: '모찌 밀어내기', duel: '모찌 결투', rhythm: '리듬 모찌' };
 const JUMP_LIM = [60, 50, 50, 40, 35, 30, 27, 25];
 const rankOf = u => { const r = u.rank || (u.rank = { t: 0, p: 0, w: 0, n: 0, best: 0 }); return r; };
 // 한 게임 결과 → 포인트 ([포인트, 설명])
@@ -634,6 +634,7 @@ const server = http.createServer((req, res) => {
   const p = decodeURIComponent(u.pathname);
   if (req.method === 'OPTIONS') { cors(res); res.writeHead(204); res.end(); return; }
   if (p === '/health') { json(res, 200, { ok: true, rooms: rooms.size, conns: conns.size }); return; }
+  if (p === '/api/ver') { const e = loadFile('index.html'), m = e && /window\.__build="(\w+)"/.exec(e.data.slice(0, 200000).toString()); res.setHeader('Cache-Control', 'no-store'); json(res, 200, { v: m ? m[1] : '' }); return; }
   if (p.startsWith('/api/')) { api(req, res, p, u); return; }
   // 게임 파일
   let f = p === '/' ? 'index.html' : p.slice(1);
