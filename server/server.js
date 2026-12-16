@@ -269,7 +269,7 @@ const SD_DAY = 40;
 function sdAdd(u, n, capped) { n = Math.max(0, n | 0); if (!n) return 0; if (capped) { const d = kstDay(); u.sdD = u.sdD && u.sdD.d === d ? u.sdD : { d, n: 0 }; n = Math.min(n, SD_DAY - u.sdD.n); if (n <= 0) return 0; u.sdD.n += n; } u.sd = Math.min(99999, (u.sd || 0) + n); markDirty(); return n; }
 function skxAdd(u, n) { const s = u.eq && u.eq.s; if (!s || !/^sk_/.test(s) || s === 'sk_photo' || !(u.own || []).includes(s)) return; u.skx = u.skx || {}; u.skx[s] = Math.min(99999, (u.skx[s] || 0) + n); markDirty(); }
 // 시즌: 2026-12-16 0시(한국)부터 3주마다 새 시즌
-const SEASON_E = Date.UTC(2026, 11, 15, 15), SEASON_LEN = 21 * 864e5, PASS_XP = 80, PASS_MAX = 30, PASS_PRICE = 40;
+const SEASON_E = Date.UTC(2026, 11, 15, 15), SEASON_LEN = 21 * 864e5, PASS_XP = 80, PASS_MAX = 30, PASS_PRICE = 200;
 const seasonNo = () => Math.max(1, Math.floor((Date.now() - SEASON_E) / SEASON_LEN) + 1);
 const SEASON_NAME = { 1: '눈꽃 시즌' };
 const PT = { ps1: '눈꽃 여행자', ps1p: '오로라의 주인' };
