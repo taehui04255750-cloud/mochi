@@ -35,7 +35,7 @@ const eqHex = (a, b) => typeof a === 'string' && typeof b === 'string' && a.leng
 const nickTaken = (nick, id) => Object.entries(DB.users).some(([k, u]) => k !== id && u.nick === nick);
 const pub = (id, u) => ({ id, nick: u.nick, created: u.created, salt: u.salt, hash: u.hash });
 // 게임별 기록: 1 = 높을수록 좋음, -1 = 낮을수록 좋음
-const GAMES = { bg: 1, castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, push: 1, mugung: 1, wall: 1, draw: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, kart5: -1, kart6: -1, kart7: -1, kart8: -1, kart9: -1, kart10: -1, oneblock: 1, timestop: -1, duel: 1, hide: 1 };
+const GAMES = { bg: 1, castle: 1, tag: -1, jump: -1, rhythm: 1, race: -1, curl: 1, balloon: 1, push: 1, mugung: 1, wall: 1, draw: 1, tetris: 1, kart1: -1, kart2: -1, kart3: -1, kart4: -1, kart5: -1, kart6: -1, kart7: -1, kart8: -1, kart9: -1, kart10: -1, oneblock: 1, timestop: -1, duel: 1, hide: 1 };
 // 상점 물건 값 (화면의 값과 같아야 해요)
 const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, gold: 2000, chick: 200, cat: 400, penguin: 600, dragon: 1000, fairy: 1500,
   sk_strawberry: 300, sk_pineapple: 400, sk_tangerine: 250, sk_grape: 350, sk_watermelon: 450, sk_peach: 300, sk_blueberry: 350, sk_melon: 500, sk_choco: 600, sk_sakura: 800, sk_king: 1e12, sk_lemon: 300, sk_mint: 550, sk_cloud: 450, sk_panda: 700, sk_galaxy: 900, sk_fire: 1000, sk_rainbow: 1200, sk_photo: 1e12, sk_snow: 1e12, sk_aurora: 1e12, tr_snow: 1e12, tr_heart: 1e12, tr_star: 1e12, tr_rainbow: 1e12,
@@ -49,12 +49,13 @@ const ITEMS = { basic: 0, tteok: 300, cotton: 500, thunder: 800, crystal: 1200, 
 const FURN_REFUND = { fu_bed: 200, fu_table: 120, fu_chair: 60, fu_sofa: 250, fu_lamp: 80, fu_plant: 50, fu_rug: 100, fu_shelf: 150, fu_tv: 300, fu_clock: 90, fu_piano: 500, fu_aquarium: 400, fu_window: 70, fu_bear: 120, fu_cake: 80, fu_tree: 350 };
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
 // 없앤 게임 (컬링·타임 스톱·성벽 방어): 기록은 남겨두고, 새 보상·퀘스트·통계에서는 빼요
-const GONE_GAMES = new Set(['curl', 'timestop', 'castle']);
-const EARN_GAMES = ['bg', 'tag', 'jump', 'rhythm', 'balloon', 'wall', 'draw', 'kart', 'duel', 'hide', 'liar'];
+const GONE_GAMES = new Set(['curl', 'timestop', 'castle', 'draw', 'mugung', 'push']);
+const EARN_GAMES = ['bg', 'tag', 'jump', 'rhythm', 'balloon', 'wall', 'tetris', 'kart', 'duel', 'hide', 'liar'];
 function reward(g, place, n, v) {
   if (g === 'castle') return Math.min(60, Math.max(0, (v | 0) * 3));
   if (g === 'rhythm') return v ? 30 : 20;
   if (g === 'wall' && (n | 0) <= 1) return Math.min(50, 10 + (v | 0));
+  if (g === 'tetris') return Math.min(40, 10 + (v | 0));
   place = place | 0; n = n | 0;
   if (n <= 1) return 20;
   if (place === 1) return 50;
@@ -166,14 +167,14 @@ const lvBonusOf = L => 200 + (L / 5) * 100;
 function lvBonus(u, out) { const L = lvOf(u.xp || 0).lv; let r = u.lvR | 0, got = 0;
   for (let m = r + 5 - (r % 5); m <= L; m += 5) { const c = lvBonusOf(m); u.coins = Math.min(1e7, (u.coins || 0) + c); r = m; got++; inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `레벨 ${m} 달성 보상` }); if (out) out.push({ k: 'lvb', lv: m, c }); }
   if (got) { u.lvR = r; markDirty(); } }
-const PLAY_GAMES = ['comp', 'bg', 'race', 'tag', 'jump', 'balloon', 'wall', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock'], PLAY_RL = new Map();
-const PNAME = { comp: '경쟁전', bg: '모찌 서바이벌', race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
+const PLAY_GAMES = ['comp', 'bg', 'race', 'tag', 'jump', 'balloon', 'wall', 'duel', 'hide', 'liar', 'tetris', 'rhythm', 'oneblock'], PLAY_RL = new Map();
+const PNAME = { comp: '경쟁전', bg: '모찌 서바이벌', race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', tetris: '모찌 테트리스', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
 const GNAME = { kart: '모찌 카트', jump: '점프 타워', timestop: '타임 스톱', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', curl: '모찌 컬링', rhythm: '리듬 게임', castle: '성벽 방어', tag: '술래잡기', draw: '그림 맞히기', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어' };
 const QPOOL = [
   { k: 'play', n: 3, t: '아무 게임이나 3판 하기', c: 60 }, { k: 'play', n: 5, t: '아무 게임이나 5판 하기', c: 100 },
   ...Object.entries(GNAME).map(([g, nm]) => ({ k: 'g:' + g, n: 1, t: nm + ' 1판 하기', c: 60 })),
   { k: 'top3', n: 2, t: '여럿이 하는 게임에서 3등 안에 2번 들기', c: 90 }, { k: 'win', n: 1, t: '여럿이 하는 게임에서 1등 하기', c: 120 },
-  { k: 'coin', n: 150, t: '게임으로 코인 150개 벌기', c: 80 }, { k: 'gift', n: 1, t: '친구에게 선물 1번 보내기', c: 70 }];
+  { k: 'coin', n: 150, t: '게임으로 코인 150개 벌기', c: 80 }, { k: 'gift', n: 1, t: '친구에게 선물 1번 보내기', c: 70 }, { k: 'g:tetris', n: 1, t: '모찌 테트리스 1판 하기', c: 60 }];
 function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 const QV = 3; // 퀘스트 목록이 바뀌면 숫자를 올려서 오늘 퀘스트를 새로 뽑아요
 const qGone = i => QPOOL[i] && QPOOL[i].k.startsWith('g:') && GONE_GAMES.has(QPOOL[i].k.slice(2));
