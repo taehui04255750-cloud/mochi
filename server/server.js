@@ -379,6 +379,10 @@ function adminCmd(id, u, d, res) {
   if (cmd === 'gold') { endEvent(true); EV.cur = { k: 'gold', seed: (Math.random() * 1e9) | 0, st: now + 2000, end: now + 600000, by: u.nick }; sysAll({ k: 'ev', ev: EV.cur }); json(res, 200, { ok: true, msg: '황금 모찌 찾기를 시작했어요 (10분)' }); return; }
   if (cmd === 'double') { const min = Math.max(1, Math.min(240, +d.min || 30)); DB.sys.dbl = now + min * 60000; markDirty(); sysAll({ k: 'dbl', dbl: DB.sys.dbl }); json(res, 200, { ok: true, msg: `${min}분 동안 게임 코인 두 배!` }); return; }
   if (cmd === 'end') { const had = !!EV.cur || (DB.sys.dbl || 0) > now; endEvent(false); if ((DB.sys.dbl || 0) > now) { DB.sys.dbl = 0; markDirty(); sysAll({ k: 'dbl', dbl: 0 }); } json(res, 200, { ok: true, msg: had ? '이벤트를 끝냈어요' : '진행 중인 이벤트가 없어요' }); return; }
+  if (cmd === 'cpoint') { const tid = idOfNick(cleanStr(d.nick, 20).trim()); if (!tid) { json(res, 404, { error: '그런 닉네임이 없어요' }); return; } const v = Math.round(+d.v || 0); if (!v || Math.abs(v) > 100000) { json(res, 400, { error: '포인트를 숫자로 써 주세요' }); return; }
+    const tu = DB.users[tid], r = rankOf(tu), before = `${TIERS[r.t].n} ${r.p}`; compApply(r, v); markDirty();
+    inbox(tu, { f: '모찌 광장', k: 'msg', m: `관리자가 경쟁전 포인트 ${v > 0 ? '+' : ''}${v}을(를) 줬어요` });
+    json(res, 200, { ok: true, msg: `${tu.nick}님 경쟁전 포인트 ${v > 0 ? '+' : ''}${v} (${before} → ${TIERS[r.t].n} ${r.p})` }); return; }
   // 가입한 사람들 정보 (비밀번호 · 키는 절대 보내지 않아요)
   if (cmd === 'players') { const q = cleanStr(d.q, 20).trim().toLowerCase(), TN = TIERS.map(t => t.n);
     const all = Object.entries(DB.users).map(([uid, v]) => { const s = ST(v), r = v.rank || null;
@@ -561,6 +565,7 @@ function api(req, res, p, u) {
       // 버튼을 두 번 눌러도 경쟁전이 두 개 생기지 않게: 5초 안에 다시 오면 같은 경쟁전을 돌려줘요
       if (x.cm && Date.now() - x.cm.t0 < 5000) { json(res, 200, { mid: x.cm.mid, games: x.cm.games, T: x.cm.T, promo: x.cm.promo, rank: rankPub(x), lim: JUMP_LIM[x.cm.T] }); return; }
       // 끝내지 않은 경쟁전이 남아 있으면, 가지고 있던 결과로 마무리해요 (못 한 게임은 진 걸로)
+      if (x.cm && !d.abandon && !(d.prev && d.prev.mid === x.cm.mid)) { json(res, 200, { mid: x.cm.mid, games: x.cm.games, T: x.cm.T, promo: x.cm.promo, rank: rankPub(x), lim: JUMP_LIM[x.cm.T], resume: true }); return; }
       let prev = null; if (x.cm) { const pr = d.prev && d.prev.mid === x.cm.mid && Array.isArray(d.prev.res) ? d.prev.res : []; prev = compSettle(x, x.cm, pr, id); x.cmLast = { mid: x.cm.mid, out: prev }; x.cm = null; }
       const r2 = rankOf(x), pool = [...COMP_GAMES], games = [];
       for (let i = 0; i < 2; i++) games.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
