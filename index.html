@@ -932,7 +932,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="1da5752ff1fd";</script>
+<script>window.__build="ce1b3fadd7b1";</script>
 <script>
 {
 'use strict';
@@ -4175,9 +4175,11 @@ const isComp=()=>!!(G.comp&&G.comp.is('wall'));
 function gen(sd,spd){const r=seedRng(sd||1),L=[];let ta=2.6,prev='round',pl=1;
  for(let i=0;i<500;i++){let sh=SK[Math.floor(r()*4)];if(sh===prev&&r()<.75)sh=SK[(SK.indexOf(sh)+1+Math.floor(r()*3))%4];
   if(i===0)sh='flat';if(i===1)sh='tall';
-  const lane=i<4?1:Math.floor(r()*3);let from=lane;if(i>=16&&r()<.3)from=(lane+1+Math.floor(r()*2))%3;
-  const app=Math.max(1.05,2.3-i*.032)/spd;L.push({ta,app,lane,from,sh,i});prev=sh;pl=lane;
-  let gap=Math.max(.8,2.2-i*.045)/spd;if(i>=10&&r()<.18)gap=Math.max(.55,gap*.5);ta+=gap}
+  // 쉬운 버전: 구멍이 움직이는 벽 없음 · 처음 6개는 가운데 · 줄은 한 칸씩만 옮겨도 되게 · 천천히 빨라져요
+  if(i<6&&sh==='tiny')sh='round';
+  let lane=1;if(i>=6){lane=Math.max(0,Math.min(2,pl+Math.floor(r()*3)-1))}const from=lane;
+  const app=Math.max(1.5,2.9-i*.018)/spd;L.push({ta,app,lane,from,sh,i});prev=sh;pl=lane;
+  let gap=Math.max(1.15,2.7-i*.025)/spd;if(i>=30&&r()<.12)gap=Math.max(.85,gap*.7);ta+=gap}
  return L}
 const gt=()=>S.st?(Date.now()-S.st)/1000:S.t;
 // ---------------- 조작 ----------------
@@ -4253,14 +4255,14 @@ function mpTick(dt){S.me.score=S.score;S.me.alive=S.alive;S.me.outT=S.outT;if(!R
 // ---------------- 시작 · 끝 ----------------
 function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;try{const n=window.__wlSpeed||1;for(let i=0;i<n;i++)step(dt);draw()}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
 function start(mp){cv=$('wlCv');cx=cv.getContext('2d');resShown=false;fromComp=isComp();
- const T=fromComp?G.comp.T:0,spd=fromComp?1+T*.07+(G.comp.promo?.06:0):1,maxH=fromComp&&T>=5?2:3;let best=0;try{best=+localStorage.getItem('mochi_wall_best')||0}catch(e){}
+ const T=fromComp?G.comp.T:0,spd=fromComp?1+T*.045+(G.comp.promo?.04:0):1,maxH=3;let best=0;try{best=+localStorage.getItem('mochi_wall_best')||0}catch(e){}
  const me={id:mp?mp.me:'me',name:G.settings.nick||'모찌',me:true,score:0,alive:true};
  S={t:-3.5,st:0,walls:gen(mp?mp.sd:(Math.random()*1e9)|0,spd),wi:0,lane:1,lx:1,shape:'round',csx:1,csy:1,chT:-9,wob:0,hearts:maxH,maxH,score:0,combo:0,close:0,hits:0,alive:true,over:false,fx:[],best,list:[me],me};
  R=mpRoom(mp,peer,id=>{S.list=S.list.filter(q=>q.id!==id||q.me)});if(mp&&mp.host)S.st=Date.now()+4000;setShape('round');
  $('app').classList.add('ing2','inwl');$('wallg').style.display='block';({VW,VH,d:dpr}=fitCanvas(cv));G.scene='wall';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
 function stop(restart){R&&R.leave();running=false;cancelAnimationFrame(raf);try{G.VS.hide()}catch(e){}if(restart)return;$('wallg').style.display='none';$('app').classList.remove('ing2','inwl');
  if(fromComp){G.scene='plaza';if(G.mapId==='cave')goMap('plaza');const p=PLAZA.portals.find(q=>q.game==='comp')||PLAZA.spawn;G.placeAt(p);P.dir={x:0,y:1};G.fade=1}else backToCave(4)}
-const LB=makeLobby({key:'wq',title:'모찌 벽 통과',solo:'혼자 하기 (최고 기록)',desc:`<p class="txt">벽이 다가와요! 벽에 뚫린 <b>구멍과 같은 모양</b>으로 모찌를 찌그러뜨리고, <b>같은 줄</b>로 옮겨서 통과해요.<br>모양: <b>동글 · 납작 · 길쭉 · 꼬마</b> 버튼 (PC: R · ↓ · ↑ · 스페이스) · 줄 옮기기: ◀ ▶ 버튼 (PC: ← →)<br>벽에 부딪치면 하트가 줄어요. 갈수록 빨라지고, 구멍이 움직이는 벽도 나와요! 구멍이 닿기 직전에 바꾸면 <b>아슬아슬!</b></p>`,start});
+const LB=makeLobby({key:'wq',title:'모찌 벽 통과',solo:'혼자 하기 (최고 기록)',desc:`<p class="txt">벽이 다가와요! 벽에 뚫린 <b>구멍과 같은 모양</b>으로 모찌를 찌그러뜨리고, <b>같은 줄</b>로 옮겨서 통과해요.<br>모양: <b>동글 · 납작 · 길쭉 · 꼬마</b> 버튼 (PC: R · ↓ · ↑ · 스페이스) · 줄 옮기기: ◀ ▶ 버튼 (PC: ← →)<br>벽에 부딪치면 하트가 줄어요. 천천히 빨라져요. 구멍이 닿기 직전에 바꾸면 <b>아슬아슬!</b></p>`,start});
 addEventListener('resize',()=>{if(running)setTimeout(()=>{({VW,VH,d:dpr}=fitCanvas(cv))},60)});
 const KEYS={arrowleft:()=>setLane(-1),a:()=>setLane(-1),arrowright:()=>setLane(1),d:()=>setLane(1),arrowup:()=>setShape('tall'),w:()=>setShape('tall'),arrowdown:()=>setShape('flat'),s:()=>setShape('flat'),' ':()=>setShape('tiny'),r:()=>setShape('round'),e:()=>setShape('round'),q:()=>setShape('round'),'1':()=>setShape('round'),'2':()=>setShape('flat'),'3':()=>setShape('tall'),'4':()=>setShape('tiny')};
 addEventListener('keydown',e=>{if(!running||e.repeat)return;const f=KEYS[e.key.toLowerCase()];if(f){e.preventDefault();f()}});
@@ -4291,7 +4293,7 @@ function buffOf(g,T,promo){const d=T>=3?1+(T-3)*.25:0,p=promo?1:0;
  if(g==='mugung')return{spd:1+.04*d+.04*p,err:Math.max(.3,1-.2*d-.2*p)};
  if(g==='duel')return{rate:1+.2*d+.25*p,aim:Math.max(.4,1-.12*d-.15*p),spd:1+.06*d+.06*p,def:Math.max(.6,1-.1*d-.1*p)};
  return{}}
-function buffText(g,T,promo){if(g==='wall')return`벽 속도 +${Math.round(T*7+(promo?6:0))}%${T>=5?' · 하트 2개':''}`;const b=buffOf(g,T,promo),pc=v=>`+${Math.round((v-1)*100)}%`,L=[];
+function buffText(g,T,promo){if(g==='wall')return`벽 속도 +${Math.round(T*4.5+(promo?4:0))}%`;const b=buffOf(g,T,promo),pc=v=>`+${Math.round((v-1)*100)}%`,L=[];
  if(b.spd&&b.spd>1)L.push((g==='kart'?'봇 최고 속도 ':'봇 이동 속도 ')+pc(b.spd));if(b.rate&&b.rate>1)L.push('봇 공격 빈도 '+pc(b.rate));if(b.aim&&b.aim<1)L.push('봇 조준 정확도 +'+Math.round((1-b.aim)*100)+'%');
  if(b.err&&b.err<1)L.push(g==='mugung'?'봇이 늦게 멈추는 실수 -'+Math.round((1-b.err)*100)+'%':'봇 실수 -'+Math.round((1-b.err)*100)+'%');if(b.mass&&b.mass>1)L.push('봇 무게 '+pc(b.mass));if(b.def&&b.def<1)L.push('봇이 받는 피해 -'+Math.round((1-b.def)*100)+'%');return L.join(' · ')}
 const C={on:false,cur:null,T:0,promo:false,bf:{},buffOf,lim:60,lives:5,mid:'',games:[],i:0,res:[],done:false,t0:0,watch:0,
@@ -4308,7 +4310,7 @@ function ruleOf(g,t){const hi=t>=3;
  if(g==='kart')return`8명 중 1~4등은 포인트, 6등부터 깎여요${hi?' · 1등이 2등보다 멀리 앞서면 가산점':''}`;
  if(g==='balloon')return`하트 ${HEARTS(t)}개로 시작 · 최후의 1명이면 포인트${hi?' · 하트가 많이 남으면 가산점':''}`;
  if(g==='mugung')return`6명 중 1~3등은 포인트, 4등부터 깎여요 · 한 번도 안 들키면 가산점${hi?'(많이)':''} · 25초 안에 터치하면 가산점`;
- if(g==='wall')return`1분 동안 버티면 포인트 (하트 ${t>=5?2:3}개) · 남은 하트 · 한 번도 안 부딪치기 · 아슬아슬 통과로 가산점${hi?'(많이)':''} · 랭크가 높을수록 벽이 빨라요`;
+ if(g==='wall')return`1분 동안 버티면 포인트 (하트 3개) · 남은 하트 · 한 번도 안 부딪치기 · 아슬아슬 통과로 가산점${hi?'(많이)':''} · 랭크가 높을수록 벽이 빨라요`;
  if(g==='duel')return'무기는 랜덤! 쓰러뜨린 수로 등수가 정해져요';
  if(g==='rhythm')return`생명 ${LIVES(t)}개 · 노래는 랜덤(쉬운 곡 빼고) · 빠르기 · 완곡을 고르면 가산점${hi?'(많이)':''}`;return''}
 // ---------------- 입장 화면 ----------------
@@ -6591,7 +6593,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17c',title:'새 게임 2개!',items:[
+const UPD={v:'2026-12-17d',title:'모찌 벽 통과가 쉬워졌어요',items:[
+ ['벽 통과 쉬워짐','구멍이 움직이는 벽이 없어졌어요. 벽이 더 천천히 오고, 벽 사이 시간도 길어졌어요. 처음 6개 벽은 가운데로만 오고, 줄은 한 칸씩만 바뀌어요. 경쟁전에서도 하트가 항상 3개예요.'],
  ['빛기둥 크기','등장할 때 빛기둥이 캐릭터 크기에 맞춰 나와요. 모찌가 크면 빛기둥도 크고 굵게!'],
  ['무궁화 꽃이 피었습니다','서바이벌 옆 분홍 포탈! 술래가 외치는 동안만 달리기 버튼을 꾹, 돌아보면 손을 떼요. 움직이다 들키면 출발선으로! 술래는 빨리 외치기도, 멈칫하기도, 움찔 속이기도 해요.'],
  ['모찌 벽 통과','수정 동굴 오른쪽 포탈! 다가오는 벽 구멍 모양대로 모찌를 동글 · 납작 · 길쭉 · 꼬마로 찌그러뜨려 통과해요. 최고 기록에 도전!'],
