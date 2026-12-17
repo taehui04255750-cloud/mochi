@@ -951,7 +951,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="5f3a7afc5558";</script>
+<script>window.__build="b6f4b908dd10";</script>
 <script>
 {
 'use strict';
@@ -2656,7 +2656,7 @@ function step(dt){const t=raceT();if(!S.st)S.t+=dt;shake=Math.max(0,shake-dt);if
  boxStep(t);nanaStep(t);for(const q of S.list)if(q.bot&&!q.remote&&q.item){q.itemT-=dt;if(q.itemT<=0)useItem(q)}if(S.gRec)ghostRec(t);
  collide();
  if(!S.res){const all=S.list.every(q=>q.fin!=null||q.gone);if(all||(S.retire&&t>S.retire)||t>900){S.res=true;setTimeout(results,all?1500:300)}}}
-function results(){if(!running)return;const list=rankList(),me=S.me,n=list.length,pl=list.indexOf(me)+1,tr=S.tr;if((G.comp&&G.comp.is('kart'))&&!S.spec){const sec=list[1];G.comp.report('kart',{place:me.fin!=null?pl:n,n,gap:pl===1&&me.fin!=null?+(((sec&&sec.fin!=null?sec.fin:me.fin+15)-me.fin)).toFixed(2):0,t:me.fin||0});return}
+function results(){if(!running)return;const list=rankList(),me=S.me,n=list.length,pl=list.indexOf(me)+1,tr=S.tr;if((G.comp&&G.comp.is('kart'))&&!S.spec){if(me.fin!=null&&G.rec&&S.laps===tr.laps)G.rec(tr.id,me.fin);const sec=list[1];G.comp.report('kart',{place:me.fin!=null?pl:n,n,gap:pl===1&&me.fin!=null?+(((sec&&sec.fin!=null?sec.fin:me.fin+15)-me.fin)).toFixed(2):0,t:me.fin||0});return}
  if(S.spec){const rows=list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)} <span style="float:right">${q.fin!=null?fmt(q.fin):'리타이어'}</span></div>`).join('');openPanel('ktres',`${TRACKS[S.tk].nm} 결과 (관전)`,`<div class="rcres">${rows}</div><div class="btns"><button class="pb main" id="ktBack">광장으로</button></div>`,p=>{p.querySelector('#ktBack').onclick=()=>{closePanel();stop()}});return}
  if(me.fin!=null&&G.rec&&S.laps===tr.laps)G.rec(tr.id,me.fin);if(G.earn)G.earn('kart',pl,n);
  const gt=S.gOnly&&S.ghost?S.ghost.t:null,gWin=gt!=null&&me.fin!=null&&me.fin<gt;
@@ -3002,7 +3002,7 @@ function step(dt){const t=gt();if(!S.st)S.t+=dt;if(S.banner){S.banner.t-=dt;if(S
   if(t>=ROUND){q.vx=q.vy=0;q.walk=false;continue}const [ix,iy]=q.me?myInput():botInput(q,t,dt);moveQ(q,ix,iy,dt,t)}
  if(isAuth())authStep(dt,t);
  if(t>=ROUND&&!S.res){S.res=true;setTimeout(results,900)}}
-function results(){if(!running)return;const list=[...S.list].sort((a,b)=>(a.tt||0)-(b.tt||0));if((G.comp&&G.comp.is('tag'))&&S.me){G.comp.report('tag',{place:list.indexOf(S.me)+1,n:list.length,v:Math.round(S.me.tt||0)});return}if(S.me&&G.rec)G.rec('tag',Math.round(S.me.tt||0));if(S.me&&G.earn)G.earn('tag',list.indexOf(S.me)+1,list.length);
+function results(){if(!running)return;const list=[...S.list].sort((a,b)=>(a.tt||0)-(b.tt||0));if((G.comp&&G.comp.is('tag'))&&S.me){if(G.rec)G.rec('tag',Math.round(S.me.tt||0));G.comp.report('tag',{place:list.indexOf(S.me)+1,n:list.length,v:Math.round(S.me.tt||0)});return}if(S.me&&G.rec)G.rec('tag',Math.round(S.me.tt||0));if(S.me&&G.earn)G.earn('tag',list.indexOf(S.me)+1,list.length);
  const rows=list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)}${q.me?' (나)':''} <span style="float:right">술래 ${Math.round(q.tt||0)}초</span></div>`).join('');
  openPanel('tgres','술래잡기 결과',`<p class="txt">술래였던 시간이 짧을수록 높은 등수예요.</p><div class="rcres">${rows}</div><div class="btns">${MPT.on?'':'<button class="pb main" id="tgAgain">한 판 더</button>'}<button class="pb${MPT.on?' main':''}" id="tgBack">광장으로</button></div>`,
   p=>{const a=p.querySelector('#tgAgain');if(a)a.onclick=()=>{closePanel();stop(true);start(S.list.length)};p.querySelector('#tgBack').onclick=()=>{closePanel();stop()}})}
@@ -3289,7 +3289,7 @@ function step(dt){const t=gt();if(!S.st)S.t+=dt;if(S.banner){S.banner.t-=dt;if(S
  for(const q of S.list){if(q.remote){if(q.tx!=null){const k=Math.min(1,dt*10);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;q.maxH=Math.max(q.maxH,-q.ty)}continue}stepQ(q,dt,t)}
  if(!S.res&&S.cmpLim&&S.me&&S.me.fin==null&&t>S.cmpLim){S.res=true;S.banner={a:'시간 초과!',b:`${S.cmpLim}초 안에 못 올라갔어요`,t:3};setTimeout(results,1500)}
  if(!S.res){const all=S.list.length>0&&S.list.every(q=>q.fin!=null);if(S.spec){if(all){S.res=true;setTimeout(results,1500)}return}const mine=S.me.fin!=null;if(!MPJ.on?mine:all||(mine&&t-S.me.fin>20)){S.res=true;setTimeout(results,mine?1800:0)}}}
-function results(){if(!running)return;const list=rankList();const me=S.me;let extra='';if((G.comp&&G.comp.is('jump'))&&!S.spec){G.comp.report('jump',S.custom?{quit:1,why:'명령어 사용'}:{t:me.fin!=null&&me.fin<=S.cmpLim?+me.fin.toFixed(2):0});return}
+function results(){if(!running)return;const list=rankList();const me=S.me;let extra='';if((G.comp&&G.comp.is('jump'))&&!S.spec){if(me.fin!=null&&G.rec&&!S.custom)G.rec('jump',me.fin);G.comp.report('jump',S.custom?{quit:1,why:'명령어 사용'}:{t:me.fin!=null&&me.fin<=S.cmpLim?+me.fin.toFixed(2):0});return}
  if(S.spec){openPanel('jtres','점프 타워 결과 (관전)',`<div class="rcres">${list.map((q,i)=>`<div class="q"><b>${i+1}등</b> · ${esc(q.name)} <span style="float:right">${q.fin!=null?fmt(q.fin):Math.floor(q.maxH/10)+'m'}</span></div>`).join('')}</div><div class="btns"><button class="pb main" id="jtBack">광장으로</button></div>`,p=>{p.querySelector('#jtBack').onclick=()=>{closePanel();stop()}});return}if(me.fin!=null&&G.rec&&!S.custom)G.rec('jump',me.fin);if(G.earn&&(me.fin!=null||list.length>1))G.earn('jump',list.indexOf(me)+1,list.length,undefined,S.custom?null:{cb:me.cbMax});
  if(S.custom)extra=`<p class="txt" style="color:#ffb3c4">관리자 명령어(${S.custom})를 쓴 판이라 공식 기록에 저장되지 않아요</p>`;
  else if(!MPJ.on&&me.fin!=null){const b=bestTime();if(!b||me.fin<b){saveBest(me.fin);extra=b?`<p class="txt" style="color:#ffd23f">새 기록! (이전 ${fmt(b)})</p>`:'<p class="txt" style="color:#ffd23f">첫 기록이에요!</p>'}else extra=`<p class="txt">내 기록 ${fmt(b)}</p>`}
@@ -3588,7 +3588,7 @@ function shadeC(c){return typeof shade==='function'?shade(c,-50):'#333'}
 const bestKey=id=>'mochi_rm_'+id+(diff==='easy'?'':'_'+diff)+(full?'_full':'');
 function best(id){try{return +localStorage.getItem(bestKey(id))||0}catch(e){return 0}}
 function rankOf(a){return a>=.95?'S':a>=.85?'A':a>=.7?'B':a>=.5?'C':'D'}
-function results(){if(!running)return;const n=S.notes.length,acc=n?S.acc/n:0,rk=rankOf(acc),b=best(S.song.id);let extra='';if((G.comp&&G.comp.is('rhythm'))){G.comp.report('rhythm',{ok:!S.over,spd,full,acc:Math.round(acc*100),song:S.song.name});return}if(!S.over&&G.rec)G.rec('rhythm',S.score,S.song.name);if(!S.over&&G.earn)G.earn('rhythm',1,1,S.cnt[3]===0&&S.wrong===0?1:0);
+function results(){if(!running)return;const n=S.notes.length,acc=n?S.acc/n:0,rk=rankOf(acc),b=best(S.song.id);let extra='';if((G.comp&&G.comp.is('rhythm'))){if(!S.over&&G.rec)G.rec('rhythm',S.score,S.song.name);G.comp.report('rhythm',{ok:!S.over,spd,full,acc:Math.round(acc*100),song:S.song.name});return}if(!S.over&&G.rec)G.rec('rhythm',S.score,S.song.name);if(!S.over&&G.earn)G.earn('rhythm',1,1,S.cnt[3]===0&&S.wrong===0?1:0);
  if(!S.over&&S.score>b){try{localStorage.setItem(bestKey(S.song.id),String(S.score))}catch(e){}extra=`<p class="txt" style="color:#ffd23f">${b?'새 기록!':'첫 기록이에요!'}</p>`}else extra=`<p class="txt">최고 점수 ${b}</p>`;
  if(!S.over&&S.cnt[3]===0&&S.wrong===0)extra+=`<p class="txt" style="color:#7dff8a">풀 콤보! 노래를 끝까지 다 연주했어요</p>`;
  if(S.over)extra=`<p class="txt" style="color:#ff7a7a">오답 ${S.wmax}개! 게임 오버 (${DIFF[diff][0]})</p>`+extra.replace(/새 기록!|첫 기록이에요!/,m=>m);
@@ -3739,7 +3739,7 @@ function hud(t){const g=S,me=g.me,sat=window.__sat||0;px('rgba(14,20,40,.8)',8,8
 
 // ---------------- 결과 ----------------
 function rank(){return[...S.list].sort((a,b)=>(b.hp>0)-(a.hp>0)||b.hp-a.hp||(b.outT||0)-(a.outT||0))}
-function results(){if(resShown||!running)return;resShown=true;const r=rank(),me=S.me,i=r.indexOf(me);if((G.comp&&G.comp.is('balloon'))){G.comp.report('balloon',{place:i+1,n:r.length,hp:me.hp});return}if(i===0&&r.length>1&&G.recAdd)G.recAdd('balloon');if(G.earn)G.earn('balloon',i+1,r.length);
+function results(){if(resShown||!running)return;resShown=true;const r=rank(),me=S.me,i=r.indexOf(me);if((G.comp&&G.comp.is('balloon'))){if(i===0&&r.length>1&&G.recAdd)G.recAdd('balloon');G.comp.report('balloon',{place:i+1,n:r.length,hp:me.hp});return}if(i===0&&r.length>1&&G.recAdd)G.recAdd('balloon');if(G.earn)G.earn('balloon',i+1,r.length);
  const rows=r.map((q,k)=>`<div class="q"><b>${k+1}등</b> ${esc(q.name)}${q.me?' (나)':''}<span style="float:right">${q.hp>0?'❤'.repeat(q.hp):'탈락'}</span></div>`).join('');
  openPanel('blres','물풍선 전쟁 결과',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${i===0?'우승! 최후의 모찌':`${i+1}등`}</p><div class="rcres">${rows}</div>
  <div class="btns">${MP.on?'':'<button class="pb main" id="blAgain">다시 하기</button>'}<button class="pb${MP.on?' main':''}" id="blBack">광장으로</button></div>`,
@@ -4146,7 +4146,7 @@ function hud(t){const sat=window.__sat||0,m=multOf(S.combo);px('rgba(14,20,40,.8
  if(R&&R.on&&!R.host&&!S.st)txt('방장 기다리는 중…',VW/2,VH/2,16,'#ffffff')}
 // ---------------- 결과 ----------------
 function results(){if(resShown||!running)return;resShown=true;
- if(isComp()){G.comp.report('wall',{ok:S.hearts>0?1:0,hp:Math.max(0,S.hearts),hits:S.hits,cl:S.close,sc:S.score});return}
+ if(isComp()){if(G.rec)G.rec('wall',S.pts);G.comp.report('wall',{ok:S.hearts>0?1:0,hp:Math.max(0,S.hearts),hits:S.hits,cl:S.close,sc:S.score});return}
  if(!R.on){const nb=S.pts>(S.best||0);if(G.rec)G.rec('wall',S.pts);if(nb)try{localStorage.setItem('mochi_wall_best2',String(S.pts))}catch(e){}if(G.earn)G.earn('wall',1,1,S.score,{wp:S.pts});
   openPanel('wlres','모찌 벽 통과',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${S.pts}점!${nb&&S.pts>0?' · 최고 기록!':''}</p><p class="txt" style="text-align:center">${S.score}개 통과 · 최고 ${S.maxCombo}연속 · 아슬아슬 ${S.close}번 · 아이템 ${S.items}개<br>최고 기록 ${Math.max(S.best||0,S.pts)}점${S.pts>=1000?`<br>✨ 별가루 +${Math.floor(S.pts/1000)} (1000점마다 1개)`:'<br><small>1000점마다 별가루 1개</small>'}</p>
   <div class="btns"><button class="pb main" id="wlAgain">다시 하기</button><button class="pb" id="wlBack">${entry==='cave'?'동굴로':'광장으로'}</button></div>`,p=>{p.querySelector('#wlAgain').onclick=()=>{closePanel();stop(true);start(null)};p.querySelector('#wlBack').onclick=()=>{closePanel();stop()}});return}
@@ -6540,9 +6540,9 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17r',title:'모찌 단어 릴레이 · 테트리스가 생겼어요!',items:[
+const UPD={v:'2026-12-17t',title:'모찌 단어 릴레이 · 테트리스가 생겼어요!',items:[
+ ['경쟁전 기록도 순위표에','이제 경쟁전에서 세운 기록(점프 타워 · 카트 · 술래잡기 · 물풍선 · 벽 통과 · 리듬)도 순위표에 들어가요.'],
  ['별가루 바뀜','벽 통과는 1000점마다 별가루 1개예요. 경쟁전에서 이겨도 이제 별가루는 안 줘요.'],
- ['👑 히든 퀘스트: 왕좌','프로에 오르면 히든 퀘스트가 생겨요! 프로 1위는 「왕좌를 지켜라」, 나머지는 「왕좌를 탈환해라」(오르는 포인트 50% 감소). 시즌이 끝날 때 1위를 지킨 사람은 칭호 「첫번째 정점에 선 자」를 받아요. 경쟁전 랭크는 시즌 패스와 같이 시즌마다 처음부터 시작해요.'],
  ['전설부터 경쟁전이 매우 어려워져요','전설 · 마스터 · 프로는 지면 포인트가 2.5배 · 3배 · 3.5배 깎여서 받는 포인트보다 커요. 카트 봇은 전설 +25%, 마스터부터 +40% 빨라지고 실수를 거의 안 해요.'],
  ['음성이 덜 끊겨요','인터넷이 흔들려도 목소리가 덜 끊기게 조금 더 모아서 틀어요. 소리가 아예 안 나오면 알아서 다른 길로 바꿔서 틀어요.'],
  ['모찌 단어 릴레이!','수정 동굴의 라이어 자리에 새 게임! 키워드(예: 과일)가 나오면 차례대로 그 키워드의 단어를 채팅으로 써요. 5초 안에 못 쓰면 💥 탈락, 마지막까지 남으면 우승! 혼자(컴퓨터와) 또는 친구와 2~8명.'],

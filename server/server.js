@@ -272,6 +272,11 @@ function compScore(T, g, r) {
 }
 const compLoss = T => -Math.round(TIERS[T].G * .4 * TIERS[T].L);
 setInterval(() => { try { compSeasonTick(); } catch (e) {} }, 60000);
+// 경쟁전에서 세운 기록을 순위표에 넣어 줘요 (경쟁전 기록이 순위표에 안 들어가던 때의 기록)
+const SEED_RECS = [{ nick: 'ㄱㅅㅇ', g: 'jump', v: 22.8, k: 'gso-jump-228' }];
+function seedRecs() { if (GH.token && !GH.ready) return; DB.sys = DB.sys || {}; DB.sys.seed = DB.sys.seed || {};
+  for (const r of SEED_RECS) { if (DB.sys.seed[r.k]) continue; const id = idOfNick(r.nick); if (!id) continue; setRec(id, r.g, r.v, ''); DB.sys.seed[r.k] = 1; markDirty(); console.log('기록 넣음', r.nick, r.g, r.v); } }
+setInterval(() => { try { seedRecs(); } catch (e) {} }, 15000);
 // 포인트를 더하고 승급해요 (떨어지지는 않아요 · 0 아래로는 안 내려가요)
 function compApply(r, total) { r.p = Math.max(0, r.p + total); while (r.t < 7 && r.p >= TIERS[r.t].need) { r.p -= TIERS[r.t].need; r.t++; if (r.t === 7) r.pt7 = Date.now(); } }
 const rankPub = u => { const r = rankOf(u); return { t: r.t, p: r.p, need: TIERS[r.t].need, n: TIERS[r.t].n, w: r.w, games: r.n, best: r.best }; };
