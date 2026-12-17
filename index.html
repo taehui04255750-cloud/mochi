@@ -951,7 +951,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="0f3ccbfdcb97";</script>
+<script>window.__build="ad6d098e765d";</script>
 <script>
 {
 'use strict';
@@ -1707,7 +1707,7 @@ function openMenu(){const d=$('menuDrop');if(d.classList.contains('on')){closeMe
  d.querySelectorAll('button.mi').forEach(b=>b.onclick=()=>{closeMenu();items[+b.dataset.i][1]()});d.classList.add('on');$('bMenu').classList.add('on')}
 function closeMenu(){$('menuDrop').classList.remove('on');$('bMenu').classList.remove('on')}
 G.showHelp=()=>showHelp();G.openSens=o=>openSens(o);G.toggleFull=()=>toggleFull();
-function showHelp(){showDialog('조작법','[휴대폰]\n왼쪽 조이스틱: 이동 · 대시 버튼: 빠르게 이동\n포탈·상점·게시판 앞에서 나타나는 버튼: 들어가기\n\n[키보드]\n이동 WASD/방향키 · 대시 Shift\n들어가기 Space 또는 E · 채팅 Enter · 메뉴 Esc',[{label:'✨ 별가루 수급처',fn:showSdSrc},{label:'확인',main:true}])}
+function showHelp(){showDialog('조작법','[휴대폰]\n왼쪽 조이스틱: 이동 · 대시 버튼: 빠르게 이동\n포탈·상점·게시판 앞에서 나타나는 버튼: 들어가기\n\n[키보드]\n이동 WASD/방향키 · 대시 Shift\n들어가기 Space 또는 E · 채팅 Enter · 메뉴 Esc',[{label:'⚔️ 경쟁전',fn:()=>{try{G.Comp.guide()}catch(e){}}},{label:'✨ 별가루 수급처',fn:showSdSrc},{label:'확인',main:true}])}
 function showSdSrc(){openPanel('sdsrc','✨ 별가루 수급처',`<div class="txt" style="line-height:1.5;white-space:normal"><b>게임으로 받기</b> <small>(하루 최대 40개까지)</small><br>• 🧱 모찌 벽 통과: <b>1000점마다 1개</b><br>• 🏆 여럿이 하는 게임: <b>1등 2개 · 2~3등 1개</b><br>• 🗼 점프 타워: <b>10콤보마다 1개</b> (한 판 최대 4개)<br><br><b>그 밖에</b> <small>(하루 한도 없음)</small><br>• 📋 오늘 퀘스트 3개 모두 끝내기: <b>5개</b><br>• 🎫 시즌 패스 단계 보상: <b>3 ~ 25개</b><br>• 👕 이미 가진 스킨을 또 받으면: <b>5 · 10 · 20 · 40개</b> (등급이 높을수록 많아요)<br>• 🏷️ 이미 가진 칭호를 또 받으면: <b>10개</b><br>• ⭐ 스킨 경험치 보상을 스킨 없이 받으면: 경험치 20마다 <b>1개</b><br><br><small>별가루 200개로 시즌 패스 프리미엄을 열고, 10개로 스킨 진화 경험치 150을 받을 수 있어요. 오늘 받은 양은 매일 0시(한국 시간)에 다시 시작해요.</small></div><div class="btns"><button class="pb" id="sdBack">조작법으로</button><button class="pb main" data-close>확인</button></div>`,p=>{p.querySelector('#sdBack').onclick=()=>{closePanel();showHelp()}})}
 $('c').addEventListener('pointerdown',()=>{if($('menuDrop').classList.contains('on'))closeMenu()});
 
@@ -4223,6 +4223,17 @@ function ruleOf(g,t){const hi=t>=3;
  if(g==='duel')return'무기는 랜덤! 쓰러뜨린 수로 등수가 정해져요';
  if(g==='rhythm')return`생명 ${LIVES(t)}개 · 노래는 랜덤(쉬운 곡 빼고) · 빠르기 · 완곡을 고르면 가산점${hi?'(많이)':''}`;return''}
 // ---------------- 입장 화면 ----------------
+// 조작법 → 경쟁전: 경쟁전 규칙 모음 (히든 퀘스트는 여기 안 나와요)
+const LMUL=[.5,.7,1,1,1,2.5,3,3.5];let guideT=-1;
+function guide(t){if(t==null)t=guideT>=0?guideT:myRank().t;guideT=t;const G2=['tag','jump','kart','balloon','wall','rhythm'];
+ openPanel('compguide','⚔️ 경쟁전 규칙',`<div class="txt" style="line-height:1.55;white-space:normal">
+ <b>어떻게 해요?</b><br>• 술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 모찌 벽 통과 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>• 잘하면 포인트를 받고, 못하면 깎여요. 두 게임 합계가 0 이하면 <b>경쟁전 패배</b>로 더 깎여요.<br>• 중간에 나가면 그 게임은 진 걸로 쳐요.<br>• 한 판에 깎이는 포인트는 <b>최대 70점</b>이에요.<br>• 포인트가 0 아래로는 안 내려가고, 랭크는 떨어지지 않아요.<br>• 다음 랭크에 거의 닿으면 <b>승급전</b>! 봇이 더 강해지지만 잘하면 바로 승급해요.<br>• 프로는 끝이 없어서 포인트가 계속 쌓여요.<br>• 경쟁전 랭크는 <b>시즌 패스와 같이</b> 시즌이 끝나면 브론즈 0점부터 다시 시작해요.<br>• 이기면 코인 60 · 지면 코인 20, 그리고 경험치를 받아요. (별가루는 없어요)<br>• 경쟁전에서 세운 기록도 순위표에 들어가요.
+ <br><br><b>랭크 올리기</b><br>${TN.slice(0,7).map((n,i)=>`${n} → ${TN[i+1]}: ${NEED[i]}포인트`).join('<br>')}
+ </div><div class="sec">랭크별 규칙 · 봇 강화</div><div class="lrbtns" style="margin:4px 0 8px">${TN.map((n,i)=>`<button class="pb${i===t?' main':''}" data-gt="${i}" style="padding:6px 8px;font-size:12px">${n}</button>`).join('')}</div>
+ <div class="txt cpsm" style="white-space:normal">${badge(t)} 이기면 기본 <b>+${GB[t]}</b> · 지면 깎이는 양 <b>×${LMUL[t]}</b>${t>=5?' <span style="color:#ff8a8a">(전설부터는 깎이는 게 커요)</span>':''} · 봇: ${['조금 약해요','보통이에요','조금 강해요','강해요','꽤 강해요','아주 매우 강해요','엄청나게 강해요','최강이에요'][t]}</div>
+ <div class="rcres">${G2.map(g=>{const bt=buffText(g,t,false);return`<div class="q"><b>${GN[g]}</b><br><small>${ruleOf(g,t)}</small>${bt?`<br><small style="color:#ff9a8a">봇 강화: ${bt}</small>`:''}</div>`}).join('')}</div>
+ <div class="btns"><button class="pb" id="cgBack">조작법으로</button><button class="pb main" data-close>확인</button></div>`,
+ p=>{p.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>guide(+b.dataset.gt));p.querySelector('#cgBack').onclick=()=>{closePanel();guideT=-1;G.showHelp()}})}
 // 히든 퀘스트 (프로만 보여요)
 function throneBox(){const th=G.soc&&G.soc.me&&G.soc.me.throne;if(!th)return'';const d=Math.max(0,Math.ceil((th.end-Date.now())/864e5));
  return th.role==='keep'?`<div class="cpthr keep"><b>👑 히든 퀘스트 · 왕좌를 지켜라</b><small>지금 프로 1위예요! 시즌이 끝날 때(${d}일 남음)까지 1위를 지키면 칭호 「${ordKo(th.s)} 정점에 선 자」를 받아요.</small></div>`
@@ -4230,12 +4241,14 @@ function throneBox(){const th=G.soc&&G.soc.me&&G.soc.me.throne;if(!th)return'';c
 const ordKo=n=>['','첫번째','두번째','세번째','네번째','다섯번째','여섯번째','일곱번째','여덟번째','아홉번째','열번째'][n]||`${n}번째`;
 function openLobby(){const r=myRank(),login=typeof canRec==='function'&&canRec();
  openPanel('comp','경쟁전',`<div class="cpme">${badge(r.t,true)}<div style="flex:1"><b style="font-size:16px">${esc(G.settings.nick||'모찌')}</b><p class="txt cpsm" style="margin:2px 0">경쟁전 ${r.games||0}판 · ${r.w||0}승</p>${bar(r)}</div></div>
- <p class="txt">술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 모찌 벽 통과 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>잘하면 포인트를 얻어 랭크가 올라가요. 랭크가 높을수록 봇이 강해져요!<br><small style="color:#ffb3b3">진 게임은 포인트가 깎이고, 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요. 전설부터는 깎이는 포인트가 받는 포인트보다 커요.</small><br><small>경쟁전 랭크는 시즌 패스와 같이 시즌이 끝나면 처음부터 다시 시작해요.</small></p>${throneBox()}
+ <p class="txt">술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 모찌 벽 통과 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>잘하면 포인트를 얻어 랭크가 올라가요. 랭크가 높을수록 봇이 강해져요!<br><small style="color:#ffb3b3">진 게임은 포인트가 깎이고, 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요. 전설부터는 깎이는 포인트가 커요. 단, 한 판에 깎이는 건 최대 70점이에요.</small><br><small>경쟁전 랭크는 시즌 패스와 같이 시즌이 끝나면 처음부터 다시 시작해요.</small></p>${throneBox()}
+ ${G.soc&&G.soc.me&&G.soc.me.admin?`<div class="sec">관리자 · 내 티어 바꾸기</div><div class="rcres"><div class="q" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${TN.map((n,i)=>`<button class="pb${i===r.t?' main':''}" data-adt="${i}" style="padding:6px 8px;font-size:12px">${n}</button>`).join('')}<input id="adP" type="number" min="0" value="${r.p||0}" style="width:90px;font-size:16px;padding:6px;border-radius:6px;border:0"><span class="txt cpsm">포인트</span></div></div>`:''}
  <div class="btns" style="margin:8px 0"><button class="pb main big" id="cpGo"${login?'':' disabled'}>경쟁전 시작</button></div>${login?'':'<p class="txt cpsm" style="color:#ffb3c4">경쟁전은 로그인해야 할 수 있어요 (랭크가 계정에 저장돼요)</p>'}
  <div class="sec">지금 내 랭크(${TN[r.t]})의 규칙</div><div class="rcres">${Object.keys(GN).filter(g=>g!=='duel').map(g=>`<div class="q"><b>${GN[g]}</b><br><small>${ruleOf(g,r.t)}</small></div>`).join('')}</div>
  <div class="sec">랭크 올리기</div><div class="rcres">${TN.slice(0,7).map((n,i)=>`<div class="q">${badge(i)} → ${badge(i+1)}<span style="float:right">${NEED[i]} 포인트</span></div>`).join('')}</div>
  <div class="sec">경쟁전 랭킹</div><div class="rcres" id="cpTop"><div class="q">불러오는 중…</div></div>`,
  p=>{const b=p.querySelector('#cpGo');if(b)b.onclick=()=>begin();
+  p.querySelectorAll('[data-adt]').forEach(el=>el.onclick=async()=>{try{const v=await api('/api/comp/setrank',{id:G.account.id,key:G.account.key,t:+el.dataset.adt,p:+($('adP').value||0)});if(G.soc.me){G.soc.me.rank=v.rank;G.soc.me.throne=v.throne}toast(`관리자: ${v.rank.n} ${v.rank.p}포인트로 바꿨어요`);openLobby()}catch(e){toast('바꾸지 못했어요')}});
   api('/api/comp/top',null,12000).then(L=>{const el=$('cpTop');if(!el)return;el.innerHTML=L&&L.length?L.map((q,i)=>`<div class="q"><b>${i+1}</b> ${esc(q.nick)} ${badge(q.t)}<span style="float:right">${q.t>=7?'프로 점수 ':''}${q.p}</span></div>`).join(''):'<div class="q">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</div>'}).catch(()=>{const el=$('cpTop');if(el)el.innerHTML='<div class="q">랭킹을 불러오지 못했어요</div>'})})}
 // ---------------- 한 판 ----------------
 // 진행 중인 경쟁전을 기기에 저장해 둬요 (앱이 꺼져도 이어 하거나 결과를 다시 보낼 수 있게)
@@ -4258,7 +4271,7 @@ function resumeAsk(pd){const done=pd.i>=2;
    if(S)S.onclick=()=>{Object.assign(C,{on:true,cur:null,...pd,done:true});finish()};
    if(R)R.onclick=()=>{Object.assign(C,{on:true,cur:null,...pd,done:false,t0:Date.now()});if(C.i===0)intro();else midPanel(C.games[0],rawLine(C.games[0],C.res[0]))};
    p.querySelector('#crN').onclick=()=>{closePanel();begin(true)}})}
-function intro(){const t=C.T;openPanel('compgo',(C.promo?'승급전! · ':'경쟁전 · ')+TN[t],`${C.promo?`<div class="cppromo">승급전<small>두 게임 다 잘하면 ${TN[t+1]}(으)로 승급! 대신 봇이 매우 강해요</small></div>`:''}<p class="txt">이번 경쟁전 게임이에요! ${badge(t)} 랭크라서 봇이 ${['조금 약해요','보통이에요','조금 강해요','강해요','꽤 강해요','아주 매우 강해요','엄청나게 강해요','최강이에요'][t]}.</p>${t>=5?`<p class="txt" style="color:#ff8a8a">⚠️ 전설부터는 봇이 아주 매우 강하고, 지면 포인트가 <b>${['','','','','','2.5','3','3.5'][t]}배</b> 깎여요 (받는 포인트보다 커요)!</p>`:''}
+function intro(){const t=C.T;openPanel('compgo',(C.promo?'승급전! · ':'경쟁전 · ')+TN[t],`${C.promo?`<div class="cppromo">승급전<small>두 게임 다 잘하면 ${TN[t+1]}(으)로 승급! 대신 봇이 매우 강해요</small></div>`:''}<p class="txt">이번 경쟁전 게임이에요! ${badge(t)} 랭크라서 봇이 ${['조금 약해요','보통이에요','조금 강해요','강해요','꽤 강해요','아주 매우 강해요','엄청나게 강해요','최강이에요'][t]}.</p>${t>=5?`<p class="txt" style="color:#ff8a8a">⚠️ 전설부터는 봇이 아주 매우 강하고, 지면 포인트가 <b>${['','','','','','2.5','3','3.5'][t]}배</b> 깎여요! (한 판에 최대 70점까지)</p>`:''}
  <div class="rcres">${C.games.map((g,i)=>{const bt=buffText(g,t,C.promo);return`<div class="q"><b>${i+1}. ${GN[g]}</b><br><small>${ruleOf(g,t)}</small>${bt?`<br><small style="color:#ff9a8a">봇 버프: ${bt}</small>`:''}</div>`}).join('')}</div>
  <p class="txt cpsm">중간에 나가면 그 게임은 진 걸로 쳐요.</p><div class="btns"><button class="pb main" id="cpS">1번째 게임 시작 · ${GN[C.games[0]]}</button><button class="pb" id="cpQ">그만두기 (진 걸로 쳐요)</button></div>`,
  p=>{p.querySelector('#cpS').onclick=()=>launch(C.games[0]);p.querySelector('#cpQ').onclick=()=>{C.res=[{quit:1},{quit:1}];C.i=2;pendSave();finish()}})}
@@ -4309,7 +4322,7 @@ function sfxUp(){try{const a=G.audioCtx||new (window.AudioContext||window.webkit
 G.on('enterGame',g=>{if(g==='comp')openLobby()});
 (()=>{let tried='';setInterval(()=>{try{if(!G.started||C.on||C.starting||!canRec()||G.scene!=='plaza')return;const pd=pendGet();if(!pd||tried===pd.mid)return;tried=pd.mid;
   if(pd.i>=2){if(!panelKind){Object.assign(C,{on:true,cur:null,...pd,done:true});finish()}}else toast('끝나지 않은 경쟁전이 있어요. 경쟁전 포탈에서 이어서 할 수 있어요')}catch(e){}},3000)})();
-return{openLobby,begin,state:C,ruleOf,launch,buffOf,buffText,wallSpd,throneBox}})();
+return{openLobby,begin,state:C,ruleOf,launch,buffOf,buffText,wallSpd,throneBox,guide}})();
 G.Comp=Comp;
 // =====================================================================
 //  게임 시작 전 카운트다운 동안 보여 주는 플레이어 카드 (VS 화면)
@@ -6545,7 +6558,10 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17v',title:'새 소식이 있어요!',items:[
+const UPD={v:'2026-12-17y',title:'새 소식이 있어요!',items:[
+ ['경쟁전 규칙 모음','설정 → 조작법 → 「⚔️ 경쟁전」에서 경쟁전 규칙, 랭크별 규칙, 봇이 얼마나 강해지는지 한눈에 볼 수 있어요.'],
+ ['경쟁전 최대 감점 70점','경쟁전 한 판에서 깎이는 포인트는 아무리 많아도 최대 70점이에요.'],
+ ['원블록에서도 진화 스킨','원블록 3인칭 시점에서 내 진화 스킨 효과가 보여요. 같이 하는 친구의 스킨과 진화 효과도 보여요.'],
  ['진화한 스킨이 게임 안에서도','스킨 진화(2단계 · 3단계) 효과가 이제 술래잡기 · 점프 타워 · 물풍선 · 결투 · 단어 릴레이 같은 게임 안에서도 보여요. 친구의 진화 스킨도 보여요.'],
  ['업데이트 소식','「좋아요!」를 누른 소식은 다음부터 다시 안 나오고, 새로 생긴 소식만 보여줘요.'],
  ['음성이 겹쳐 들리던 문제 고침','말하기 버튼을 빨리 여러 번 누르면 마이크가 두 개 켜져서 목소리가 두 겹(여러 명처럼)으로 갔어요. 이제 마이크는 하나만 켜요.'],
@@ -8270,7 +8286,7 @@ function draw(cam){const sk=skyCol();if(fxLv('night')){sk.br=Math.max(sk.br,1);s
   gl.vertexAttribPointer(Pv.ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(Pv.ac,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.LINES,0,Ed.length);gl.disableVertexAttribArray(Pv.ap);gl.disableVertexAttribArray(Pv.ac)}
  // 모찌들 (3D)
  const mo=[];const bob=PL.walkT?Math.abs(Math.sin(PL.walkT*10))*.06:0;if(cam.dist>1.2)mo.push({x:PL.x,y:PL.y+bob,z:PL.z,yaw:PL.face,sq:S.sneakNow?.72:undefined,skin:P.skin||'',acc:P.acc||'',body:P.body||'#fff4e2'});
- for(const r of MP.peers.values()){if(r.x==null||(r.dim||'o')!==S.dim)continue;mo.push({x:r.x,y:r.y+(r.wk?Math.abs(Math.sin(performance.now()/100))*.06:0),z:r.z,yaw:r.face,body:r.body,tint:r.hurtT>0?[1,.2,.2,.5]:null})}
+ for(const r of MP.peers.values()){if(r.x==null||(r.dim||'o')!==S.dim)continue;mo.push({x:r.x,y:r.y+(r.wk?Math.abs(Math.sin(performance.now()/100))*.06:0),z:r.z,yaw:r.face,body:r.body,skin:r.skin||'',acc:r.acc||'',tint:r.hurtT>0?[1,.2,.2,.5]:null})}
  // 부서지는 조각 (작은 블록)
  for(const o of mo)o.lit=lightAt(o.x,o.y+.2,o.z,sk);G.Vox.drawMochis(gl,m,cam.eye,[sk.fc,40,95],mo);
  const now=performance.now()/1000,ml=mobList().map(q=>{const sh=q.t==='sheep'&&q.shorn,fl=q.t==='boom'&&q.fuse>0&&Math.floor(now*(4+q.fuse*6))%2;const sh2=q.t==='wolf'?!!q.owner:q.t==='horse'?!!q.saddle:sh;return{key:'mob_'+q.t+(sh2?'s':''),make:v=>MESH[q.t](v,sh2),x:q.x,y:q.y+(q.walk&&q.t!=='slime'?Math.abs(Math.sin(now*9+q.id))*.05:0),z:q.z,yaw:q.yaw,s:q.t==='boom'&&q.fuse>0?1+q.fuse*.08:1,sq:q.t==='slime'?(q.ground?.82:1.18):undefined,tint:q.hurt>0?[1,.15,.15,.55]:fl?[1,1,1,.7]:null}});
@@ -8289,11 +8305,20 @@ function drawHand(x,dt){if(!fp||S.dead||S.sleep>0)return;SWING=Math.max(0,SWING-
  // 어두운 곳에서는 손도 어둡게
  if(L<.98){h.setTransform(1,0,0,1,0,0);h.globalCompositeOperation='source-atop';h.fillStyle=`rgba(0,0,0,${(1-L).toFixed(3)})`;h.fillRect(0,0,W,W);h.globalCompositeOperation='source-over'}
  x.drawImage(handCv,bx-W/2,by-W/2)}
+// 진화 스킨 효과: 3D 모찌 위에 광장과 같은 진화 효과를 겹쳐 그려요 (벽 뒤에 있으면 안 그려요)
+function evoOv(x,m){const e=S.camEye,L=[];const cm=S.lastCam,meX=cm&&cm.dist>1.2;
+ if(meX&&(P.ev|0)>=2&&P.skin&&SKIN[P.skin])L.push({x:PL.x,y:PL.y,z:PL.z,ev:P.ev|0,sk:P.skin,me:1});
+ for(const r of MP.peers.values()){if(r.x==null||r.dead||(r.dim||'o')!==S.dim)continue;if((r.ev|0)>=2&&r.skin&&SKIN[r.skin])L.push({x:r.x,y:r.y,z:r.z,ev:r.ev,sk:r.skin})}
+ if(!L.length)return;if(window.__evoT)window.__evoOb=(window.__evoOb||0)+L.length;
+ for(const q of L){const b=project(m,[q.x,q.y,q.z]),t=project(m,[q.x,q.y+.85,q.z]);if(!b||!t||b[2]>30)continue;
+  if(e&&!q.me){const dx=q.x-e[0],dy=q.y+.4-e[1],dz=q.z-e[2],dl=Math.hypot(dx,dy,dz),h=ray(e,[dx/dl,dy/dl,dz/dl],dl);if(h&&h.t<dl-.5)continue}
+  const s=Math.max(.2,Math.min(6,(b[1]-t[1])/32)),tr=SK_TIER[q.sk]|0,col=TIER_C[tr],skc=SKIN[q.sk].c,keep=ctx;ctx=x;
+  try{x.save();x.translate(b[0],b[1]);x.scale(s,s);x.globalAlpha=.35;evoFx(q.ev,0,0,col,false,tr,skc,q.sk);x.globalAlpha=1;evoFx(q.ev,0,0,col,true,tr,skc,q.sk);x.restore()}catch(er){try{x.restore()}catch(_){}}finally{ctx=keep}}}
 let lastOv=0;function overlay(m,sk){const nowO=performance.now()/1000,dtO=Math.min(.1,lastOv?nowO-lastOv:0);lastOv=nowO;const x=o2;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,VW,VH);x.textAlign='center';
  {const K=VH/(2*Math.tan(FOV/2)),now=performance.now()/1000;x.imageSmoothingEnabled=false;const e=S.camEye;for(const q of S.drops){if(isCube(q.k))continue;const by=q.y+.22+Math.sin(now*3+q.x*7)*.06,s=project(m,[q.x,by,q.z]);if(!s||s[2]>24)continue;
   if(e){const dx=q.x-e[0],dy=by-e[1],dz=q.z-e[2],dl=Math.hypot(dx,dy,dz),h=ray(e,[dx/dl,dy/dl,dz/dl],dl);if(h&&h.t<dl-.35)continue}
   const sz=.42*K/s[2],img=iconImg(q.k);if(img.complete){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(s[0]-sz*.35,s[1]+sz*.55,sz*.7,sz*.12);const sp=Math.cos(now*1.6+q.x*3.1+q.z*1.7),wd=Math.max(.12,Math.abs(sp))*sz,Lq=lightAt(q.x,q.y+.2,q.z,S.sk||sk);const im2=darkIcon(q.k,img,Lq);x.drawImage(im2,s[0]-wd/2,s[1]-sz/2,wd,sz);if(q.n>1&&q.n<64){x.drawImage(im2,s[0]-wd/2+sz*.15,s[1]-sz/2-sz*.15,wd,sz)}}}}
- drawOrbs(x,m);
+ drawOrbs(x,m);evoOv(x,m);
  for(const p of S.parts){const s=project(m,[p.x,p.y,p.z]);if(!s||s[2]>25)continue;const r=Math.max(2,10/s[2]);x.fillStyle=p.c;x.fillRect(s[0]-r/2,s[1]-r/2,r,r)}
  x.font='700 11px Galmuri11,system-ui,sans-serif';for(const r of MP.peers.values()){if(r.x==null||(r.dim||'o')!==S.dim)continue;const s=project(m,[r.x,r.y+1.3,r.z]);if(!s||s[2]>40)continue;const w=x.measureText(r.nick).width+10;x.fillStyle='rgba(16,14,34,.8)';x.fillRect(s[0]-w/2,s[1]-13,w,15);x.fillStyle='#fff';x.fillText(r.nick,s[0],s[1]-2)}
  {const s=project(m,[CX+.5,CY+1.6,CZ+.5]);if(s&&s[2]<30&&getB(CX,CY,CZ)){x.font='700 10px Galmuri11,system-ui,sans-serif';const t='원블록';const w=x.measureText(t).width+10;x.fillStyle='rgba(16,14,34,.6)';x.fillRect(s[0]-w/2,s[1]-12,w,14);x.fillStyle='#ffe08a';x.fillText(t,s[0],s[1]-2)}}
@@ -8668,7 +8693,7 @@ const clean=v=>String(v==null?'':v).replace(/[\u0000-\u001f<>&"']/g,'').slice(0,
 const BODIES=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7'];
 function req(x,y,z,b){MP.rq.push([++MP.rseq,x,y,z,b,DIMS.indexOf(S.dim)]);if(MP.rq.length>30)MP.rq.shift();MP.sendT=0}
 function mpPeer(p){const s=p.presence||{},o=s.ob;if(!o)return;let r=MP.peers.get(p.peer);if(!r){r={x:null,nick:'모찌',body:BODIES[MP.peers.size%BODIES.length]};MP.peers.set(p.peer,r);if(MP.host){toast(`${clean(s.n)||'모찌'}님이 들어왔어요`);save(true)}}
- r.nick=clean(s.n)||'모찌';const wasDead=r.dead;r.dead=!!o.dd;r.id=clean(o.id);if(r.dead&&!wasDead&&r.hitByMe&&performance.now()-r.hitByMe<4000&&o.dd===2)toast(`${r.nick}님을 쓰러뜨렸어요!`);if(Array.isArray(o.p)){r.dim=DIMS[o.p[4]|0]||'o';r.tx=o.p[0]/20;r.ty=o.p[1]/20;r.tz=o.p[2]/20;r.face=o.p[3]/100;r.wk=!!o.w;if(r.x==null){r.x=r.tx;r.y=r.ty;r.z=r.tz}}
+ r.nick=clean(s.n)||'모찌';r.skin=okSkin(s.sk)||'';r.acc=okAcc(s.ac)||'';r.ev=Math.max(0,Math.min(3,s.ev|0));const wasDead=r.dead;r.dead=!!o.dd;r.id=clean(o.id);if(r.dead&&!wasDead&&r.hitByMe&&performance.now()-r.hitByMe<4000&&o.dd===2)toast(`${r.nick}님을 쓰러뜨렸어요!`);if(Array.isArray(o.p)){r.dim=DIMS[o.p[4]|0]||'o';r.tx=o.p[0]/20;r.ty=o.p[1]/20;r.tz=o.p[2]/20;r.face=o.p[3]/100;r.wk=!!o.w;if(r.x==null){r.x=r.tx;r.y=r.ty;r.z=r.tz}}
  const ap=MP.ap[p.peer]||(MP.ap[p.peer]={r:0});
  if(MP.host&&Array.isArray(o.r)&&S.set.perm==='build')for(const e of o.r){if(!Array.isArray(e)||e[0]<=ap.r)continue;ap.r=e[0];const [,x,y,z,b,di]=e;if(!inW(x,y,z)||!(b===0||BD[b]))continue;if(b===B.CHEST)continue;const dd=DIMS[di|0]||'o';if(dd!==S.dim){const W=getWorld(dd);W[idx(x,y,z)]=b;MP.log.push([++MP.seq,x,y,z,b,di|0]);if(MP.log.length>120)MP.log.shift();continue}if(getB(x,y,z)===B.STORE&&b!==B.STORE)delete S.chests[x+','+y+','+z];edit(x,y,z,b)}
  if(MP.host){ap.id=clean(o.id);ap.co=typeof o.co==='string'?o.co.slice(0,20):null;if(Array.isArray(o.cw)&&o.cw[0]>(ap.cw||0)&&typeof o.cw[1]==='string'&&Array.isArray(o.cw[2])){ap.cw=o.cw[0];const [x,y,z]=o.cw[1].split(',').map(Number);if(getB(x,y,z)===B.STORE){S.chests[o.cw[1]]=[...Array(27).keys()].map(i=>unpackQ(o.cw[2][i]));if(panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'&&S.ui.fk===o.cw[1]&&!DR)renderInv()}}}
@@ -8690,7 +8715,7 @@ function mpTick(dt){if(!MP.on)return;if(!MP.host)for(const q of MP.mobs.values()
  MP.sendT-=dt;if(MP.sendT>0)return;MP.sendT=.12;const o={p:[Math.round(PL.x*20),Math.round(PL.y*20),Math.round(PL.z*20),Math.round(PL.face*100),DIMS.indexOf(S.dim)],w:PL.walkT?1:0,id:MP.me,dd:S.dead?2:creative()?1:0};if(MP.pv&&MP.pv.length)o.pv=MP.pv;if(MP.host)o.pvp=S.set.pvp===0?0:1;
  if(MP.host){o.e=MP.log;o.t=Math.round(S.t);o.md=DIMS.indexOf(S.dim);o.m=S.mobs.slice(0,16).map(m=>[m.id,MOBT.indexOf(m.t),Math.round(m.x*20),Math.round(m.y*20),Math.round(m.z*20),Math.round(m.yaw*100),(m.hurt>0?1:0)|(m.shorn?4:0)|(m.ground?8:0)|(m.walk?16:0)|(m.owner||m.tame?32:0)|(m.saddle?64:0),Math.round(m.fuse*10)]);if(MP.ev.length>20)MP.ev=MP.ev.slice(-20);o.v=MP.ev;o.ar=S.arrows.filter(a=>a.own==='m'&&!a.stuck).slice(0,12).map(a=>[a.id,Math.round(a.x*20),Math.round(a.y*20),Math.round(a.z*20),Math.round(a.vx*10),Math.round(a.vy*10),Math.round(a.vz*10),a.dmg,a.fb|0]);
   const cx={};let nC=0;for(const [k,a] of Object.entries(S.chests)){if(nC>=10)break;if(a.some(Boolean)||Object.values(MP.ap).some(q=>q.co===k)){cx[k]=a.map(packQ);nC++}}o.cx=cx;o.ca={};for(const q of Object.values(MP.ap))if(q.id)o.ca[q.id]=q.cw||0}
- syncOut(o);if(!MP.host){o.r=MP.rq;o.h=MP.hq;const open=panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'?S.ui.fk:null;o.co=open;if(MP.cdirty&&open){MP.cw=[++MP.cwseq,open,chestOf().map(packQ)];MP.cdirty=false}if(MP.cw)o.cw=MP.cw}MP.room.presence({n:G.settings.nick||'모찌',ob:o}).catch(()=>{})}
+ syncOut(o);if(!MP.host){o.r=MP.rq;o.h=MP.hq;const open=panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'?S.ui.fk:null;o.co=open;if(MP.cdirty&&open){MP.cw=[++MP.cwseq,open,chestOf().map(packQ)];MP.cdirty=false}if(MP.cw)o.cw=MP.cw}MP.room.presence({n:G.settings.nick||'모찌',sk:P.skin||'',ac:P.acc||'',ev:P.ev|0,ob:o}).catch(()=>{})}
 function mpOpen(room,host,hostPeer,code){Object.assign(MP,{on:true,host,room,hostPeer,code,pv:[],pvs:0,pvSeen:{},hpvp:1,log:[],rq:[],rseq:0,peers:new Map(),ap:{},sendT:0,me:Math.random().toString(36).slice(2,10),mobs:new Map(),ev:[],evs:0,evSeen:null,hq:[],hseq:0,cw:null,cwseq:0,cdirty:false});
  MP.unsub=room.onPeers(ch=>{for(const p of ch.left){const r=MP.peers.get(p.peer);if(r){toast(`${r.nick}님이 나갔어요`);MP.peers.delete(p.peer)}if(!MP.host&&p.peer===MP.hostPeer&&running)showDialog('서버가 닫혔어요','방장이 나가서 서버가 닫혔어요.',[{label:'광장으로',main:true,fn:()=>stop()}])}
   for(const p of [...ch.joined,...ch.updated]){if(p.isMe&&p.sameTab||p.kind!=='viewer')continue;mpPeer(p)}},()=>{})}

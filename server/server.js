@@ -346,6 +346,8 @@ function compSettle(x, cm, rs, id) { const quick = Date.now() - cm.t0 < 25000;
   let total = lines.reduce((a, l) => a + l.pts, 0); const win = total > 0, t0 = r.t;
   // 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요
   if (!win) { const lp = compLoss(T); lines.push({ g: 'lose', n: '경쟁전 패배', pts: lp, why: '두 게임 합계가 0 이하' }); total += lp; }
+  // 경쟁전 한 판에서 깎이는 건 최대 70점까지
+  if (total < -70) { lines.push({ g: 'cap', n: '최대 감점', pts: -70 - total, why: '한 판에 최대 70점까지만 깎여요' }); total = -70; }
   // 왕좌를 탈환해라: 프로인데 1등이 아니면 오르는 포인트가 50% 줄어요
   const th = throneOf(id, x); if (th && th.role === 'take' && total > 0) { const cut = Math.floor(total / 2); lines.push({ g: 'throne', n: '👑 왕좌를 탈환해라', pts: -cut, why: '오르는 포인트 50% 감소' }); total -= cut; }
   r.n++; if (win) r.w++;
@@ -551,6 +553,10 @@ function api(req, res, p, u) {
       const ev = []; checkAch(x, ev); markDirty(); json(res, 200, { got, ev, pass: passPub(id, x), wallet: wallet(x) }); return; }
     if (p === '/api/skin/boost') { const s = x.eq && x.eq.s; if (!s || !/^sk_/.test(s) || s === 'sk_photo') { json(res, 400, { error: 'skin', msg: '진화시킬 스킨을 먼저 장착해요' }); return; }
       if ((x.sd || 0) < 10) { json(res, 400, { error: 'sd', msg: '별가루가 10개 있어야 해요' }); return; } if (!isAdmin(id)) x.sd -= 10; skxAdd(x, 150); markDirty(); json(res, 200, { wallet: wallet(x) }); return; }
+    // 관리자: 내 경쟁전 티어 · 포인트 바꾸기
+    if (p === '/api/comp/setrank') { if (!isAdmin(id)) { json(res, 403, { error: 'admin' }); return; }
+      const r = rankOf(x), t = Math.max(0, Math.min(7, d.t | 0)), mx = t >= 7 ? 99999 : TIERS[t].need - 1; r.t = t; r.p = Math.max(0, Math.min(mx, d.p | 0)); if (t === 7 && !r.pt7) r.pt7 = Date.now(); r.best = Math.max(r.best || 0, t); x.cm = null; markDirty();
+      json(res, 200, { rank: rankPub(x), throne: throneOf(id, x) }); return; }
     if (p === '/api/comp/start') { const r = rankOf(x);
       // 버튼을 두 번 눌러도 경쟁전이 두 개 생기지 않게: 5초 안에 다시 오면 같은 경쟁전을 돌려줘요
       if (x.cm && Date.now() - x.cm.t0 < 5000) { json(res, 200, { mid: x.cm.mid, games: x.cm.games, T: x.cm.T, promo: x.cm.promo, rank: rankPub(x), lim: JUMP_LIM[x.cm.T] }); return; }
