@@ -941,7 +941,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="207483ad5fae";</script>
+<script>window.__build="e10bbaefc9c8";</script>
 <script>
 {
 'use strict';
@@ -6351,6 +6351,12 @@ const inApp=()=>/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|ever
 const inClaude=()=>{try{return window.top!==window.self}catch(e){return true}};
 const ok=()=>NET.mode==='ws'&&canRec()&&!G.guest&&G.account&&G.account.id&&G.account.key&&typeof G.wsTx==='function';
 function actx(){if(!V.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;V.ctx=new C()}if(V.ctx.state==='suspended')V.ctx.resume().catch(()=>{});return V.ctx}
+// 소리는 숨은 <audio>로 내보내요: 아이폰 무음 모드 · 통화용 작은 스피커 문제를 피해요
+function outNode(c){if(V.dst&&V.dstCtx===c)return V.dst;let d=c.destination;
+ try{if(c.createMediaStreamDestination&&!window.__vcNoEl){const m=c.createMediaStreamDestination();let el=V.el;if(!el){el=document.createElement('audio');el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');el.autoplay=true;el.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';document.body.appendChild(el);V.el=el}el.srcObject=m.stream;el.play().catch(()=>{});d=m}}catch(e){d=c.destination}
+ const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;comp.connect(d);V.dst=comp;V.dstCtx=c;return comp}
+function wake(){const c=actx();if(c)outNode(c);if(V.el&&V.el.paused)V.el.play().catch(()=>{})}
+function sess(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
 // ---------------- μ-law ----------------
 function mulaw(s){const BIAS=132,CLIP=32635;let x=Math.max(-1,Math.min(1,s))*32767|0;const sign=x<0?0x80:0;if(x<0)x=-x;if(x>CLIP)x=CLIP;x+=BIAS;let e=7;for(let m=0x4000;(x&m)===0&&e>0;e--,m>>=1);const man=(x>>(e+3))&0x0f;return ~(sign|(e<<4)|man)&0xff}
 const UL=new Float32Array(256);for(let i=0;i<256;i++){const u=~i&0xff,sign=u&0x80,e=(u>>4)&7,man=u&0x0f;let x=((man<<3)+132)<<e;x-=132;UL[i]=(sign?-x:x)/32768}
@@ -6377,25 +6383,29 @@ async function micStart(){if(V.proc)return true;if(!navigator.mediaDevices||!nav
  catch(e){V.micErr=1;micHelp();return false}V.micErr=0;
  const c=actx();if(!c)return false;V.src=c.createMediaStreamSource(V.mic);V.proc=c.createScriptProcessor(2048,1,1);const z=c.createGain();z.gain.value=0;V.src.connect(V.proc);V.proc.connect(z);z.connect(c.destination);
  let pos=0;const ratio=c.sampleRate/RATE;
- V.proc.onaudioprocess=e=>{const inp=e.inputBuffer.getChannelData(0);let pk=0;for(let i=0;i<inp.length;i++){const a=Math.abs(inp[i]);if(a>pk)pk=a}V.lvl=V.lvl*.6+pk*.4;
+ V.proc.onaudioprocess=e=>{const inp=e.inputBuffer.getChannelData(0);let pk=0;for(let i=0;i<inp.length;i++){const a=Math.abs(inp[i]);if(a>pk)pk=a}V.lvl=V.lvl*.6+pk*.4;if(V.talking)V.tpk=Math.max(V.tpk||0,pk);
   if(!V.talking){pos=0;return}
   // 16000Hz로 줄이기 (구간 평균)
   while(pos<inp.length){const a=Math.floor(pos),b=Math.min(inp.length,Math.floor(pos+ratio));let s=0,n=0;for(let i=a;i<Math.max(a+1,b);i++){s+=inp[i];n++}V.out.push(mulaw(s/n));pos+=ratio}pos-=inp.length;
   while(V.out.length>=CHUNK)flush(CHUNK)};
  return true}
 function flush(n){const a=V.out.splice(0,n);if(!a.length)return;let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);G.wsTx({t:'vd',d:btoa(s),q:++V.q})}
-async function startTalk(){actx();if(!V.on){toast('먼저 친구 창에서 음성 채팅을 켜 주세요');return}if(!V.authed){toast('서버에 연결 중이에요. 잠시 뒤에 해 주세요');auth();return}
- if(!(await micStart()))return;actx();V.talking=true;V.out=[];V.t0=Date.now();ptt()}
-function stopTalk(){if(!V.talking)return;V.talking=false;if(V.out.length)flush(V.out.length);if(G.wsTx)G.wsTx({t:'ve'});ptt()}
-function micStop(){stopTalk();try{V.proc&&V.proc.disconnect();V.src&&V.src.disconnect()}catch(e){}try{V.mic&&V.mic.getTracks().forEach(t=>t.stop())}catch(e){}V.proc=V.src=V.mic=null}
+async function startTalk(){wake();clearTimeout(V.relT);if(!V.on){toast('먼저 친구 창에서 음성 채팅을 켜 주세요');return}if(!V.authed){toast('서버에 연결 중이에요. 잠시 뒤에 해 주세요');auth();return}
+ sess('play-and-record');if(!(await micStart())){sess('playback');return}actx();if(V.ctx&&V.ctx.state!=='running')await V.ctx.resume().catch(()=>{});V.talking=true;V.out=[];V.tpk=0;V.t0=Date.now();ptt()}
+function stopTalk(){if(!V.talking)return;V.talking=false;if(V.out.length)flush(V.out.length);if(G.wsTx)G.wsTx({t:'ve'});ptt();
+ if(Date.now()-V.t0>900&&(V.tpk||0)<.01)toast('마이크에서 소리가 안 들어와요. 다른 앱이 마이크를 쓰고 있는지, 마이크 허락이 켜져 있는지 확인해 주세요');
+ clearTimeout(V.relT);V.relT=setTimeout(()=>{if(!V.talking)micRelease()},1200)}
+function micRelease(){try{V.proc&&V.proc.disconnect();V.src&&V.src.disconnect()}catch(e){}try{V.mic&&V.mic.getTracks().forEach(t=>t.stop())}catch(e){}V.proc=V.src=V.mic=null;V.micOk=V.micOk||!V.micErr;sess('playback')}
+function micStop(){stopTalk();micRelease()}
 // ---------------- 듣기 (친구마다 따로 이어 붙여 재생) ----------------
 function play(n,d){if(!V.on||!n||mute[n])return;const c=actx();if(!c)return;let bin;try{bin=atob(d)}catch(e){return}const L=bin.length;if(!L)return;
  const f=new Float32Array(L);for(let i=0;i<L;i++)f[i]=UL[bin.charCodeAt(i)&255];
  let buf;try{buf=c.createBuffer(1,L,RATE);buf.copyToChannel?buf.copyToChannel(f,0):buf.getChannelData(0).set(f)}
  catch(e){const r=c.sampleRate/RATE,M=Math.floor(L*r);buf=c.createBuffer(1,M,c.sampleRate);const o=buf.getChannelData(0);for(let i=0;i<M;i++){const x=i/r,a=Math.floor(x),b=Math.min(L-1,a+1);o[i]=f[a]+(f[b]-f[a])*(x-a)}}
- let p=V.peers.get(n);if(!p){p={t:0,g:c.createGain()};p.g.gain.value=1.4;p.g.connect(c.destination);V.peers.set(n,p)}
+ let p=V.peers.get(n);if(!p||p.c!==c){p={t:0,c,g:c.createGain()};p.g.gain.value=1.7;p.g.connect(outNode(c));V.peers.set(n,p)}if(V.el&&V.el.paused)V.el.play().catch(()=>{});
  const now=c.currentTime;if(p.t<now+.03)p.t=now+.18; // 끊겼다 다시 오면 0.18초 쌓아서 재생
  if(p.t>now+1.2)p.t=now+.18; // 너무 밀리면 따라잡기
+ let pk=0;for(let i=0;i<L;i++){const a=Math.abs(f[i]);if(a>pk)pk=a}if(V.rn!==n||Date.now()-(p.last||0)>1200)V.rpk=0;V.rpk=Math.max(V.rpk||0,pk);V.rn=n;
  const s=c.createBufferSource();s.buffer=buf;s.connect(p.g);s.start(p.t);p.t+=buf.duration;p.last=Date.now();p.end=0}
 const talkingNow=n=>{const p=V.peers.get(n);return!!(p&&p.last&&Date.now()-p.last<500&&!(p.end&&Date.now()-p.end>250))};
 setInterval(()=>{const el=$('vcTalk');if(!el)return;const L=[...V.peers.keys()].filter(talkingNow);const s=(V.talking?['나']:[]).concat(L);const h=s.length?'🎤 '+s.map(esc).join(' · ')+' 말하는 중':'';if(el.dataset.h!==h){el.dataset.h=h;el.textContent=h;el.style.display=h?'block':'none'}
@@ -6403,13 +6413,13 @@ setInterval(()=>{const el=$('vcTalk');if(!el)return;const L=[...V.peers.keys()].
 function ptt(){const b=$('vcPTT');if(b)b.classList.toggle('on',V.talking)}
 // ---------------- 켜기 · 끄기 ----------------
 async function setOn(v){if(v&&!ok()){showDialog('음성 채팅','음성 채팅은 로그인하고 Render 사이트(https://mochi-vjh7.onrender.com/)에서 쓸 수 있어요.',[{label:'알겠어요',main:true}]);return}
- V.on=!!v;actx();if(V.on){V.on=true;G.settings.voice=1;try{save()}catch(e){}sendOn();dot();await micStart()}else{micStop();G.settings.voice=0;try{save()}catch(e){}sendOn();dot()}if(panelKind==='friends')render();
- if(V.on)toast(V.proc?'음성 채팅을 켰어요. 🎤 버튼을 누르는 동안 친구에게 들려요':'듣기는 켜졌어요. 말하려면 마이크를 허락해 주세요')}
+ V.on=!!v;actx();if(V.on){V.on=true;G.settings.voice=1;try{save()}catch(e){}sendOn();dot();wake();if(await micStart())setTimeout(()=>{if(!V.talking)micRelease()},300)}else{micStop();G.settings.voice=0;try{save()}catch(e){}sendOn();dot()}if(panelKind==='friends')render();
+ if(V.on)toast(!V.micErr?'음성 채팅을 켰어요. 🎤 버튼을 누르는 동안 친구에게 들려요':'듣기는 켜졌어요. 말하려면 마이크를 허락해 주세요')}
 // ---------------- 친구 창 ----------------
 function open(){if(NET.mode!=='ws'){G.needRender('친구 · 음성 채팅');return}if(!canRec()){showDialog('친구','친구와 음성 채팅은 로그인하면 쓸 수 있어요.',[{label:'알겠어요',main:true}]);return}
  openPanel('friends','친구 · 음성 채팅','<div id="frBody"><p class="txt">불러오는 중…</p></div>',()=>render());loadList()}
 function render(){const el=$('frBody');if(!el)return;const online=[...NET.remotes.values()].map(r=>r.nick).filter(n=>n&&!V.fr.some(f=>f.n===n));
- el.innerHTML=`<div class="vcbox"><div><b>음성 채팅</b><br><small>친구끼리만 들려요 · 🎤 버튼을 누르는 동안 말해요 (PC: V 키)</small><div class="vcst">서버 ${V.authed?'✅ 연결됨':'⏳ 연결 중'} · 마이크 ${V.proc?'✅ 허락됨':V.micErr?'❌ 막힘':'· 아직'} · 소리 ${V.ctx&&V.ctx.state==='running'?'✅ 켜짐':'· 화면을 한 번 눌러요'}</div></div><button class="pb ${V.on?'':'main'}" id="vcTog">${V.on?'끄기':'켜기'}</button></div>
+ el.innerHTML=`<div class="vcbox"><div><b>음성 채팅</b><br><small>친구끼리만 들려요 · 🎤 버튼을 누르는 동안 말해요 (PC: V 키)</small><div class="vcst">서버 ${V.authed?'✅ 연결됨':'⏳ 연결 중'} · 마이크 ${V.micErr?'❌ 막힘':(V.proc||V.micOk)?'✅ 허락됨':'· 아직'} · 소리 ${V.ctx&&V.ctx.state==='running'?'✅ 켜짐':'· 화면을 한 번 눌러요'}${V.rn?` · 마지막 받은 소리 ${esc(V.rn)} ${Math.round(Math.min(1,(V.rpk||0)*1.5)*100)}%`:''}</div><button class="pb" id="vcTest" style="margin-top:6px;font-size:11px;padding:4px 10px">🔔 소리 테스트</button></div><button class="pb ${V.on?'':'main'}" id="vcTog">${V.on?'끄기':'켜기'}</button></div>
  ${V.rq.length?`<div class="sec">친구 신청 ${V.rq.length}개</div>`+V.rq.map(r=>`<div class="frrow"><span><b>${esc(r.n)}</b>님이 친구 신청을 했어요</span><span class="frbt"><button class="pb main" data-ok="${esc(r.n)}">수락</button><button class="pb" data-no="${esc(r.n)}">거절</button></span></div>`).join(''):''}
  <div class="sec">내 친구 ${V.fr.length}/30</div>${V.fr.length?V.fr.map(f=>`<div class="frrow"><span><i class="frd ${f.on?'on':''}"></i><b>${esc(f.n)}</b> <small>${f.on?(f.v?'🎤 음성 켜짐':'접속 중'):'접속 안 함'}${talkingNow(f.n)?' · 말하는 중':''}</small></span>
   <span class="frbt"><button class="pb" data-mu="${esc(f.n)}">${mute[f.n]?'🔇 음소거됨':'🔊 듣기'}</button><button class="pb" data-del="${esc(f.n)}">삭제</button></span></div>`).join(''):'<p class="txt" style="opacity:.75;font-size:12px">아직 친구가 없어요. 아래에서 닉네임으로 친구 신청을 해요!</p>'}
@@ -6417,6 +6427,7 @@ function render(){const el=$('frBody');if(!el)return;const online=[...NET.remote
  ${online.length?`<div class="rktabs">${online.slice(0,12).map(n=>`<button class="pb" data-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
  <p class="txt" style="font-size:11px;opacity:.7">서로 친구가 되어야 목소리가 들려요. 모르는 사람의 신청은 거절해요. 나쁜 말을 하면 삭제하거나 음소거해요.</p>`;
  $('vcTog').onclick=()=>setOn(!V.on);
+ $('vcTest').onclick=()=>{wake();const c=actx();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.frequency.value=660;o.frequency.setValueAtTime(880,c.currentTime+.25);g.gain.setValueAtTime(.4,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.connect(g);g.connect(outNode(c));o.start();o.stop(c.currentTime+.62);toast('「딩동」이 들리면 소리는 괜찮아요. 안 들리면 무음 모드와 소리 크기를 확인해 주세요');setTimeout(render,700)};
  el.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>act('/api/friend/ok',{from:b.dataset.ok},`${b.dataset.ok}님과 친구가 되었어요!`));
  el.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>act('/api/friend/no',{from:b.dataset.no},'거절했어요'));
  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>showDialog('친구 삭제',`${b.dataset.del}님을 친구에서 뺄까요?`,[{label:'취소'},{label:'삭제',main:true,fn:()=>act('/api/friend/del',{nick:b.dataset.del},'친구에서 뺐어요')}]));
@@ -6429,7 +6440,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])pb.addEventLi
 $('bFr').onclick=e=>{e.stopPropagation();try{closeMenu()}catch(_){}open()};
 addEventListener('keydown',e=>{if(e.repeat||e.key.toLowerCase()!=='v'||!V.on)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;startTalk()});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='v')stopTalk()});
-for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,()=>{if(V.on)actx();else if(V.ctx&&V.ctx.state==='suspended')V.ctx.resume().catch(()=>{})},{capture:true});
+for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,()=>{if(V.on)wake();else if(V.ctx&&V.ctx.state==='suspended')V.ctx.resume().catch(()=>{})},{capture:true});
 addEventListener('blur',()=>stopTalk());document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTalk()});
 // 다시 들어오면 켜 둔 설정대로 (마이크는 처음 누를 때 허락받아요)
 setTimeout(()=>{if(G.settings&&G.settings.voice&&ok()){V.on=true;sendOn();dot()}},3000);
@@ -6559,7 +6570,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17h',title:'친구 · 음성 채팅이 생겼어요!',items:[
+const UPD={v:'2026-12-17i',title:'친구 · 음성 채팅이 생겼어요!',items:[
+ ['음성 소리 고침','이제 아이폰 무음 모드에서도 친구 목소리가 큰 스피커로 나와요. 마이크는 🎤를 누르는 동안만 켜져요. 친구 창의 「🔔 소리 테스트」로 소리가 나는지 확인할 수 있어요.'],
  ['음성 채팅 고침','마이크가 막혀 있어도 친구 목소리는 들을 수 있어요. 친구 창에 서버 · 마이크 · 소리 상태가 보여요. 카카오톡 안에서 열었다면 「다른 브라우저로 열기」로 크롬이나 사파리에서 열어 주세요.'],
  ['벽 통과가 광장에!','서바이벌 옆 포탈이 모찌 벽 통과로 바뀌었어요. 수정 동굴에서도 그대로 할 수 있어요. 무궁화 꽃이 피었습니다는 빠졌어요 (경쟁전에서도).'],
  ['친구','위쪽 「친구」 버튼에서 닉네임으로 친구 신청을 하고, 받은 신청은 수락하거나 거절해요. 친구는 30명까지예요.'],
