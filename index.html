@@ -942,7 +942,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="32b45ecc7e06";</script>
+<script>window.__build="687163482b27";</script>
 <script>
 {
 'use strict';
@@ -4136,10 +4136,10 @@ function hud(t){const sat=window.__sat||0,m=multOf(S.combo);px('rgba(14,20,40,.8
 // ---------------- 결과 ----------------
 function results(){if(resShown||!running)return;resShown=true;
  if(isComp()){G.comp.report('wall',{ok:S.hearts>0?1:0,hp:Math.max(0,S.hearts),hits:S.hits,cl:S.close,sc:S.score});return}
- if(!R.on){const nb=S.pts>(S.best||0);if(G.rec)G.rec('wall',S.pts);if(nb)try{localStorage.setItem('mochi_wall_best2',String(S.pts))}catch(e){}if(G.earn)G.earn('wall',1,1,S.score);
-  openPanel('wlres','모찌 벽 통과',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${S.pts}점!${nb&&S.pts>0?' · 최고 기록!':''}</p><p class="txt" style="text-align:center">${S.score}개 통과 · 최고 ${S.maxCombo}연속 · 아슬아슬 ${S.close}번 · 아이템 ${S.items}개<br>최고 기록 ${Math.max(S.best||0,S.pts)}점</p>
+ if(!R.on){const nb=S.pts>(S.best||0);if(G.rec)G.rec('wall',S.pts);if(nb)try{localStorage.setItem('mochi_wall_best2',String(S.pts))}catch(e){}if(G.earn)G.earn('wall',1,1,S.score,{wp:S.pts});
+  openPanel('wlres','모찌 벽 통과',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${S.pts}점!${nb&&S.pts>0?' · 최고 기록!':''}</p><p class="txt" style="text-align:center">${S.score}개 통과 · 최고 ${S.maxCombo}연속 · 아슬아슬 ${S.close}번 · 아이템 ${S.items}개<br>최고 기록 ${Math.max(S.best||0,S.pts)}점${S.pts>=20?`<br>✨ 별가루 +${Math.floor(S.pts/20)} (20점마다 1개)`:''}</p>
   <div class="btns"><button class="pb main" id="wlAgain">다시 하기</button><button class="pb" id="wlBack">${entry==='cave'?'동굴로':'광장으로'}</button></div>`,p=>{p.querySelector('#wlAgain').onclick=()=>{closePanel();stop(true);start(null)};p.querySelector('#wlBack').onclick=()=>{closePanel();stop()}});return}
- const r=[...S.list].sort((a,b)=>(b.score-a.score)||((b.outT||999)-(a.outT||999))),i=r.indexOf(S.me);if(i===0&&G.recAdd)0;if(G.earn)G.earn('wall',i+1,r.length,S.score);
+ const r=[...S.list].sort((a,b)=>(b.score-a.score)||((b.outT||999)-(a.outT||999))),i=r.indexOf(S.me);if(i===0&&G.recAdd)0;if(G.earn)G.earn('wall',i+1,r.length,S.score,{wp:S.pts});
  openPanel('wlres','모찌 벽 통과',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${i===0?'1등!':`${i+1}등`} · ${S.pts}점</p><div class="rcres">${r.map((q,k)=>`<div class="q"><b>${k+1}등</b> ${esc(q.name)}${q.me?' (나)':''}<span style="float:right">${q.score}점</span></div>`).join('')}</div>
  <div class="btns"><button class="pb main" id="wlBack">${entry==='cave'?'동굴로':'광장으로'}</button></div>`,p=>{p.querySelector('#wlBack').onclick=()=>{closePanel();stop()}})}
 // ---------------- 온라인 ----------------
@@ -6576,7 +6576,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17j',title:'모찌 테트리스 · 벽 통과가 더 재밌어졌어요!',items:[
+const UPD={v:'2026-12-17k',title:'모찌 테트리스 · 벽 통과가 더 재밌어졌어요!',items:[
+ ['벽 통과 별가루','모찌 벽 통과에서 20점마다 별가루 1개를 받아요!'],
  ['모찌 테트리스!','그림 맞히기 자리(하늘색 포탈)에 테트리스가 생겼어요. 보관 · 다음 블록 · 그림자 · 콤보 · 연속 테트리스까지! 혼자 하며 최고 기록에 도전해요. (경쟁전에는 없어요)'],
  ['벽 통과가 더 재밌어졌어요','3번째 벽부터 좌우로 움직여요. 연속 통과하면 점수 ×2 ×3 ×4, 닿기 직전에 바꾸면 아슬아슬 보너스! 구멍 속 아이템 🛡️ 방패 · 🐢 느리게 · ❤️ 하트. 10개마다 단계가 오르고 배경이 바뀌어요. 왼쪽 위에 다음 벽이 보여요.'],
  ['그림 맞히기는 빠졌어요','그 자리는 테트리스가 됐어요.'],

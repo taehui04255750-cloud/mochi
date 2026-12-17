@@ -494,7 +494,8 @@ function api(req, res, p, u) {
       qAdd(id, x, 'play', 1); qAdd(id, x, 'g:' + g, 1); qAdd(id, x, 'coin', add); if (multi && place === 1) qAdd(id, x, 'win', 1); if (multi && place <= 3) qAdd(id, x, 'top3', 1);
       const xp = 15 + (multi ? (place === 1 ? 20 : place <= 3 ? 10 : 3) : 5); addXp(x, xp, ev); skxAdd(x, xp);
       const cb = g === 'jump' ? Math.max(0, Math.min(300, d.cb | 0)) : 0; if (cb > (x.cbMax | 0)) x.cbMax = cb;
-      const sd = sdAdd(x, (multi ? (place === 1 ? 2 : place <= 3 ? 1 : 0) : 0) + Math.min(4, Math.floor(cb / 10)), true); chalCheck(x, ev); checkAch(x, ev); markDirty();
+      const wsd = g === 'wall' ? Math.floor(Math.max(0, Math.min(d.wp | 0, (d.v | 0) * 100 + 300)) / 20) : 0; // 벽 통과: 20점마다 별가루 1개
+      const sd = sdAdd(x, (multi ? (place === 1 ? 2 : place <= 3 ? 1 : 0) : 0) + Math.min(4, Math.floor(cb / 10)) + wsd, true); chalCheck(x, ev); checkAch(x, ev); markDirty();
       json(res, 200, { add, xp, dbl, sd, ev, wallet: wallet(x) }); return;
     }
     if (p === '/api/buy' && d.item === 'lucky') {
