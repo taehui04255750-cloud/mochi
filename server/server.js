@@ -711,7 +711,8 @@ function vOnMsg(c, m) {
     if (m.t === 'vd') { const d = typeof m.d === 'string' ? m.d : ''; if (!d || d.length > 6000 || !/^[A-Za-z0-9+/=]+$/.test(d)) return true;
       const now = Date.now(); c.vb = c.vb || { t: now, n: 0 }; if (now - c.vb.t > 1000) c.vb = { t: now, n: 0 }; c.vb.n += d.length; if (c.vb.n > 40000) return true; } // 1초에 너무 많이 보내면 버려요
     const out = { t: m.t, n: u.nick, q: m.q | 0 }; if (m.t === 'vd') out.d = m.d;
-    for (const k of u.fr || []) { const v = DB.users[k]; if (!v || !(v.fr || []).includes(c.uid)) continue; const s = UC.get(k); if (s) for (const o of s) if (o.von && o !== c) send(o, out); }
+    const kick = m.t === 'vd' && (!c.vkT || Date.now() - c.vkT > 15000); if (kick) c.vkT = Date.now();
+    for (const k of u.fr || []) { const v = DB.users[k]; if (!v || !(v.fr || []).includes(c.uid)) continue; const s = UC.get(k); if (s) for (const o of s) { if (o === c) continue; if (o.von) send(o, out); else if (kick) send(o, { t: 'vk', n: u.nick }); } }
     return true; }
   return false; }
 function onMsg(c, txt) {
