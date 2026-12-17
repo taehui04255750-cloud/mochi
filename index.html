@@ -932,7 +932,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="d8a99ad18848";</script>
+<script>window.__build="1da5752ff1fd";</script>
 <script>
 {
 'use strict';
@@ -1243,11 +1243,12 @@ function skpDraw(c,L,z){const now=performance.now()/1000;z=z||1;for(let i=L.leng
 try{Object.assign(G,{SKFX,skfxOf,SKP,skBurst,skpDraw})}catch(e){}
 // 등장 빛 기둥 (에픽 이상)
 const BEAMS=[];
-function beamAt(x,y,tier,sk){BEAMS.log=(BEAMS.log||[]).concat([sk]).slice(-20);BEAMS.push({x,y,tier,t0:performance.now()/1000,sk});if(BEAMS.length>12)BEAMS.shift();skBurst(SKP.plaza,sk,x,y-14,tier>=3?26:14,tier>=3?90:60)}
-function beamDraw(c){const now=performance.now()/1000;for(let i=BEAMS.length-1;i>=0;i--){const b=BEAMS[i],a=now-b.t0,L=b.tier>=3?2.2:1.5;if(a>L){BEAMS.splice(i,1);continue}const k=a/L,col=TIER_C[b.tier],al=k<.15?k/.15:1-(k-.15)/.85,w=(b.tier>=3?22:14)*(1-k*.3);
-  const g=c.createLinearGradient(0,b.y-220,0,b.y);g.addColorStop(0,hexA(col,0));g.addColorStop(.6,hexA(col,.45*al));g.addColorStop(1,hexA('#ffffff',.8*al));c.fillStyle=g;c.fillRect(b.x-w,b.y-220,w*2,222);
-  c.fillStyle=hexA('#ffffff',.6*al);c.fillRect(b.x-w*.3,b.y-220,w*.6,222);
-  for(let r=0;r<(b.tier>=3?3:2);r++){const rk=(k*1.6+r*.33)%1;c.strokeStyle=hexA(col,(1-rk)*al);c.lineWidth=2;c.beginPath();c.ellipse(b.x,b.y,8+rk*40,3+rk*13,0,0,7);c.stroke()}}}
+// 빛기둥은 캐릭터 크기(s)에 맞춰요: 폭 · 높이 · 바닥 고리 · 반짝이
+function beamAt(x,y,tier,sk,s){s=Math.max(.5,Math.min(3,+s||1));BEAMS.log=(BEAMS.log||[]).concat([sk]).slice(-20);BEAMS.push({x,y,tier,t0:performance.now()/1000,sk,s});if(BEAMS.length>12)BEAMS.shift();skBurst(SKP.plaza,sk,x,y-14*s,Math.round((tier>=3?26:14)*Math.min(2,Math.sqrt(s))),(tier>=3?90:60)*s)}
+function beamDraw(c){const now=performance.now()/1000;for(let i=BEAMS.length-1;i>=0;i--){const b=BEAMS[i],a=now-b.t0,L=b.tier>=3?2.2:1.5;if(a>L){BEAMS.splice(i,1);continue}const s=b.s||1,H=220*s,k=a/L,col=TIER_C[b.tier],al=k<.15?k/.15:1-(k-.15)/.85,w=(b.tier>=3?22:14)*s*(1-k*.3);
+  const g=c.createLinearGradient(0,b.y-H,0,b.y);g.addColorStop(0,hexA(col,0));g.addColorStop(.6,hexA(col,.45*al));g.addColorStop(1,hexA('#ffffff',.8*al));c.fillStyle=g;c.fillRect(b.x-w,b.y-H,w*2,H+2);
+  c.fillStyle=hexA('#ffffff',.6*al);c.fillRect(b.x-w*.3,b.y-H,w*.6,H+2);
+  for(let r=0;r<(b.tier>=3?3:2);r++){const rk=(k*1.6+r*.33)%1;c.strokeStyle=hexA(col,(1-rk)*al);c.lineWidth=2*Math.max(1,Math.sqrt(s));c.beginPath();c.ellipse(b.x,b.y,(8+rk*40)*s,(3+rk*13)*s,0,0,7);c.stroke()}}}
 try{G.beamAt=beamAt;G.BEAMS=BEAMS}catch(e){}
 // 발자국 입자 (광장)
 const TRP=[];
@@ -1611,8 +1612,8 @@ function render(){const m=G.map,W=m.pw,H=m.ph,PX=G.cpx||1,Z=Math.max(1,VW/W,VH/H
   for(const r of NET.remotes.values())if(r.sc===G.mapId&&r.tr&&r.walk)trailEmit(r.tr,r.x,r.y,tdt,r.id||r.nick);trailDraw(tdt);
   // 등장 연출: 에픽 이상 스킨으로 광장에 들어오면 빛 기둥 · 전설이면 모두에게 알림
   const back=G.started&&nw-(render._ld||0)>1500;if(G.started)render._ld=nw;const tierOf=sk=>sk&&G.SK_TIER[sk]!=null?G.SK_TIER[sk]:-1;
-  if(back)render._ent=0;if(!render._ent&&G.started&&(G.walletReady||!canRec())){render._ent=1;if(tierOf(P.skin)>=2)beamAt(P.x,P.y,tierOf(P.skin),P.skin)}
-  for(const r of NET.remotes.values()){if(r.sc!==G.mapId)continue;if(nw-(r._ld||0)>1500){r._fs=nw;r._bm=0}r._ld=nw;if(back)r._bm=1;const tr=tierOf(r.skin);if(!r._bm&&nw-r._fs<6000&&tr>=2){r._bm=1;beamAt(r.x,r.y,tr,r.skin);if(tr>=3&&G.settings.tags!==0){const m=`✨ ${r.nick}님이 ${SKIN[r.skin].n}(으)로 등장!`;toast(m);BEAMS.msg=m}}}}
+  if(back)render._ent=0;if(!render._ent&&G.started&&(G.walletReady||!canRec())){render._ent=1;if(tierOf(P.skin)>=2)beamAt(P.x,P.y,tierOf(P.skin),P.skin,mszOf())}
+  for(const r of NET.remotes.values()){if(r.sc!==G.mapId)continue;if(nw-(r._ld||0)>1500){r._fs=nw;r._bm=0}r._ld=nw;if(back)r._bm=1;const tr=tierOf(r.skin);if(!r._bm&&nw-r._fs<6000&&tr>=2){r._bm=1;beamAt(r.x,r.y,tr,r.skin,r.ms||1);if(tr>=3&&G.settings.tags!==0){const m=`✨ ${r.nick}님이 ${SKIN[r.skin].n}(으)로 등장!`;toast(m);BEAMS.msg=m}}}}
  const ents=[];
  for(const p of MAP.portals)if(p.built)ents.push({y:p.y-2,d:()=>drawArch(p)});
  for(const r of NET.remotes.values())if(r.sc===G.mapId)ents.push({y:r.y,d:()=>{const dt0=r.dance?(performance.now()-r.dance.t0)/1000:0;G.soc.withDance(ctx,r.dance&&r.dance.id,dt0,r.x,r.y,ddx=>drawMochi(r.x,r.y,{body:r.body,look:r.look,skin:r.skin,acc:r.acc,ev:r.ev,dx:ddx!=null?ddx:r.dx,dy:r.dy,t:P.t,walk:r.walk,scale:CFG.CHAR_SCALE*(r.ms||1)}));
@@ -4147,7 +4148,7 @@ function start(mp){cv=$('mgCv');cx=cv.getContext('2d');resShown=false;fromComp=i
  if(!mp)for(let i=0;i<5;i++)S.list.push(mk({id:'b'+i,name:BOTN[i],body:COLS[i+1],bot:true,lane:i+1}));
  R=mpRoom(mp,peer,id=>{S.list=S.list.filter(q=>q.id!==id||q.me)});if(mp&&mp.host)S.st=Date.now()+4000;
  $('app').classList.add('ing2','inmg');$('mugung').style.display='block';({VW,VH,d:dpr}=fitCanvas(cv));G.scene='mugung';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
-function stop(restart){R&&R.leave();running=false;cancelAnimationFrame(raf);hold=false;keys={};if(restart)return;$('mugung').style.display='none';$('app').classList.remove('ing2','inmg');
+function stop(restart){R&&R.leave();running=false;cancelAnimationFrame(raf);hold=false;keys={};try{G.VS.hide()}catch(e){}if(restart)return;$('mugung').style.display='none';$('app').classList.remove('ing2','inmg');
  G.scene='plaza';if(G.mapId==='cave')goMap('plaza');const p=PLAZA.portals.find(q=>q.game===(fromComp?'comp':'mugung'))||PLAZA.spawn;G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
 const LB=makeLobby({key:'mq',title:'무궁화 꽃이 피었습니다',solo:'혼자 (컴퓨터 5명)',desc:`<p class="txt">술래가 <b>「무궁화 꽃이 피었습니다」</b>를 외치는 동안만 달려요!<br>술래가 돌아봤을 때 움직이면 <b>들켰다!</b> → 출발선으로 돌아가요. 술래에게 먼저 닿으면 이겨요.<br><b>달리기</b> 버튼을 꾹 누르면 달리고, 손을 떼면 멈춰요 (PC: 스페이스·→). 바로 멈추지 못하니 조금 일찍 떼요!<br>술래는 빨리 외치기도 하고, 멈칫하거나, 움찔 속이기도 해요. 1분 안에 터치하지 못하면 많이 간 순서예요.</p>`,start});
 addEventListener('resize',()=>{if(running)setTimeout(()=>{({VW,VH,d:dpr}=fitCanvas(cv))},60)});
@@ -4257,7 +4258,7 @@ function start(mp){cv=$('wlCv');cx=cv.getContext('2d');resShown=false;fromComp=i
  S={t:-3.5,st:0,walls:gen(mp?mp.sd:(Math.random()*1e9)|0,spd),wi:0,lane:1,lx:1,shape:'round',csx:1,csy:1,chT:-9,wob:0,hearts:maxH,maxH,score:0,combo:0,close:0,hits:0,alive:true,over:false,fx:[],best,list:[me],me};
  R=mpRoom(mp,peer,id=>{S.list=S.list.filter(q=>q.id!==id||q.me)});if(mp&&mp.host)S.st=Date.now()+4000;setShape('round');
  $('app').classList.add('ing2','inwl');$('wallg').style.display='block';({VW,VH,d:dpr}=fitCanvas(cv));G.scene='wall';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
-function stop(restart){R&&R.leave();running=false;cancelAnimationFrame(raf);if(restart)return;$('wallg').style.display='none';$('app').classList.remove('ing2','inwl');
+function stop(restart){R&&R.leave();running=false;cancelAnimationFrame(raf);try{G.VS.hide()}catch(e){}if(restart)return;$('wallg').style.display='none';$('app').classList.remove('ing2','inwl');
  if(fromComp){G.scene='plaza';if(G.mapId==='cave')goMap('plaza');const p=PLAZA.portals.find(q=>q.game==='comp')||PLAZA.spawn;G.placeAt(p);P.dir={x:0,y:1};G.fade=1}else backToCave(4)}
 const LB=makeLobby({key:'wq',title:'모찌 벽 통과',solo:'혼자 하기 (최고 기록)',desc:`<p class="txt">벽이 다가와요! 벽에 뚫린 <b>구멍과 같은 모양</b>으로 모찌를 찌그러뜨리고, <b>같은 줄</b>로 옮겨서 통과해요.<br>모양: <b>동글 · 납작 · 길쭉 · 꼬마</b> 버튼 (PC: R · ↓ · ↑ · 스페이스) · 줄 옮기기: ◀ ▶ 버튼 (PC: ← →)<br>벽에 부딪치면 하트가 줄어요. 갈수록 빨라지고, 구멍이 움직이는 벽도 나와요! 구멍이 닿기 직전에 바꾸면 <b>아슬아슬!</b></p>`,start});
 addEventListener('resize',()=>{if(running)setTimeout(()=>{({VW,VH,d:dpr}=fitCanvas(cv))},60)});
@@ -6590,7 +6591,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17b',title:'새 게임 2개!',items:[
+const UPD={v:'2026-12-17c',title:'새 게임 2개!',items:[
+ ['빛기둥 크기','등장할 때 빛기둥이 캐릭터 크기에 맞춰 나와요. 모찌가 크면 빛기둥도 크고 굵게!'],
  ['무궁화 꽃이 피었습니다','서바이벌 옆 분홍 포탈! 술래가 외치는 동안만 달리기 버튼을 꾹, 돌아보면 손을 떼요. 움직이다 들키면 출발선으로! 술래는 빨리 외치기도, 멈칫하기도, 움찔 속이기도 해요.'],
  ['모찌 벽 통과','수정 동굴 오른쪽 포탈! 다가오는 벽 구멍 모양대로 모찌를 동글 · 납작 · 길쭉 · 꼬마로 찌그러뜨려 통과해요. 최고 기록에 도전!'],
  ['경쟁전에 두 게임 추가','경쟁전에 무궁화 꽃이 피었습니다와 모찌 벽 통과가 들어갔어요. 이제 7개 게임 중 2개가 나와요.'],
