@@ -932,7 +932,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="ce1b3fadd7b1";</script>
+<script>window.__build="33009fb9118e";</script>
 <script>
 {
 'use strict';
@@ -4172,7 +4172,8 @@ const CTLIM=60,COLS=['#fff4e2','#ffb3c4','#a9d4ff','#b8f0a6','#fff1cc','#efe3ff'
 let cv,cx,VW=0,VH=0,dpr=1,running=false,raf=0,last=0,S=null,R=null,resShown=false,fromComp=false,sw=null;
 const isComp=()=>!!(G.comp&&G.comp.is('wall'));
 // ---------------- 벽 만들기 (씨앗이 같으면 모두 같은 벽) ----------------
-function gen(sd,spd){const r=seedRng(sd||1),L=[];let ta=2.6,prev='round',pl=1;
+function gen(sd,spd){spd=(spd||1)*1.3; // 벽 속도 +30%
+ const r=seedRng(sd||1),L=[];let ta=2.6,prev='round',pl=1;
  for(let i=0;i<500;i++){let sh=SK[Math.floor(r()*4)];if(sh===prev&&r()<.75)sh=SK[(SK.indexOf(sh)+1+Math.floor(r()*3))%4];
   if(i===0)sh='flat';if(i===1)sh='tall';
   // 쉬운 버전: 구멍이 움직이는 벽 없음 · 처음 6개는 가운데 · 줄은 한 칸씩만 옮겨도 되게 · 천천히 빨라져요
@@ -6593,8 +6594,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17d',title:'모찌 벽 통과가 쉬워졌어요',items:[
- ['벽 통과 쉬워짐','구멍이 움직이는 벽이 없어졌어요. 벽이 더 천천히 오고, 벽 사이 시간도 길어졌어요. 처음 6개 벽은 가운데로만 오고, 줄은 한 칸씩만 바뀌어요. 경쟁전에서도 하트가 항상 3개예요.'],
+const UPD={v:'2026-12-17e',title:'모찌 벽 통과 속도 조정',items:[
+ ['벽 통과','구멍이 움직이는 벽이 없어졌어요. 벽 속도는 30% 빨라졌어요. 처음 6개 벽은 가운데로만 오고, 줄은 한 칸씩만 바뀌어요. 경쟁전에서도 하트가 항상 3개예요.'],
  ['빛기둥 크기','등장할 때 빛기둥이 캐릭터 크기에 맞춰 나와요. 모찌가 크면 빛기둥도 크고 굵게!'],
  ['무궁화 꽃이 피었습니다','서바이벌 옆 분홍 포탈! 술래가 외치는 동안만 달리기 버튼을 꾹, 돌아보면 손을 떼요. 움직이다 들키면 출발선으로! 술래는 빨리 외치기도, 멈칫하기도, 움찔 속이기도 해요.'],
  ['모찌 벽 통과','수정 동굴 오른쪽 포탈! 다가오는 벽 구멍 모양대로 모찌를 동글 · 납작 · 길쭉 · 꼬마로 찌그러뜨려 통과해요. 최고 기록에 도전!'],
