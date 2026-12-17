@@ -218,7 +218,7 @@ const ACH = [
 const TIERS = [{ n: '브론즈', need: 100, G: 17, L: .5 }, { n: '실버', need: 300, G: 30, L: .7 }, { n: '골드', need: 500, G: 36, L: 1 }, { n: '다이아몬드', need: 2000, G: 67, L: 1 },
   { n: '신화', need: 3000, G: 84, L: 1 }, { n: '전설', need: 4000, G: 80, L: 2.5 }, { n: '마스터', need: 5000, G: 84, L: 3 }, { n: '프로', need: 0, G: 90, L: 3.5 }]; // 전설부터 지면 많이 깎여요 (깎이는 게 받는 것보다 커요)
 const COMP_GAMES = ['tag', 'jump', 'kart', 'balloon', 'wall', 'rhythm'], COMP_NAME = { tag: '술래잡기', jump: '점프 타워', kart: '모찌 카트', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', duel: '모찌 결투', rhythm: '리듬 모찌' };
-const JUMP_LIM = [60, 50, 50, 40, 35, 30, 27, 25];
+const JUMP_LIM = [60, 50, 50, 40, 35, 30, 30, 30];
 // 경쟁전 시즌 = 시즌 패스와 같아요. 시즌이 바뀌면 랭크가 처음(브론즈 0)부터 시작해요
 const rankOf = u => { const s = seasonNo(); let r = u.rank || (u.rank = { t: 0, p: 0, w: 0, n: 0, best: 0, s });
   if (r.s == null) r.s = s; if (r.s !== s) { compSeasonTick(); r = u.rank = { t: 0, p: 0, w: 0, n: 0, best: r.best || 0, s, last: { s: r.s, t: r.t, p: r.p, pt7: r.pt7 || 0 } }; markDirty(); } return r; };
@@ -254,7 +254,7 @@ function compScore(T, g, r) {
   if (g === 'jump') { const lim = JUMP_LIM[T], t = +r.t; if (!(t > 0) || t > lim) return [lose(.5), `${lim}초 안에 못 들어옴`];
     let p = G, why = `${t.toFixed(1)}초 (제한 ${lim}초)`;
     if (hi) { p += R(G * (lim - t) / lim); }
-    const big = T === 3 || T === 4 ? [30, 1] : T === 5 || T === 6 ? [26, 1.5] : T === 7 ? [23, 1.5] : null;
+    const big = T === 3 || T === 4 ? [30, 1] : T === 5 ? [26, 1.5] : T === 6 || T === 7 ? [27, 1.5] : null;
     if (big && t <= big[0]) { p += R(G * big[1]); why += ` · ${big[0]}초 안! 큰 가산점`; } else if (hi) why += ' · 빠를수록 가산점';
     return [p, why]; }
   if (g === 'kart') { const tbl = [1, .75, .5, .25, 0, -.2, -.35, -.5], f = tbl[Math.max(0, Math.min(7, pl - 1))];
@@ -342,12 +342,12 @@ function skinRefund(id, u) { if (!u || u.skRef) return; u.skRef = 1; if (isAdmin
   markDirty(); }
 // 경쟁전 결과 계산 · 저장 (end와, 끝내지 않은 경쟁전 정리에 같이 써요)
 function compSettle(x, cm, rs, id) { const quick = Date.now() - cm.t0 < 25000;
-  const r = rankOf(x), T = cm.T, lines = cm.games.map((g, i) => { const o = rs[i] && typeof rs[i] === 'object' ? rs[i] : { quit: 1 }; let [pts, why] = compScore(T, g, o); if (quick && pts > 0) { pts = 0; why = '너무 빨리 끝났어요'; } return { g, n: COMP_NAME[g], pts, why }; });
+  const r = rankOf(x), T = cm.T, lines = cm.games.map((g, i) => { const o = rs[i] && typeof rs[i] === 'object' ? rs[i] : { quit: 1 }; let [pts, why] = compScore(T, g, o); if (quick && pts > 0) { pts = 0; why = '너무 빨리 끝났어요'; } if (pts < -70) { pts = -70; why += ' (한 게임 최대 −70)'; } return { g, n: COMP_NAME[g], pts, why }; });
   let total = lines.reduce((a, l) => a + l.pts, 0); const win = total > 0, t0 = r.t;
   // 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요
   if (!win) { const lp = compLoss(T); lines.push({ g: 'lose', n: '경쟁전 패배', pts: lp, why: '두 게임 합계가 0 이하' }); total += lp; }
   // 경쟁전 한 판에서 깎이는 건 최대 70점까지
-  if (total < -70) { lines.push({ g: 'cap', n: '최대 감점', pts: -70 - total, why: '한 판에 최대 70점까지만 깎여요' }); total = -70; }
+  if (total < -140) { lines.push({ g: 'cap', n: '최대 감점', pts: -140 - total, why: '한 판(두 게임)에 최대 140점까지만 깎여요' }); total = -140; }
   // 왕좌를 탈환해라: 프로인데 1등이 아니면 오르는 포인트가 50% 줄어요
   const th = throneOf(id, x); if (th && th.role === 'take' && total > 0) { const cut = Math.floor(total / 2); lines.push({ g: 'throne', n: '👑 왕좌를 탈환해라', pts: -cut, why: '오르는 포인트 50% 감소' }); total -= cut; }
   r.n++; if (win) r.w++;
