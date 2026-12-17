@@ -378,6 +378,7 @@ function adminCmd(id, u, d, res) {
     if (!okId(nid)) { json(res, 400, { error: '쓸 수 없는 아이디예요' }); return; } if (nid === tid) { json(res, 400, { error: '지금 아이디와 같아요' }); return; }
     if (DB.users[nid]) { json(res, 409, { error: '이미 있는 아이디예요' }); return; }
     DB.users[nid] = t; delete DB.users[tid];
+    for (const v of Object.values(DB.users)) { if (v.fr) v.fr = v.fr.map(k => k === tid ? nid : k); if (v.frq) v.frq = v.frq.map(k => k === tid ? nid : k); }
     for (const g in DB.rec) { const R = DB.rec[g]; if (R && R[tid]) { R[nid] = R[tid]; delete R[tid]; } }
     for (const w of Object.values(DB.worlds)) if (w && w.o === tid) w.o = nid;
     (DB.sys.moved = DB.sys.moved || {})[tid] = nid; delete DB.sys.moved[nid]; markDirty();
@@ -558,6 +559,20 @@ function api(req, res, p, u) {
       else { if (k < 0 || k > 2 || q.c[k] || q.p[k] < QPOOL[q.i[k]].n) { json(res, 400, { error: 'not' }); return; } q.c[k] = 1; const c = QPOOL[q.i[k]].c; x.coins = Math.min(1e7, (x.coins || 0) + c); ST(x).quest++; addXp(x, 30, ev); ev.unshift({ k: 'quest', c }); }
       checkAch(x, ev); markDirty(); json(res, 200, { ev, me: profile(id, x) }); return; }
     if (p === '/api/title') { const t = String(d.t || ''); if (t && !titles(id, x).some(a => a.id === t)) { json(res, 400, { error: 'not' }); return; } x.title = t; markDirty(); json(res, 200, { me: profile(id, x) }); return; }
+    // ---- 친구: 신청 · 수락 · 거절 · 삭제 · 목록 (음성 채팅은 친구끼리만) ----
+    if (p === '/api/friend/list') { json(res, 200, frList(id, x)); return; }
+    if (p === '/api/friend/req') { const nick = cleanStr(d.to, 12).trim(); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
+      if (!t) { json(res, 404, { error: 'nouser' }); return; } const [tid, v] = t; if (tid === id) { json(res, 400, { error: 'self' }); return; }
+      x.fr = x.fr || []; x.frq = x.frq || []; v.fr = v.fr || []; v.frq = v.frq || [];
+      if (x.fr.includes(tid)) { json(res, 400, { error: 'already' }); return; }
+      if (x.fr.length >= FR_MAX || v.fr.length >= FR_MAX) { json(res, 400, { error: 'full' }); return; }
+      if (x.frq.includes(tid)) { frLink(id, x, tid, v); markDirty(); frPing(tid); json(res, 200, { ok: true, linked: true, ...frList(id, x) }); return; } // 서로 신청하면 바로 친구
+      if (!v.frq.includes(id)) { if (v.frq.length >= FR_MAX) { json(res, 400, { error: 'busy' }); return; } v.frq.push(id); markDirty(); frPing(tid); }
+      json(res, 200, { ok: true, sent: true, ...frList(id, x) }); return; }
+    if (p === '/api/friend/ok' || p === '/api/friend/no') { const fid = idOfNick(d.from), v = DB.users[fid]; x.frq = (x.frq || []).filter(k => k !== fid);
+      if (p === '/api/friend/ok') { if (!v) { markDirty(); json(res, 404, { error: 'nouser' }); return; } v.fr = v.fr || []; x.fr = x.fr || []; if (x.fr.length >= FR_MAX || v.fr.length >= FR_MAX) { markDirty(); json(res, 400, { error: 'full' }); return; } frLink(id, x, fid, v); frPing(fid); }
+      markDirty(); json(res, 200, { ok: true, ...frList(id, x) }); return; }
+    if (p === '/api/friend/del') { const fid = idOfNick(d.nick), v = DB.users[fid]; x.fr = (x.fr || []).filter(k => k !== fid); if (v) { v.fr = (v.fr || []).filter(k => k !== id); frPing(fid); } markDirty(); json(res, 200, { ok: true, ...frList(id, x) }); return; }
     if (p === '/api/gift') { const nick = cleanStr(d.to, 12).trim(); const t = Object.entries(DB.users).find(([, v]) => v.nick === nick);
       if (!t) { json(res, 404, { error: 'nouser' }); return; } if (t[0] === id) { json(res, 400, { error: 'self' }); return; } const v = t[1], day = kstDay(); x.gd = x.gd && x.gd.d === day ? x.gd : { d: day, n: 0 };
       const msg = cleanStr(d.msg, 40).trim(); let ok = null;
@@ -678,10 +693,32 @@ function leaveRoom(c, rid) {
   if (!r.size) rooms.delete(name);
 }
 
+// ---- 친구 · 음성 채팅 (서버가 친구에게만 목소리를 전달해요: 와이파이가 달라도 돼요) ----
+const FR_MAX = 30, UC = new Map(); // 아이디 → 로그인한 연결들
+function frLink(a, x, b, v) { x.fr = x.fr || []; v.fr = v.fr || []; if (!x.fr.includes(b)) x.fr.push(b); if (!v.fr.includes(a)) v.fr.push(a); x.frq = (x.frq || []).filter(k => k !== b); v.frq = (v.frq || []).filter(k => k !== a); }
+const ucOn = id => { const s = UC.get(id); return !!(s && s.size); }, ucVo = id => { const s = UC.get(id); return !!(s && [...s].some(c => c.von)); };
+function frList(id, x) { const fr = (x.fr || []).filter(k => DB.users[k]).map(k => ({ n: DB.users[k].nick, on: ucOn(k), v: ucVo(k) }));
+  const rq = (x.frq || []).filter(k => DB.users[k]).map(k => ({ n: DB.users[k].nick })); return { fr, rq }; }
+const idOfNick = n => { n = cleanStr(n, 12).trim(); if (!n) return ''; const t = Object.entries(DB.users).find(([, v]) => v.nick === n); return t ? t[0] : ''; };
+function frPing(id) { const s = UC.get(id); if (s) for (const c of s) send(c, { t: 'fr' }); }
+function frNotify(id) { const u = DB.users[id]; if (u) for (const k of u.fr || []) frPing(k); }
+function vOnMsg(c, m) {
+  if (m.t === 'va') { const id = normId(m.id), u = DB.users[id]; if (!u || !eqHex(String(m.key || ''), u.hash)) { send(c, { t: 'va', ok: 0 }); return true; }
+    if (c.uid && c.uid !== id) { const s = UC.get(c.uid); if (s) s.delete(c); } c.uid = id; if (!UC.has(id)) UC.set(id, new Set()); UC.get(id).add(c); send(c, { t: 'va', ok: 1 }); frNotify(id); return true; }
+  if (!c.uid) return m.t === 'von' || m.t === 'vd' || m.t === 've';
+  if (m.t === 'von') { c.von = !!m.on; frNotify(c.uid); return true; }
+  if (m.t === 'vd' || m.t === 've') { const u = DB.users[c.uid]; if (!u || !c.von) return true;
+    if (m.t === 'vd') { const d = typeof m.d === 'string' ? m.d : ''; if (!d || d.length > 6000 || !/^[A-Za-z0-9+/=]+$/.test(d)) return true;
+      const now = Date.now(); c.vb = c.vb || { t: now, n: 0 }; if (now - c.vb.t > 1000) c.vb = { t: now, n: 0 }; c.vb.n += d.length; if (c.vb.n > 40000) return true; } // 1초에 너무 많이 보내면 버려요
+    const out = { t: m.t, n: u.nick, q: m.q | 0 }; if (m.t === 'vd') out.d = m.d;
+    for (const k of u.fr || []) { const v = DB.users[k]; if (!v || !(v.fr || []).includes(c.uid)) continue; const s = UC.get(k); if (s) for (const o of s) if (o.von && o !== c) send(o, out); }
+    return true; }
+  return false; }
 function onMsg(c, txt) {
   if (txt.length > MAX_MSG) return;
   let m; try { m = JSON.parse(txt); } catch (e) { return; }
   if (!m || typeof m !== 'object') return;
+  if (typeof m.t === 'string' && m.t[0] === 'v' && vOnMsg(c, m)) return;
   const rid = m.r | 0;
   if (m.t === 'j') { // 방 들어가기
     const name = cleanStr(m.n, 60);
@@ -726,6 +763,7 @@ server.on('upgrade', (req, sock) => {
   const close = () => {
     if (!c.alive) return; c.alive = false; conns.delete(c);
     for (const rid of [...c.rooms.keys()]) leaveRoom(c, rid);
+    if (c.uid) { const s = UC.get(c.uid); if (s) { s.delete(c); if (!s.size) UC.delete(c.uid); } frNotify(c.uid); }
     try { sock.destroy(); } catch (e) {}
   };
   sock.on('data', chunk => {

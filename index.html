@@ -370,6 +370,14 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 #bDash{right:0!important;bottom:0!important;width:84px!important;height:84px!important;font-size:12px!important}
 #bDash img.px{width:30px;height:30px}
 #bTalk{right:96px!important;bottom:8px!important;width:72px!important;height:72px!important;font-size:13px!important;--fill:linear-gradient(#e7b348 0 50%,#b98420 50%)!important;--ring:#ffe9a6!important}
+#vcPTT{--lv:0;position:fixed;z-index:60;left:calc(10px + var(--sl,0px));top:calc(50% + 34px);width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#ff8fb0 0,#d94a7a 70%);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;font:700 9px Galmuri11,system-ui,sans-serif;padding:0}
+#vcPTT span{font-size:22px;line-height:1}#vcPTT small{font-size:8px;white-space:nowrap}
+#vcPTT.on{background:radial-gradient(circle,#7dff8a 0,#2ea84a 70%);transform:scale(1.08);box-shadow:0 0 0 calc(var(--lv)*14px) rgba(125,255,138,.35),0 2px 0 rgba(0,0,0,.35)}
+#vcTalk{position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(112px + var(--st,0px));display:none;background:rgba(20,24,48,.85);color:#c8ffd0;font:700 12px Galmuri11,system-ui,sans-serif;padding:5px 12px;border-radius:12px;pointer-events:none}
+#bFr{position:relative}#bFr b{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:#ff4a6a;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 3px}#bFr b:empty{display:none}#bFr.vcOn span::after{content:' 🎤'}
+.vcbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin-bottom:8px}.vcbox small{opacity:.8;font-size:11px}
+.frrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;margin:6px 0}.frrow small{opacity:.8;font-size:11px}.frbt{display:flex;gap:6px;margin-left:auto}.frbt .pb{padding:6px 10px;font-size:12px}
+.frd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:6px}.frd.on{background:#4cd964}
 #bTalk span{font-size:13px!important;color:#2a1c04;text-shadow:none!important}
 .port #bTalk{right:96px!important;bottom:8px!important}
 .port #chatLog{bottom:calc(196px + var(--sb))!important}
@@ -836,7 +844,7 @@ body:not(.x) .land-only{}
 <div id="hud" class="glass"><div class="nm"><span id="hNick">모찌</span><span class="gold" id="hPlace">모찌 광장</span></div><div class="hcoin" id="hCoin">코인 0</div><div class="hxp"><i id="hXp"></i></div></div>
 <div id="topb"><button class="ib glass" id="bMenu" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div id="menuDrop"></div>
-<div id="netBar"><button class="nb glass" id="bOnline"><i></i><span id="onTxt">연결 중…</span></button><button class="nb glass" id="bChat" aria-label="채팅"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>채팅</span></button><button class="nb glass" id="bBook"><span>수첩</span></button><button class="nb glass" id="bEmo"><span>이모티콘</span></button></div>
+<div id="netBar"><button class="nb glass" id="bOnline"><i></i><span id="onTxt">연결 중…</span></button><button class="nb glass" id="bChat" aria-label="채팅"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>채팅</span></button><button class="nb glass" id="bBook"><span>수첩</span></button><button class="nb glass" id="bFr"><span>친구</span><b id="frDot"></b></button><button class="nb glass" id="bEmo"><span>이모티콘</span></button></div>
 <div id="notice" class="glass"></div><div id="evBar" class="glass"></div><div id="evBig"></div><div id="emoPop" class="glass"></div>
 <div id="wake" class="glass"><i></i><span>서버를 깨우는 중이에요… 처음엔 30초~1분 걸릴 수 있어요<small></small></span></div>
 <div id="tut"><div id="tutRing"></div><div id="tutBox" class="glass"><small id="tutN"></small><b id="tutT"></b><p id="tutP"></p><div class="btns"><button class="pb" id="tutSkip">안내 끝내기</button><button class="pb main" id="tutNext">다음</button></div></div></div>
@@ -849,6 +857,7 @@ body:not(.x) .land-only{}
 </div>
 <div id="hint" class="glass">이동 WASD·방향키 · 대시 Shift · 들어가기 Space/E · 채팅 Enter · 메뉴 Esc</div>
 <div id="toast"></div>
+<button id="vcPTT" aria-label="누르고 말하기"><span>🎤</span><small>누르고 말하기</small></button><div id="vcTalk"></div>
 <div id="c3"><canvas id="c3gl"></canvas><canvas id="c3ov"></canvas>
   <div id="c3Card" class="glass"><div class="row"><b id="c3Wave">첫 웨이브 준비</b><span id="c3Timer"></span></div><div class="bar"><i id="c3Core" class="hp" style="width:100%"></i><span id="c3CoreT"></span></div><button class="pb main" id="c3Skip">바로 시작 ▶</button></div>
   <div id="c3Info"></div>
@@ -932,7 +941,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="33009fb9118e";</script>
+<script>window.__build="f93670e28edb";</script>
 <script>
 {
 'use strict';
@@ -1623,7 +1632,8 @@ function render(){const m=G.map,W=m.pw,H=m.ph,PX=G.cpx||1,Z=Math.max(1,VW/W,VH/H
  if(G.started)ents.push({y:P.y,d:()=>{const dt0=P.dance?(performance.now()-P.dance.t0)/1000:0;G.soc.withDance(ctx,P.dance&&P.dance.id,dt0,P.x,P.y,ddx=>drawMochi(P.x,P.y,{body:P.body,look:P.look,skin:P.skin,acc:P.acc,dx:ddx!=null?ddx:P.dir.x,dy:P.dir.y,t:P.t,walk:P.walk||P.dashT>0,scale:CFG.CHAR_SCALE*mszOf()}));
   const me=G.soc.me;const up=nameStack(P.x,P.y+4,me&&me.rank&&me.rank.games>0?me.rank.t:-1,G.settings.nick||'나',me&&me.tt,me&&me.lv,'rgba(58,42,12,.94)','#ffe7a6',G.settings.top,P.y-44-(mszOf()-1)*58);if(P.bubble)G.labels.push(['bubble',P.x,P.y-62-up-(mszOf()-1)*58,P.bubble.text]);if(P.emo){const k=(performance.now()-P.emo.t0)/3000;if(k<1)G.labels.push(['emo',P.x,P.y-66-up-(mszOf()-1)*58,P.emo.id,k])}}});
  if(G.soc.ev)ents.push({y:-1e9,d:()=>G.soc.draw(ctx)});
- ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());beamDraw(ctx);skpDraw(ctx,SKP.plaza);
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());beamDraw(ctx);
+ if(G.Voice){const V=G.Voice,mic=(x,y)=>{ctx.save();ctx.globalAlpha=1;ctx.fillStyle='rgba(30,160,70,.92)';ctx.beginPath();ctx.arc(x,y-5,10,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🎤',x,y-4);ctx.restore()};for(const r of NET.remotes.values())if(r.sc===G.mapId&&V.talking(r.nick))mic(r.x+22*(r.ms||1),r.y-34*(r.ms||1));if(V.state.talking)mic(P.x+22*mszOf(),P.y-34*mszOf())}skpDraw(ctx,SKP.plaza);
  for(const f of fx){const k=Math.min(1,f.t/f.life);
   if(f.k==='ghost'){ctx.globalAlpha=(1-k)*.32;ctx.fillStyle='#bfe9ff';ell(f.x,f.y-21,20,18);ctx.fill()}
   else if(f.k==='ring'){ctx.globalAlpha=1-k;ctx.strokeStyle=f.col;ctx.lineWidth=3;ell(f.x,f.y,f.r*(.4+.6*k),f.r*(.4+.6*k)*.6);ctx.stroke()}}
@@ -1810,9 +1820,10 @@ function wsNet(base){const url=base.replace(/^http/,'ws')+'/ws',TAB=Math.random(
  const tx=o=>{if(ws&&ws.readyState===1)try{ws.send(JSON.stringify(o))}catch(e){}};
  function setOn(v){if(on===v)return;on=v;for(const f of conn)try{f(v)}catch(e){}}
  function open(){try{ws=new WebSocket(url)}catch(e){setTimeout(open,wait);return}
-  ws.onopen=()=>{wait=1000;setTimeout(()=>G.updCheck&&G.updCheck(),1500);for(const r of rooms.values())r._join();setOn(true)};
-  ws.onclose=()=>{ws=null;setOn(false);setTimeout(open,wait);wait=Math.min(wait*1.6,10000)};ws.onerror=()=>{};
-  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t==='sys'){G.emit('sys',m);return}const r=rooms.get(m.r);if(r)r._msg(m)}}
+  G.wsTx=tx;
+  ws.onopen=()=>{wait=1000;G.emit('wsstate',true);setTimeout(()=>G.updCheck&&G.updCheck(),1500);for(const r of rooms.values())r._join();setOn(true)};
+  ws.onclose=()=>{ws=null;setOn(false);G.emit('wsstate',false);setTimeout(open,wait);wait=Math.min(wait*1.6,10000)};ws.onerror=()=>{};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t==='sys'){G.emit('sys',m);return}if(m.t==='fr'||m.t==='va'||m.t==='vd'||m.t==='ve'){G.emit('vmsg',m);return}const r=rooms.get(m.r);if(r)r._msg(m)}}
  function mkRoom(name,isRoot){const id=++rid,peers=new Map(),subs=new Set();let pres={},ready=null;
   const meP=()=>({peer:TAB,by:NET.uid,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:pres,updatedAt:Date.now()});
   const mk=(k,by,v)=>({peer:k,by:by||k,isMe:by===NET.uid,sameTab:false,kind:'viewer',guest:false,presence:v||{},updatedAt:Date.now()});
@@ -6470,6 +6481,99 @@ const Spectate={open(){closeMenu&&closeMenu();if(NET.mode!=='ws'){G.needRender('
  async watch(x){const gp=x.gp,f=G.specStart&&G.specStart[gp.g];if(!f){toast('이 게임은 관전할 수 없어요');return}closePanel();toast(`${x.r.nick}님의 ${SPEC_GAMES[gp.g]}에 관전하러 가요…`);
   try{const room=await NET.room.join(gp.r);const me=(room.peers().find(p=>p.isMe&&p.sameTab)||{}).peer||('spec'+Math.random().toString(36).slice(2,8));f(gp,room,me);G.watching=true}catch(e){toast('관전하러 들어가지 못했어요')}}};
 G.Spectate=Spectate;
+// =====================================================================
+//  친구 · 음성 채팅 — 친구끼리만 목소리가 들려요 (무전기처럼 누르는 동안 말하기)
+//  목소리는 게임 서버가 친구에게만 전달해요 → 와이파이 · 휴대폰 데이터가 달라도 돼요
+//  16000Hz · μ-law(전화 음질) · 80ms마다 보내기 · 친구마다 음소거
+// =====================================================================
+const Voice=(()=>{
+const RATE=16000,CHUNK=1280;
+const V={on:false,authed:false,sentAuth:false,talking:false,mic:null,ctx:null,src:null,proc:null,out:[],q:0,peers:new Map(),fr:[],rq:[],lvl:0,loading:false};
+let mute={};try{mute=JSON.parse(localStorage.getItem('mochi_vmute')||'{}')||{}}catch(e){}
+const saveMute=()=>{try{localStorage.setItem('mochi_vmute',JSON.stringify(mute))}catch(e){}};
+const ok=()=>NET.mode==='ws'&&canRec()&&!G.guest&&G.account&&G.account.id&&G.account.key&&typeof G.wsTx==='function';
+function actx(){if(!V.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;V.ctx=new C()}if(V.ctx.state==='suspended')V.ctx.resume().catch(()=>{});return V.ctx}
+// ---------------- μ-law ----------------
+function mulaw(s){const BIAS=132,CLIP=32635;let x=Math.max(-1,Math.min(1,s))*32767|0;const sign=x<0?0x80:0;if(x<0)x=-x;if(x>CLIP)x=CLIP;x+=BIAS;let e=7;for(let m=0x4000;(x&m)===0&&e>0;e--,m>>=1);const man=(x>>(e+3))&0x0f;return ~(sign|(e<<4)|man)&0xff}
+const UL=new Float32Array(256);for(let i=0;i<256;i++){const u=~i&0xff,sign=u&0x80,e=(u>>4)&7,man=u&0x0f;let x=((man<<3)+132)<<e;x-=132;UL[i]=(sign?-x:x)/32768}
+// ---------------- 서버 연결 ----------------
+function auth(){if(!ok()||V.sentAuth)return;V.sentAuth=true;G.wsTx({t:'va',id:G.account.id,key:G.account.key})}
+function sendOn(){if(V.authed)G.wsTx({t:'von',on:V.on?1:0})}
+G.on('wsstate',on=>{if(!on){V.authed=false;V.sentAuth=false;stopTalk()}else{auth()}});
+setInterval(()=>{if(ok()&&!V.sentAuth)auth();if(!ok()&&V.on&&!G.started)return},2000);
+G.on('vmsg',m=>{if(m.t==='va'){V.authed=!!m.ok;if(V.authed){sendOn();loadList()}else V.sentAuth=false;return}
+ if(m.t==='fr'){loadList();return}
+ if(m.t==='vd'){play(String(m.n||''),String(m.d||''));return}
+ if(m.t==='ve'){const p=V.peers.get(String(m.n||''));if(p)p.end=Date.now();return}});
+// ---------------- 친구 목록 ----------------
+async function loadList(){if(!ok()||V.loading)return;V.loading=true;try{const r=await api('/api/friend/list',{id:G.account.id,key:G.account.key});V.fr=r.fr||[];V.rq=r.rq||[];dot();if(panelKind==='friends')render()}catch(e){}V.loading=false}
+async function act(path,body,msg){try{const r=await api(path,{id:G.account.id,key:G.account.key,...body});V.fr=r.fr||V.fr;V.rq=r.rq||V.rq;if(msg)toast(typeof msg==='function'?msg(r):msg);dot();if(panelKind==='friends')render();return r}
+ catch(e){const k=e&&(e.error||e.message||e);toast({nouser:'그 닉네임을 찾지 못했어요',self:'나에게는 신청할 수 없어요',already:'이미 친구예요',full:'친구는 30명까지예요',busy:'그 친구에게 신청이 너무 많이 와 있어요'}[k]||'잠시 뒤에 다시 해 주세요');return null}}
+function dot(){const d=$('frDot');if(d)d.textContent=V.rq.length?String(V.rq.length):'';const b=$('bFr');if(b)b.classList.toggle('vcOn',V.on)}
+// ---------------- 마이크 · 말하기 ----------------
+async function micStart(){if(V.proc)return true;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('이 브라우저에서는 마이크를 쓸 수 없어요');return false}
+ try{V.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+ catch(e){toast('마이크를 쓸 수 없어요. 마이크 허락을 확인해 주세요');showDialog('마이크 허락이 필요해요','브라우저 주소창 옆의 자물쇠(또는 설정)에서 마이크를 「허용」으로 바꿔 주세요. Claude 화면 안에서는 마이크가 막힐 수 있어요. 그럴 땐 https://mochi-vjh7.onrender.com/ 에서 해 주세요.',[{label:'알겠어요',main:true}]);return false}
+ const c=actx();if(!c)return false;V.src=c.createMediaStreamSource(V.mic);V.proc=c.createScriptProcessor(2048,1,1);const z=c.createGain();z.gain.value=0;V.src.connect(V.proc);V.proc.connect(z);z.connect(c.destination);
+ let pos=0;const ratio=c.sampleRate/RATE;
+ V.proc.onaudioprocess=e=>{const inp=e.inputBuffer.getChannelData(0);let pk=0;for(let i=0;i<inp.length;i++){const a=Math.abs(inp[i]);if(a>pk)pk=a}V.lvl=V.lvl*.6+pk*.4;
+  if(!V.talking){pos=0;return}
+  // 16000Hz로 줄이기 (구간 평균)
+  while(pos<inp.length){const a=Math.floor(pos),b=Math.min(inp.length,Math.floor(pos+ratio));let s=0,n=0;for(let i=a;i<Math.max(a+1,b);i++){s+=inp[i];n++}V.out.push(mulaw(s/n));pos+=ratio}pos-=inp.length;
+  while(V.out.length>=CHUNK)flush(CHUNK)};
+ return true}
+function flush(n){const a=V.out.splice(0,n);if(!a.length)return;let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);G.wsTx({t:'vd',d:btoa(s),q:++V.q})}
+async function startTalk(){if(!V.on){toast('먼저 친구 창에서 음성 채팅을 켜 주세요');return}if(!V.authed){toast('서버에 연결 중이에요. 잠시 뒤에 해 주세요');auth();return}
+ if(!(await micStart()))return;actx();V.talking=true;V.out=[];V.t0=Date.now();ptt()}
+function stopTalk(){if(!V.talking)return;V.talking=false;if(V.out.length)flush(V.out.length);if(G.wsTx)G.wsTx({t:'ve'});ptt()}
+function micStop(){stopTalk();try{V.proc&&V.proc.disconnect();V.src&&V.src.disconnect()}catch(e){}try{V.mic&&V.mic.getTracks().forEach(t=>t.stop())}catch(e){}V.proc=V.src=V.mic=null}
+// ---------------- 듣기 (친구마다 따로 이어 붙여 재생) ----------------
+function play(n,d){if(!V.on||!n||mute[n])return;const c=actx();if(!c)return;let bin;try{bin=atob(d)}catch(e){return}const L=bin.length;if(!L)return;
+ const f=new Float32Array(L);for(let i=0;i<L;i++)f[i]=UL[bin.charCodeAt(i)&255];
+ let buf;try{buf=c.createBuffer(1,L,RATE);buf.copyToChannel?buf.copyToChannel(f,0):buf.getChannelData(0).set(f)}
+ catch(e){const r=c.sampleRate/RATE,M=Math.floor(L*r);buf=c.createBuffer(1,M,c.sampleRate);const o=buf.getChannelData(0);for(let i=0;i<M;i++){const x=i/r,a=Math.floor(x),b=Math.min(L-1,a+1);o[i]=f[a]+(f[b]-f[a])*(x-a)}}
+ let p=V.peers.get(n);if(!p){p={t:0,g:c.createGain()};p.g.gain.value=1.4;p.g.connect(c.destination);V.peers.set(n,p)}
+ const now=c.currentTime;if(p.t<now+.03)p.t=now+.18; // 끊겼다 다시 오면 0.18초 쌓아서 재생
+ if(p.t>now+1.2)p.t=now+.18; // 너무 밀리면 따라잡기
+ const s=c.createBufferSource();s.buffer=buf;s.connect(p.g);s.start(p.t);p.t+=buf.duration;p.last=Date.now();p.end=0}
+const talkingNow=n=>{const p=V.peers.get(n);return!!(p&&p.last&&Date.now()-p.last<500&&!(p.end&&Date.now()-p.end>250))};
+setInterval(()=>{const el=$('vcTalk');if(!el)return;const L=[...V.peers.keys()].filter(talkingNow);const s=(V.talking?['나']:[]).concat(L);const h=s.length?'🎤 '+s.map(esc).join(' · ')+' 말하는 중':'';if(el.dataset.h!==h){el.dataset.h=h;el.textContent=h;el.style.display=h?'block':'none'}
+ const b=$('vcPTT');if(b){b.style.display=V.on&&G.started?'flex':'none';b.style.setProperty('--lv',Math.min(1,V.lvl*3).toFixed(2))}},150);
+function ptt(){const b=$('vcPTT');if(b)b.classList.toggle('on',V.talking)}
+// ---------------- 켜기 · 끄기 ----------------
+async function setOn(v){if(v&&!ok()){showDialog('음성 채팅','음성 채팅은 로그인하고 Render 사이트(https://mochi-vjh7.onrender.com/)에서 쓸 수 있어요.',[{label:'알겠어요',main:true}]);return}
+ V.on=!!v;actx();if(V.on){const okm=await micStart();if(!okm){V.on=false}}else micStop();G.settings.voice=V.on?1:0;try{save()}catch(e){}sendOn();dot();if(panelKind==='friends')render();
+ if(V.on)toast('음성 채팅을 켰어요. 🎤 버튼을 누르는 동안 친구에게 들려요')}
+// ---------------- 친구 창 ----------------
+function open(){if(NET.mode!=='ws'){G.needRender('친구 · 음성 채팅');return}if(!canRec()){showDialog('친구','친구와 음성 채팅은 로그인하면 쓸 수 있어요.',[{label:'알겠어요',main:true}]);return}
+ openPanel('friends','친구 · 음성 채팅','<div id="frBody"><p class="txt">불러오는 중…</p></div>',()=>render());loadList()}
+function render(){const el=$('frBody');if(!el)return;const online=[...NET.remotes.values()].map(r=>r.nick).filter(n=>n&&!V.fr.some(f=>f.n===n));
+ el.innerHTML=`<div class="vcbox"><div><b>음성 채팅</b><br><small>친구끼리만 들려요 · 🎤 버튼을 누르는 동안 말해요 (PC: V 키)</small></div><button class="pb ${V.on?'':'main'}" id="vcTog">${V.on?'끄기':'켜기'}</button></div>
+ ${V.rq.length?`<div class="sec">친구 신청 ${V.rq.length}개</div>`+V.rq.map(r=>`<div class="frrow"><span><b>${esc(r.n)}</b>님이 친구 신청을 했어요</span><span class="frbt"><button class="pb main" data-ok="${esc(r.n)}">수락</button><button class="pb" data-no="${esc(r.n)}">거절</button></span></div>`).join(''):''}
+ <div class="sec">내 친구 ${V.fr.length}/30</div>${V.fr.length?V.fr.map(f=>`<div class="frrow"><span><i class="frd ${f.on?'on':''}"></i><b>${esc(f.n)}</b> <small>${f.on?(f.v?'🎤 음성 켜짐':'접속 중'):'접속 안 함'}${talkingNow(f.n)?' · 말하는 중':''}</small></span>
+  <span class="frbt"><button class="pb" data-mu="${esc(f.n)}">${mute[f.n]?'🔇 음소거됨':'🔊 듣기'}</button><button class="pb" data-del="${esc(f.n)}">삭제</button></span></div>`).join(''):'<p class="txt" style="opacity:.75;font-size:12px">아직 친구가 없어요. 아래에서 닉네임으로 친구 신청을 해요!</p>'}
+ <div class="sec">친구 신청하기</div><div class="frrow"><input id="frTo" class="tin" maxlength="10" placeholder="친구 닉네임" style="flex:1;min-width:0"><button class="pb main" id="frGo">신청</button></div>
+ ${online.length?`<div class="rktabs">${online.slice(0,12).map(n=>`<button class="pb" data-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+ <p class="txt" style="font-size:11px;opacity:.7">서로 친구가 되어야 목소리가 들려요. 모르는 사람의 신청은 거절해요. 나쁜 말을 하면 삭제하거나 음소거해요.</p>`;
+ $('vcTog').onclick=()=>setOn(!V.on);
+ el.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>act('/api/friend/ok',{from:b.dataset.ok},`${b.dataset.ok}님과 친구가 되었어요!`));
+ el.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>act('/api/friend/no',{from:b.dataset.no},'거절했어요'));
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>showDialog('친구 삭제',`${b.dataset.del}님을 친구에서 뺄까요?`,[{label:'취소'},{label:'삭제',main:true,fn:()=>act('/api/friend/del',{nick:b.dataset.del},'친구에서 뺐어요')}]));
+ el.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{const n=b.dataset.mu;if(mute[n])delete mute[n];else mute[n]=1;saveMute();render()});
+ el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('frTo').value=b.dataset.pick});
+ $('frGo').onclick=()=>{const to=$('frTo').value.trim();if(to.length<2){toast('친구 닉네임을 써 주세요');return}act('/api/friend/req',{to},r=>r&&r.linked?`${to}님과 친구가 되었어요!`:`${to}님에게 친구 신청을 보냈어요`)}}
+// ---------------- 버튼 ----------------
+const pb=$('vcPTT');pb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{pb.setPointerCapture(e.pointerId)}catch(_){}startTalk()});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])pb.addEventListener(ev,()=>stopTalk());
+$('bFr').onclick=e=>{e.stopPropagation();try{closeMenu()}catch(_){}open()};
+addEventListener('keydown',e=>{if(e.repeat||e.key.toLowerCase()!=='v'||!V.on)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;startTalk()});
+addEventListener('keyup',e=>{if(e.key.toLowerCase()==='v')stopTalk()});
+addEventListener('pointerdown',()=>{if(V.ctx&&V.ctx.state==='suspended')V.ctx.resume().catch(()=>{})},{capture:true});
+addEventListener('blur',()=>stopTalk());document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTalk()});
+// 다시 들어오면 켜 둔 설정대로 (마이크는 처음 누를 때 허락받아요)
+setTimeout(()=>{if(G.settings&&G.settings.voice&&ok()){V.on=true;sendOn();dot()}},3000);
+return{open,setOn,startTalk,stopTalk,loadList,talking:talkingNow,get state(){return V},mulaw,UL,play}})();
+G.Voice=Voice;
 
 // =====================================================================
 //  설정 창 · 처음 온 사람 안내 · 서버 깨우는 중 안내 · Claude 아티팩트 버전 안내
@@ -6594,7 +6698,9 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17e',title:'모찌 벽 통과 속도 조정',items:[
+const UPD={v:'2026-12-17f',title:'친구 · 음성 채팅이 생겼어요!',items:[
+ ['친구','위쪽 「친구」 버튼에서 닉네임으로 친구 신청을 하고, 받은 신청은 수락하거나 거절해요. 친구는 30명까지예요.'],
+ ['음성 채팅','친구 창에서 음성 채팅을 켜면 왼쪽에 🎤 버튼이 생겨요. 누르는 동안만 친구에게 목소리가 들려요 (PC: V 키). 와이파이가 달라도 돼요! 친구끼리만 들리고, 친구마다 음소거할 수 있어요.'],
  ['벽 통과','구멍이 움직이는 벽이 없어졌어요. 벽 속도는 30% 빨라졌어요. 처음 6개 벽은 가운데로만 오고, 줄은 한 칸씩만 바뀌어요. 경쟁전에서도 하트가 항상 3개예요.'],
  ['빛기둥 크기','등장할 때 빛기둥이 캐릭터 크기에 맞춰 나와요. 모찌가 크면 빛기둥도 크고 굵게!'],
  ['무궁화 꽃이 피었습니다','서바이벌 옆 분홍 포탈! 술래가 외치는 동안만 달리기 버튼을 꾹, 돌아보면 손을 떼요. 움직이다 들키면 출발선으로! 술래는 빨리 외치기도, 멈칫하기도, 움찔 속이기도 해요.'],
