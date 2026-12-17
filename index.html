@@ -897,7 +897,6 @@ body:not(.x) .land-only{}
   <div id="hsSpec" class="glass specbar"><span id="hsSpecN">관전 중</span><button class="pb" id="hsSpecNext">다른 사람 ▶</button></div></div>
 <div id="liarg" class="g2box"><canvas id="lrCv"></canvas><button class="nb glass g2exit" id="lrExit">나가기</button>
   <div id="lrSide" class="glass"><div id="lrHints"></div><div id="lrLog"></div><div id="lrAct"></div><form id="lrForm" autocomplete="off"><input id="lrIn" maxlength="40" placeholder="채팅" enterkeyhint="send"><button class="pb main" type="submit">보내기</button></form></div></div>
-<div id="mugung" class="g2box"><canvas id="mgCv"></canvas><button class="nb glass g2exit" id="mgExit">나가기</button><button id="mgRun"><span>달리기</span></button></div>
 <div id="wallg" class="g2box"><canvas id="wlCv"></canvas><button class="nb glass g2exit" id="wlExit">나가기</button><button class="wlA" id="wlL">◀</button><button class="wlA" id="wlR">▶</button><div id="wlBtns"><button data-sh="tall"><i style="width:14px;height:30px"></i>길쭉</button><button data-sh="round" class="on"><i style="width:24px;height:22px"></i>동글</button><button data-sh="flat"><i style="width:36px;height:12px"></i>납작</button><button data-sh="tiny"><i style="width:12px;height:11px"></i>꼬마</button></div></div>
 <div id="duel" class="g2box"><canvas id="duCv"></canvas><button class="nb glass g2exit" id="duExit">나가기</button><button id="duPar"><span>막기</span></button><button id="duAtk"><span>공격</span></button></div>
 <div id="timestop"><canvas id="tsCv"></canvas><button class="nb glass" id="tsExit">나가기</button><button id="tsBtn"><span>시작</span></button></div>
@@ -941,7 +940,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="f93670e28edb";</script>
+<script>window.__build="026c284c4585";</script>
 <script>
 {
 'use strict';
@@ -1501,7 +1500,7 @@ const PLAZA={w:1672,h:941,img:'plaza.webp',
   ['ell',[731,632,9,16]],['ell',[942,632,9,16]]],
  portals:[{x:497,y:200,col:'#7cff6b',name:'모찌 원블록',label:'원블록',game:'oneblock'},{x:657,y:200,col:'#4f8dff',name:'모찌 술래잡기',label:'술래잡기',game:'tag'},{x:835,y:200,col:'#45e07a',name:'모찌 점프 타워',label:'점프 타워',game:'jump'},
   {x:1013,y:200,col:'#b06bff',name:'리듬 모찌',label:'리듬 모찌',game:'rhythm'},{x:1172,y:200,col:'#ffd23f',name:'모찌 카트',label:'모찌 카트',game:'race'},{x:1535,y:604,col:'#59c8ff',name:'특별 포탈 · 수정 동굴',go:'cave'},
-  {x:285,y:262,col:'#ff7fb0',name:'무궁화 꽃이 피었습니다',label:'무궁화',game:'mugung',built:1},{x:1388,y:262,col:'#ff6fc8',name:'물풍선 전쟁',label:'물풍선 전쟁',game:'balloon',built:1},{x:430,y:300,col:'#c8a24a',name:'모찌 서바이벌',label:'서바이벌',game:'bg',built:1},{x:1243,y:300,col:'#f2f2ff',name:'모찌 그림 맞히기',label:'그림 맞히기',game:'draw',built:1},{x:836,y:912,col:'#ffcf4a',name:'경쟁전',label:'경쟁전',game:'comp',built:1}],
+  {x:285,y:262,col:'#8f7fff',name:'모찌 벽 통과',label:'벽 통과',game:'wall',built:1},{x:1388,y:262,col:'#ff6fc8',name:'물풍선 전쟁',label:'물풍선 전쟁',game:'balloon',built:1},{x:430,y:300,col:'#c8a24a',name:'모찌 서바이벌',label:'서바이벌',game:'bg',built:1},{x:1243,y:300,col:'#f2f2ff',name:'모찌 그림 맞히기',label:'그림 맞히기',game:'draw',built:1},{x:836,y:912,col:'#ffcf4a',name:'경쟁전',label:'경쟁전',game:'comp',built:1}],
  plaques:[[497,103],[657,103],[835,103],[1013,103],[1172,103]],sign:[835,48],shop:{x:232,y:560},board:{x:1265,y:572},spawn:{x:835,y:720}};
 // 특별 포탈 너머: 수정 동굴 (배경 그림 1672×941)
 const CAVE={id:'cave',title:'수정 동굴',w:1672,h:941,img:'cave.webp',
@@ -1887,7 +1886,7 @@ async function wsSignup(){const {id,pw}=wsFields(),nick=$('tNick').value.replace
  await wsBusy(async()=>{try{const d=await api('/api/signup',{id,pw,nick},70000);$('tPw').value='';wsUse(d);toast('회원가입 완료! 반가워요, '+nick+'님');begin()}catch(e){toast(authMsg(e))}},'가입하는 중…')}
 // ---- 게임 기록 (명예의 전당 TOP 10) ----
 const fmtSec=t=>{t=Math.max(0,+t||0);return`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}.${Math.floor(t*10%10)}`};
-const RANK={jump:['점프 타워',-1,v=>fmtSec(v)],kart1:['카트 · 마을 서킷',-1,v=>fmtSec(v)],kart2:['카트 · 사막 협곡',-1,v=>fmtSec(v)],kart3:['카트 · 얼음 고개',-1,v=>fmtSec(v)],kart4:['카트 · 용암 성',-1,v=>fmtSec(v)],kart5:['카트 · 벚꽃 강변',-1,v=>fmtSec(v)],kart6:['카트 · 사탕 나라',-1,v=>fmtSec(v)],kart7:['카트 · 네온 시티',-1,v=>fmtSec(v)],kart8:['카트 · 해안 도로',-1,v=>fmtSec(v)],kart9:['카트 · 단풍 숲',-1,v=>fmtSec(v)],kart10:['카트 · 우주 정거장',-1,v=>fmtSec(v)],oneblock:['원블록 일수',1,v=>`${v}일`],bg:['서바이벌 · 한 판 최다 킬',1,v=>`${v}킬`],tag:['술래잡기',-1,v=>`술래 ${v}초`],rhythm:['리듬 모찌',1,v=>`${v}점`],balloon:['물풍선 전쟁',1,v=>`우승 ${v}번`],mugung:['무궁화 꽃이 피었습니다',1,v=>`우승 ${v}번`],wall:['모찌 벽 통과',1,v=>`${v}개 통과`],draw:['그림 맞히기',1,v=>`${v}점`],duel:['모찌 결투',1,v=>`${v}번 쓰러뜨림`]};
+const RANK={jump:['점프 타워',-1,v=>fmtSec(v)],kart1:['카트 · 마을 서킷',-1,v=>fmtSec(v)],kart2:['카트 · 사막 협곡',-1,v=>fmtSec(v)],kart3:['카트 · 얼음 고개',-1,v=>fmtSec(v)],kart4:['카트 · 용암 성',-1,v=>fmtSec(v)],kart5:['카트 · 벚꽃 강변',-1,v=>fmtSec(v)],kart6:['카트 · 사탕 나라',-1,v=>fmtSec(v)],kart7:['카트 · 네온 시티',-1,v=>fmtSec(v)],kart8:['카트 · 해안 도로',-1,v=>fmtSec(v)],kart9:['카트 · 단풍 숲',-1,v=>fmtSec(v)],kart10:['카트 · 우주 정거장',-1,v=>fmtSec(v)],oneblock:['원블록 일수',1,v=>`${v}일`],bg:['서바이벌 · 한 판 최다 킬',1,v=>`${v}킬`],tag:['술래잡기',-1,v=>`술래 ${v}초`],rhythm:['리듬 모찌',1,v=>`${v}점`],balloon:['물풍선 전쟁',1,v=>`우승 ${v}번`],wall:['모찌 벽 통과',1,v=>`${v}개 통과`],draw:['그림 맞히기',1,v=>`${v}점`],duel:['모찌 결투',1,v=>`${v}번 쓰러뜨림`]};
 const recKey=()=>'mochi_rec_'+((G.account&&G.account.id)||'');
 function recLocal(){try{return JSON.parse(localStorage.getItem(recKey())||'{}')||{}}catch(e){return{}}}
 function recPut(o){try{localStorage.setItem(recKey(),JSON.stringify(o))}catch(e){}}
@@ -1974,7 +1973,7 @@ $('tOut').onclick=()=>{if(NET.mode==='ws'){accSave(null);location.reload();retur
 $('tPw').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(NET.mode==='ws')startGame();else fbSignIn(false)}});
 
 // ---- 터치 감도: 전체 감도 + 게임마다 따로 ----
-const SENS_GAMES=[['plaza','모찌 광장'],['oneblock','모찌 원블록'],['bg','모찌 서바이벌'],['kart','모찌 카트'],['tag','술래잡기'],['jump','점프 타워'],['balloon','물풍선 전쟁'],['mugung','무궁화 꽃이 피었습니다'],['wall','모찌 벽 통과'],['curl','모찌 컬링']];
+const SENS_GAMES=[['plaza','모찌 광장'],['oneblock','모찌 원블록'],['bg','모찌 서바이벌'],['kart','모찌 카트'],['tag','술래잡기'],['jump','점프 타워'],['balloon','물풍선 전쟁'],['wall','모찌 벽 통과'],['curl','모찌 컬링']];
 G.sens=g=>{const o=G.settings.sensG||{};const v=o[g]!=null?o[g]:G.settings.sens;return clamp(+v||1,.3,3)};
 let sensBack=null;// 설정 창에서 왔으면 닫을 때 설정 창으로 돌아가요
 function openSens(only,back){sensBack=back||null;openPanel('sens','터치 감도','<div id="snb"></div>',()=>renderSens(only))}
@@ -4029,150 +4028,6 @@ $('duExit').onclick=()=>showDialog('모찌 결투 나가기','동굴로 돌아�
 return{start,stop,open:LB.open,get state(){return S},get running(){return running},WP}})();
 G.Duel=Duel;
 // =====================================================================
-//  분홍 포탈 · 무궁화 꽃이 피었습니다 — 술래가 뒤돌아 있을 때만 달려요!
-//  술래가 돌아봤을 때 움직이면 「들켰다!」 → 출발선으로 · 먼저 술래에게 닿으면 이겨요
-//  혼자면 컴퓨터 5명과 · 2~6명 방 · 술래 박자는 방 씨앗으로 모두 똑같아요
-// =====================================================================
-const Mugung=(()=>{
-const TRACK=1000,VMAX=150,DECEL=950,GRACE=.2,TLIM=60,STUN=1.1,PH='무궁화꽃이피었습니다';
-const COLS=['#fff4e2','#ffb3c4','#a9d4ff','#b8f0a6','#fff1cc','#efe3ff'],BOTN=['말랑이','쫀득이','몽글이','찰떡이','콩떡이'];
-let cv,cx,VW=0,VH=0,dpr=1,running=false,raf=0,last=0,S=null,R=null,resShown=false,keys={},hold=false,fromComp=false;
-const isComp=()=>!!(G.comp&&G.comp.is('mugung'));
-// ---------------- 술래 박자표 (씨앗이 같으면 모두 같아요) ----------------
-function schedule(sd,T){const r=seedRng(sd||1),L=[];let t=0,i=0;const hard=Math.min(1,(T||0)/6);
- while(t<TLIM+10){const c={t0:t,syl:[],tw:-1};let k=r(),d=[];
-  if(i===0)k=.1; // 첫 판은 천천히
-  if(k<.32-hard*.12)d=Array(10).fill(.27);                                   // 보통
-  else if(k<.52-hard*.1)d=Array(10).fill(.12+r()*.04);                       // 빠르게
-  else if(k<.74)d=[...Array(6).fill(.36),...Array(4).fill(.08)];            // 천천히 하다가 갑자기
-  else if(k<.9){d=Array(10).fill(.2);d[8]=.9+r()*.7}                          // 「피었습니」에서 멈췄다가 「다」!
-  else d=Array(10).fill(.2+r()*.16);
-  let a=t;for(const x of d){c.syl.push(a);a+=x}
-  if(r()<.35+hard*.25)c.tw=c.syl[2+Math.floor(r()*5)]+.05;                  // 움찔 (가짜로 돌아보는 척)
-  c.turn=a;c.look=a+.15;c.lookEnd=c.look+1.3+r()*1.3;c.end=c.lookEnd+.35;L.push(c);t=c.end;i++}
- return L}
-function phase(t){if(t<0)return{ph:'ready',k:-1};const L=S.sch;let c=L[L.length-1];for(const q of L)if(t<q.end){c=q;break}
- let k=-1;for(let i=0;i<10;i++)if(t>=c.syl[i])k=i;
- if(t<c.turn)return{ph:'chant',k,tw:c.tw>0&&t>=c.tw&&t<c.tw+.45,c};if(t<c.look)return{ph:'turn',k:9,c};if(t<c.lookEnd)return{ph:'look',k:9,c};return{ph:'back',k:9,c}}
-// ---------------- 사람 ----------------
-function mk(o){return{x:0,v:0,st:'run',stun:0,fin:0,c:0,walk:false,...o}}
-const judge=q=>q.me||q.bot;
-function move(q,want,dt,ph,t){if(q.st==='fin')return;if(q.st==='stun'){q.stun-=dt;q.v=0;if(q.stun<=0){q.st='run';q.x=0}return}
- const vm=VMAX*(q.bot?(bfx().spd||1):1);
- if(want&&t>=0)q.v+=(vm-q.v)*Math.min(1,dt*6.5);else q.v=Math.max(0,q.v-DECEL*dt);
- q.x+=q.v*dt;q.walk=q.v>8;
- if(q.x>=TRACK){q.x=TRACK;q.v=0;q.st='fin';q.fin=t;S.fx.push({k:'txt',x:q.x,lane:q.lane,s:'터치!',t:0});if(q.me)sfx(880,.25)}
- // 술래가 보는 중에 움직이면 들켜요
- if(ph.ph==='look'&&t-ph.c.look>GRACE-.15&&q.v>6&&q.st==='run'){q.st='stun';q.stun=STUN;q.c++;q.v=0;S.fx.push({k:'caught',x:q.x,lane:q.lane,t:0});if(q.me){S.shake=.35;G.vib&&G.vib([60,40,60]);sfx(160,.4)}}}
-const bfx=()=>isComp()?(G.comp.bf||{}):{};
-// ---------------- 컴퓨터: 술래 박자를 듣고 멈춰요 (가끔 늦게 멈춰요) ----------------
-function botWant(q,t,ph){if(q.st!=='run')return false;const b=bfx();q.ai=q.ai||{cyc:-1,late:0,tw:0};const a=q.ai;
- if(ph.ph!=='chant')return false;
- if(ph.c!==a.cur){a.cur=ph.c;const err=(isComp()?Math.max(.04,.24-G.comp.T*.025):.26)*(b.err||1);a.late=Math.random()<err?.18+Math.random()*.25:0;a.brave=.5+Math.random()*.7;a.react=.25+Math.random()*.25}
- if(ph.tw){a.tw=.4+Math.random()*.3}if(a.tw>0){a.tw-=1/60;return false}
- const k=ph.k,c=ph.c;if(k<0)return t>c.syl[0]+a.react;
- // 지금 박자로 남은 시간 예상
- const per=k>0?(c.syl[k]-c.syl[k-1]):.25,left=(9-k)*per;const need=.2/a.brave-a.late;
- return left>need&&k<9}
-// ---------------- 진행 ----------------
-const gt=()=>S.st?(Date.now()-S.st)/1000:S.t;
-function step(dt){if(!S.st)S.t+=dt;const t=gt(),ph=phase(t);S.ph=ph;S.shake=Math.max(0,(S.shake||0)-dt);
- for(const q of S.list){if(q.me)move(q,!S.over&&(hold||keys[' ']||keys.arrowright||keys.d||keys.w||keys.arrowup),dt,ph,t);
-  else if(q.bot)move(q,!S.over&&botWant(q,t,ph),dt,ph,t);
-  else if(q.tx!=null){q.x+=(q.tx-q.x)*Math.min(1,dt*10);q.walk=Math.abs(q.tx-q.x)>2}}
- if(ph.ph!==S.lastPh){if(ph.ph==='turn')sfx(330,.15);if(ph.ph==='chant'&&S.lastPh)sfx(520,.08);S.lastPh=ph.ph}
- if(ph.k!==S.lastK&&ph.ph==='chant'&&ph.k>=0){sfx(440+ph.k*40,.06);S.lastK=ph.k}
- for(const f of S.fx)f.t+=dt;S.fx=S.fx.filter(f=>f.t<1.2);
- if(!S.over&&t>=0&&(S.list.every(q=>q.st==='fin')||t>=TLIM||(S.me.st==='fin'&&!R.on&&S.list.filter(q=>q.st==='fin').length>=Math.min(3,S.list.length)))){S.over=true;S.endT=t;setTimeout(results,1400)}
- mpTick(dt)}
-// ---------------- 소리 ----------------
-let ac=null;function sfx(f,len){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.type='square';o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(.06,t);gn.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(gn);gn.connect(ac.destination);o.start(t);o.stop(t+len+.02)}catch(e){}}
-// ---------------- 그리기 ----------------
-function px(c,x,y,w,h){cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function txt(s,x,y,size,c,al){cx.textAlign=al||'center';cx.font=`700 ${size}px Galmuri11,system-ui,sans-serif`;cx.lineWidth=Math.max(3,size/5);cx.strokeStyle='#14162c';cx.strokeText(s,x,y);cx.fillStyle=c;cx.fillText(s,x,y)}
-function ell(x,y,rx,ry,c){cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,6.2832);cx.fill()}
-function flower(x,y,s,T){for(let i=0;i<5;i++){const a=i/5*6.2832+T*.3;ell(x+Math.cos(a)*5*s,y+Math.sin(a)*5*s,4*s,4*s,'#ff8fc0')}ell(x,y,2.6*s,2.6*s,'#c2185b');ell(x,y,1.2*s,1.2*s,'#ffe08a')}
-// 술래: 뒤돌면 등만 · 돌아보면 빨간 눈
-function tagger(x,y,ph,T){const look=ph.ph==='look'||ph.ph==='turn',tw=ph.tw;const s=2.4;
- ell(x,y+2,22*s*.5,6,'rgba(0,0,0,.25)');
- const jig=tw?Math.sin(T*60)*2:0;cx.save();cx.translate(x+jig,y);
- const g=cx.createRadialGradient(-6*s,-22*s,2,0,-15*s,17*s);g.addColorStop(0,'#fff8f0');g.addColorStop(.6,'#ffe9d6');g.addColorStop(1,'#d9b89c');cx.fillStyle=g;cx.beginPath();cx.ellipse(0,-15*s,15*s,13.5*s,0,0,6.2832);cx.fill();
- ell(-6*s,-2.5*s,5*s,3*s,'#d9b89c');ell(6*s,-2.5*s,5*s,3*s,'#d9b89c');
- if(look){const ex=-3.5*s;for(const d of [-1,1]){ell(ex+d*5*s,-16*s,2.8*s,3.4*s,'#24242c');ell(ex+d*5*s,-16.5*s,1.4*s,1.6*s,ph.ph==='look'?'#ff3a3a':'#ffaaaa')}
-  cx.strokeStyle='#3a2a30';cx.lineWidth=2;cx.beginPath();cx.moveTo(ex-4*s,-10*s);cx.lineTo(ex+3*s,-10*s);cx.stroke()}
- else{cx.strokeStyle='rgba(160,120,100,.6)';cx.lineWidth=2;cx.beginPath();cx.arc(0,-18*s,4*s,.3,2.8);cx.stroke()}
- flower(look?-8:6,-28*s,1.6,T);cx.restore()}
-function layout(){const n=S.list.length,top=Math.max(VH*.3,110),bot=VH-Math.min(150,VH*.26),lh=Math.min(70,(bot-top)/n),x0=60,x1=VW-170;return{n,top,lh,x0,x1,sx:(x1-x0)/TRACK}}
-function draw(){const t=gt(),ph=S.ph||phase(t),T=performance.now()/1000,Lo=layout();const sh=S.shake?(Math.random()-.5)*8*S.shake/.35:0;
- cx.setTransform(dpr,0,0,dpr,dpr*sh,0);cx.imageSmoothingEnabled=false;
- const look=ph.ph==='look'||ph.ph==='turn';
- const sky=cx.createLinearGradient(0,0,0,VH*.3);sky.addColorStop(0,look?'#ff9a8a':'#8fd3ff');sky.addColorStop(1,look?'#ffd0b8':'#d9f2ff');cx.fillStyle=sky;cx.fillRect(0,0,VW,VH*.3);
- px('#7ccf6a',0,VH*.3-6,VW,VH*.7+6);for(let i=0;i<60;i++)px('#6abf5a',(i*137)%VW,VH*.3+((i*71)%(VH*.7)),6,3);
- // 나무와 술래
- const tx=VW-100;px('#8b5a2b',tx+18,VH*.3-40,16,VH*.7);ell(tx+26,VH*.3-50,48,34,'#4caf50');ell(tx+6,VH*.3-36,30,22,'#5cc160');for(let i=0;i<7;i++)flower(tx-10+(i*23)%70,VH*.3-70+(i*17)%40,.9,T+i);
- // 줄
- for(let i=0;i<Lo.n;i++){const y=Lo.top+Lo.lh*(i+.5);px('rgba(160,110,60,.45)',Lo.x0-20,y-4,Lo.x1-Lo.x0+40,12)}
- px('#ffffff',Lo.x0-2,Lo.top,4,Lo.lh*Lo.n);px('#ff4a6a',Lo.x1-2,Lo.top,4,Lo.lh*Lo.n);txt('출발',Lo.x0,Lo.top-6,10,'#ffffff');txt('터치!',Lo.x1,Lo.top-6,10,'#ffe08a');
- tagger(VW-95,Lo.top+Lo.lh*Lo.n*.5+30,ph,T);
- if(ph.ph==='look'){cx.globalAlpha=.12+.06*Math.sin(T*12);cx.fillStyle='#ff2a2a';cx.beginPath();cx.moveTo(VW-90,Lo.top+Lo.lh*Lo.n*.5-30);cx.lineTo(Lo.x0-20,Lo.top-10);cx.lineTo(Lo.x0-20,Lo.top+Lo.lh*Lo.n+10);cx.fill();cx.globalAlpha=1}
- // 모찌
- const keep=ctx;ctx=cx;try{for(const q of S.list){const y=Lo.top+Lo.lh*(q.lane+.5)+14,x=Lo.x0+q.x*Lo.sx;
-   if(q.st==='stun'){cx.globalAlpha=.55+.45*Math.sin(T*20)}
-   drawMochi(x,y,{skin:q.me?P.skin:(q.sk||G.plSk(q.id)),ph:q.me?(P.look&&P.look.ph):G.plPh(q.id),acc:q.me?P.acc:null,body:q.body,look:q.me?(P.look||{}):{},dx:1,dy:0,t:T,walk:q.walk,scale:Math.max(.7,Math.min(1.15,Lo.lh/40))});
-   cx.globalAlpha=1;txt(q.name+(q.st==='fin'?` · ${S.list.filter(o=>o.st==='fin'&&o.fin<=q.fin).length}등`:''),x,y+12,9,q.me?'#ffe08a':'#ffffff');
-   if(q.st==='stun')txt('들켰다!',x,y-38,12,'#ff5a5a');if(q.me&&q.st==='run'&&ph.ph==='look'&&q.v>0)txt('!',x+14,y-36,14,'#ff5a5a')}}finally{ctx=keep}
- for(const f of S.fx){const y=Lo.top+Lo.lh*(f.lane+.5),x=Lo.x0+f.x*Lo.sx;cx.globalAlpha=Math.max(0,1-f.t/1.2);if(f.k==='txt')txt(f.s,x,y-40-f.t*20,12,'#7dff8a');cx.globalAlpha=1}
- hud(t,ph,T)}
-function hud(t,ph,T){const sat=window.__sat||0;
- // 「무궁화 꽃이 피었습니다」 글자 하나씩
- const w=Math.min(VW-40,440),x0=VW/2-w/2,y=24+sat;px('rgba(14,20,40,.78)',x0,y-4,w,46);
- const ch=[...PH],gap=(w-40)/11.2;for(let i=0;i<10;i++){const on=ph.k>=i,last=i===9;txt(ch[i],x0+20+gap*(i+.5+(i>=3?.6:0)+(i>=5?.6:0)),y+28,on?(last?24:20):18,on?(last?'#ff5a5a':'#ffe08a'):'rgba(255,255,255,.25)')}
- const st=ph.ph==='ready'?['준비…','#ffffff']:ph.ph==='chant'?(ph.tw?['움찔?!','#ffd23f']:['달려!','#7dff8a']):['멈춰!','#ff5a5a'];
- txt(st[0],VW/2,y+80,30,st[1]);
- txt(`${Math.max(0,Math.ceil(TLIM-Math.max(0,t)))}초`,VW-34,58+sat,13,'#ffffff');
- const me=S.me;const btn=$('mgRun');if(btn){btn.classList.toggle('on',!!(hold||keys[' ']));btn.classList.toggle('stop',ph.ph==='look'||ph.ph==='turn')}
- if(t<0){const n=Math.ceil(-t);G.VS&&G.VS.tick(S,-t,n,S.list);txt(n<=3?String(n):'준비',VW/2,VH*.5,60,'#ffe08a');txt('달리기 버튼을 꾹! 술래가 돌아보면 손을 떼요',VW/2,VH*.5+34,13,'#ffffff')}
- if(me.st==='fin'&&!S.over)txt('터치 성공! 다른 친구를 기다려요',VW/2,VH*.24,14,'#7dff8a');
- if(S.over)txt('끝!',VW/2,VH*.5,44,'#ffe08a');if(R&&R.on&&!R.host&&!S.st)txt('방장 기다리는 중…',VW/2,VH/2,16,'#ffffff')}
-// ---------------- 결과 ----------------
-function rank(){return[...S.list].sort((a,b)=>((b.st==='fin')-(a.st==='fin'))||(a.st==='fin'?a.fin-b.fin:b.x-a.x))}
-function results(){if(resShown||!running)return;resShown=true;const r=rank(),me=S.me,i=r.indexOf(me);
- if(isComp()){G.comp.report('mugung',{place:i+1,n:r.length,c:me.c,ft:me.st==='fin'?Math.round(me.fin*10)/10:0});return}
- if(i===0&&r.length>1&&G.recAdd)G.recAdd('mugung');if(G.earn)G.earn('mugung',i+1,r.length);
- const rows=r.map((q,k)=>`<div class="q"><b>${k+1}등</b> ${esc(q.name)}${q.me?' (나)':''}<span style="float:right">${q.st==='fin'?q.fin.toFixed(1)+'초 터치':Math.round(q.x/TRACK*100)+'% 갔어요'}${q.c?` · ${q.c}번 들킴`:''}</span></div>`).join('');
- openPanel('mgres','무궁화 꽃이 피었습니다',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${i===0?'1등! 술래 터치!':`${i+1}등`}</p><div class="rcres">${rows}</div>
- <div class="btns">${R.on?'':'<button class="pb main" id="mgAgain">다시 하기</button>'}<button class="pb${R.on?' main':''}" id="mgBack">광장으로</button></div>`,
- p=>{const a=p.querySelector('#mgAgain');if(a)a.onclick=()=>{closePanel();stop(true);start(null)};p.querySelector('#mgBack').onclick=()=>{closePanel();stop()}})}
-// ---------------- 온라인 ----------------
-function peer(p){const s=p.presence||{},a=s.mg;if(!a)return;let q=S.list.find(o=>o.id===p.peer);
- if(!q){const i=Math.max(0,S.mem.indexOf(p.peer));q=mk({id:p.peer,name:cleanNick(s.n)||'모찌',body:COLS[i%COLS.length],lane:i,remote:true});S.list.push(q)}
- q.name=cleanNick(s.n)||'모찌';q.tx=Math.max(0,Math.min(TRACK,+a.x||0));q.c=a.c|0;if(a.s==='f'&&q.st!=='fin'){q.st='fin';q.fin=+a.f||gt()}else if(a.s==='s'&&q.st!=='stun'){q.st='stun';S.fx.push({k:'caught',x:q.x,lane:q.lane,t:0})}else if(a.s==='r'&&q.st==='stun')q.st='run';
- if(!R.host&&p.peer===R.hostPeer&&a.st&&!S.st)S.st=+a.st}
-function mpTick(dt){if(!R||!R.on)return;S.sendT=(S.sendT||0)-dt;if(S.sendT>0)return;S.sendT=.1;const q=S.me;
- R.send({mg:{x:Math.round(q.x),s:q.st==='fin'?'f':q.st==='stun'?'s':'r',f:q.fin,c:q.c,st:R.host?S.st:0}})}
-// ---------------- 시작 · 끝 ----------------
-function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;try{const n=window.__mgSpeed||1;for(let i=0;i<n;i++)step(dt);draw()}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
-function start(mp){cv=$('mgCv');cx=cv.getContext('2d');resShown=false;fromComp=isComp();hold=false;keys={};
- const mem=mp?mp.mem:['me'],li=mp?Math.max(0,mem.indexOf(mp.me)):0;
- const me=mk({id:mp?mp.me:'me',name:G.settings.nick||'모찌',body:P.body||COLS[0],me:true,lane:li});
- S={list:[me],me,fx:[],t:-3.5,st:0,over:false,mem,sch:schedule(mp?mp.sd:(Math.random()*1e9)|0,fromComp?G.comp.T:0)};
- if(!mp)for(let i=0;i<5;i++)S.list.push(mk({id:'b'+i,name:BOTN[i],body:COLS[i+1],bot:true,lane:i+1}));
- R=mpRoom(mp,peer,id=>{S.list=S.list.filter(q=>q.id!==id||q.me)});if(mp&&mp.host)S.st=Date.now()+4000;
- $('app').classList.add('ing2','inmg');$('mugung').style.display='block';({VW,VH,d:dpr}=fitCanvas(cv));G.scene='mugung';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
-function stop(restart){R&&R.leave();running=false;cancelAnimationFrame(raf);hold=false;keys={};try{G.VS.hide()}catch(e){}if(restart)return;$('mugung').style.display='none';$('app').classList.remove('ing2','inmg');
- G.scene='plaza';if(G.mapId==='cave')goMap('plaza');const p=PLAZA.portals.find(q=>q.game===(fromComp?'comp':'mugung'))||PLAZA.spawn;G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}
-const LB=makeLobby({key:'mq',title:'무궁화 꽃이 피었습니다',solo:'혼자 (컴퓨터 5명)',desc:`<p class="txt">술래가 <b>「무궁화 꽃이 피었습니다」</b>를 외치는 동안만 달려요!<br>술래가 돌아봤을 때 움직이면 <b>들켰다!</b> → 출발선으로 돌아가요. 술래에게 먼저 닿으면 이겨요.<br><b>달리기</b> 버튼을 꾹 누르면 달리고, 손을 떼면 멈춰요 (PC: 스페이스·→). 바로 멈추지 못하니 조금 일찍 떼요!<br>술래는 빨리 외치기도 하고, 멈칫하거나, 움찔 속이기도 해요. 1분 안에 터치하지 못하면 많이 간 순서예요.</p>`,start});
-addEventListener('resize',()=>{if(running)setTimeout(()=>{({VW,VH,d:dpr}=fitCanvas(cv))},60)});
-const rb=$('mgRun');rb.addEventListener('pointerdown',e=>{e.preventDefault();hold=true;try{rb.setPointerCapture(e.pointerId)}catch(_){}});
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])rb.addEventListener(ev,()=>{hold=false});
-$('mgCv').addEventListener('pointerdown',e=>{if(e.clientX<(G.rot?innerHeight:innerWidth)*.6){hold=true}});addEventListener('pointerup',()=>{if(running)hold=false});
-addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();keys[k]=true;if(k===' '||k.startsWith('arrow'))e.preventDefault()});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-$('mgExit').onclick=()=>showDialog('무궁화 꽃이 피었습니다 나가기','광장으로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
-return{start,stop,open:LB.open,step,phase,schedule,get state(){return S},get running(){return running},set hold(v){hold=v},TRACK,TLIM}})();
-G.Mugung=Mugung;
-G.on('enterGame',id=>{if(id==='mugung')Mugung.open()});
-// =====================================================================
 //  동굴 포탈 · 모찌 벽 통과 — 다가오는 벽의 구멍 모양으로 모찌를 찌그러뜨려 통과해요!
 //  모양 4개(동글 · 납작 · 길쭉 · 꼬마) + 줄 3개 · 하트가 다 떨어지면 끝 · 점점 빨라져요
 //  혼자(끝없이 · 최고 기록) · 2~6명 방(같은 벽 · 오래 버틴 사람이 우승) · 경쟁전(1분 버티기)
@@ -4180,7 +4035,7 @@ G.on('enterGame',id=>{if(id==='mugung')Mugung.open()});
 const Wall=(()=>{
 const SH={round:{sx:1,sy:1,n:'동글'},flat:{sx:1.75,sy:.5,n:'납작'},tall:{sx:.58,sy:1.6,n:'길쭉'},tiny:{sx:.5,sy:.5,n:'꼬마'}},SK=Object.keys(SH);
 const CTLIM=60,COLS=['#fff4e2','#ffb3c4','#a9d4ff','#b8f0a6','#fff1cc','#efe3ff'];
-let cv,cx,VW=0,VH=0,dpr=1,running=false,raf=0,last=0,S=null,R=null,resShown=false,fromComp=false,sw=null;
+let cv,cx,VW=0,VH=0,dpr=1,running=false,raf=0,last=0,S=null,R=null,resShown=false,fromComp=false,sw=null,entry='cave';
 const isComp=()=>!!(G.comp&&G.comp.is('wall'));
 // ---------------- 벽 만들기 (씨앗이 같으면 모두 같은 벽) ----------------
 function gen(sd,spd){spd=(spd||1)*1.3; // 벽 속도 +30%
@@ -4255,10 +4110,10 @@ function results(){if(resShown||!running)return;resShown=true;
  if(isComp()){G.comp.report('wall',{ok:S.hearts>0?1:0,hp:Math.max(0,S.hearts),hits:S.hits,cl:S.close,sc:S.score});return}
  if(!R.on){const nb=S.score>(S.best||0);if(G.rec)G.rec('wall',S.score);if(nb)try{localStorage.setItem('mochi_wall_best',String(S.score))}catch(e){}if(G.earn)G.earn('wall',1,1,S.score);
   openPanel('wlres','모찌 벽 통과',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${S.score}개 통과!${nb&&S.score>0?' · 최고 기록!':''}</p><p class="txt" style="text-align:center">아슬아슬 통과 ${S.close}번 · 최고 기록 ${Math.max(S.best||0,S.score)}</p>
-  <div class="btns"><button class="pb main" id="wlAgain">다시 하기</button><button class="pb" id="wlBack">동굴로</button></div>`,p=>{p.querySelector('#wlAgain').onclick=()=>{closePanel();stop(true);start(null)};p.querySelector('#wlBack').onclick=()=>{closePanel();stop()}});return}
+  <div class="btns"><button class="pb main" id="wlAgain">다시 하기</button><button class="pb" id="wlBack">${entry==='cave'?'동굴로':'광장으로'}</button></div>`,p=>{p.querySelector('#wlAgain').onclick=()=>{closePanel();stop(true);start(null)};p.querySelector('#wlBack').onclick=()=>{closePanel();stop()}});return}
  const r=[...S.list].sort((a,b)=>(b.score-a.score)||((b.outT||999)-(a.outT||999))),i=r.indexOf(S.me);if(i===0&&G.recAdd)0;if(G.earn)G.earn('wall',i+1,r.length,S.score);
  openPanel('wlres','모찌 벽 통과',`<p class="txt" style="font-size:24px;text-align:center;color:#ffe08a;margin:4px 0">${i===0?'1등!':`${i+1}등`} · ${S.score}개 통과</p><div class="rcres">${r.map((q,k)=>`<div class="q"><b>${k+1}등</b> ${esc(q.name)}${q.me?' (나)':''}<span style="float:right">${q.score}개</span></div>`).join('')}</div>
- <div class="btns"><button class="pb main" id="wlBack">동굴로</button></div>`,p=>{p.querySelector('#wlBack').onclick=()=>{closePanel();stop()}})}
+ <div class="btns"><button class="pb main" id="wlBack">${entry==='cave'?'동굴로':'광장으로'}</button></div>`,p=>{p.querySelector('#wlBack').onclick=()=>{closePanel();stop()}})}
 // ---------------- 온라인 ----------------
 function peer(p){const s=p.presence||{},a=s.wl;if(!a)return;let q=S.list.find(o=>o.id===p.peer);
  if(!q){q={id:p.peer,name:'',score:0,alive:true,remote:true};S.list.push(q)}q.name=cleanNick(s.n)||'모찌';q.score=Math.max(0,a.s|0);if(a.a===0&&q.alive){q.alive=false;q.outT=gt()}
@@ -4273,7 +4128,7 @@ function start(mp){cv=$('wlCv');cx=cv.getContext('2d');resShown=false;fromComp=i
  R=mpRoom(mp,peer,id=>{S.list=S.list.filter(q=>q.id!==id||q.me)});if(mp&&mp.host)S.st=Date.now()+4000;setShape('round');
  $('app').classList.add('ing2','inwl');$('wallg').style.display='block';({VW,VH,d:dpr}=fitCanvas(cv));G.scene='wall';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
 function stop(restart){R&&R.leave();running=false;cancelAnimationFrame(raf);try{G.VS.hide()}catch(e){}if(restart)return;$('wallg').style.display='none';$('app').classList.remove('ing2','inwl');
- if(fromComp){G.scene='plaza';if(G.mapId==='cave')goMap('plaza');const p=PLAZA.portals.find(q=>q.game==='comp')||PLAZA.spawn;G.placeAt(p);P.dir={x:0,y:1};G.fade=1}else backToCave(4)}
+ if(fromComp||entry!=='cave'){G.scene='plaza';if(G.mapId==='cave')goMap('plaza');const p=PLAZA.portals.find(q=>q.game===(fromComp?'comp':'wall'))||PLAZA.spawn;G.placeAt(p);P.dir={x:0,y:1};G.fade=1;toast('광장으로 돌아왔어요')}else backToCave(4)}
 const LB=makeLobby({key:'wq',title:'모찌 벽 통과',solo:'혼자 하기 (최고 기록)',desc:`<p class="txt">벽이 다가와요! 벽에 뚫린 <b>구멍과 같은 모양</b>으로 모찌를 찌그러뜨리고, <b>같은 줄</b>로 옮겨서 통과해요.<br>모양: <b>동글 · 납작 · 길쭉 · 꼬마</b> 버튼 (PC: R · ↓ · ↑ · 스페이스) · 줄 옮기기: ◀ ▶ 버튼 (PC: ← →)<br>벽에 부딪치면 하트가 줄어요. 천천히 빨라져요. 구멍이 닿기 직전에 바꾸면 <b>아슬아슬!</b></p>`,start});
 addEventListener('resize',()=>{if(running)setTimeout(()=>{({VW,VH,d:dpr}=fitCanvas(cv))},60)});
 const KEYS={arrowleft:()=>setLane(-1),a:()=>setLane(-1),arrowright:()=>setLane(1),d:()=>setLane(1),arrowup:()=>setShape('tall'),w:()=>setShape('tall'),arrowdown:()=>setShape('flat'),s:()=>setShape('flat'),' ':()=>setShape('tiny'),r:()=>setShape('round'),e:()=>setShape('round'),q:()=>setShape('round'),'1':()=>setShape('round'),'2':()=>setShape('flat'),'3':()=>setShape('tall'),'4':()=>setShape('tiny')};
@@ -4283,20 +4138,20 @@ $('wlL').addEventListener('pointerdown',e=>{e.preventDefault();setLane(-1)});$('
 // 화면 밀기: 좌우는 줄, 위는 길쭉, 아래는 납작
 $('wlCv').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY}});$('wlCv').addEventListener('pointerup',e=>{if(!sw)return;let dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;if(G.rot){const k=dx;dx=dy;dy=-k}
  if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;if(Math.abs(dx)>Math.abs(dy))setLane(dx>0?1:-1);else setShape(dy<0?'tall':'flat')});
-$('wlExit').onclick=()=>showDialog('모찌 벽 통과 나가기',fromComp?'광장으로 돌아갈까요?':'동굴로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
-return{start,stop,open:LB.open,step,setShape,setLane,gen,get state(){return S},get running(){return running}}})();
+$('wlExit').onclick=()=>showDialog('모찌 벽 통과 나가기',fromComp||entry!=='cave'?'광장으로 돌아갈까요?':'동굴로 돌아갈까요?',[{label:'계속 하기'},{label:'나가기',main:true,fn:()=>stop()}]);
+return{set entry(v){entry=v},start,stop,open:LB.open,step,setShape,setLane,gen,get state(){return S},get running(){return running}}})();
 G.Wall=Wall;
-G.on('enterGame',id=>{if(id==='wall')Wall.open()});
+G.on('enterGame',id=>{if(id==='wall'){Wall.entry=G.mapId==='cave'?'cave':'plaza';Wall.open()}});
 // =====================================================================
-//  경쟁전: 7개 게임 중 (모찌 결투는 뺐어요) 서버가 고른 2개를 연달아 해서 랭크 포인트를 얻어요
+//  경쟁전: 6개 게임 중 (모찌 결투는 뺐어요) 서버가 고른 2개를 연달아 해서 랭크 포인트를 얻어요
 //  브론즈 → 실버 → 골드 → 다이아몬드 → 신화 → 전설 → 마스터 → 프로
 // =====================================================================
 const Comp=(()=>{
 const TN=['브론즈','실버','골드','다이아몬드','신화','전설','마스터','프로'],NEED=[100,300,500,2000,3000,4000,5000,0],GB=[17,30,36,67,84,80,84,90];
 const JLIM=[60,50,50,40,35,30,27,25],JBIG=[null,null,null,[30,'매우 많은'],[30,'매우 많은'],[26,'엄청나게 많은'],[26,'엄청나게 많은'],[23,'엄청나게 많은']];
 const LIVES=t=>t<=3?5:t===4?4:t<=6?3:2,HEARTS=t=>t>=5?2:3;
-const GN={tag:'술래잡기',jump:'점프 타워',kart:'모찌 카트',balloon:'물풍선 전쟁',mugung:'무궁화 꽃이 피었습니다',wall:'모찌 벽 통과',duel:'모찌 결투',rhythm:'리듬 모찌'};
-const GOBJ=g=>({tag:G.Tag,jump:G.Jump,kart:G.Kart,balloon:G.Balloon,mugung:G.Mugung,wall:G.Wall,duel:G.Duel,rhythm:G.Rhythm})[g];
+const GN={tag:'술래잡기',jump:'점프 타워',kart:'모찌 카트',balloon:'물풍선 전쟁',wall:'모찌 벽 통과',duel:'모찌 결투',rhythm:'리듬 모찌'};
+const GOBJ=g=>({tag:G.Tag,jump:G.Jump,kart:G.Kart,balloon:G.Balloon,wall:G.Wall,duel:G.Duel,rhythm:G.Rhythm})[g];
 // 봇 버프: 다이아몬드부터 점점 세지고(d: 다이아 1 → 프로 2), 승급전이면 더 세져요
 function buffOf(g,T,promo){const d=T>=3?1+(T-3)*.25:0,p=promo?1:0;
  if(g==='tag')return{spd:1+.08*d+.07*p};
@@ -4328,7 +4183,7 @@ function ruleOf(g,t){const hi=t>=3;
 // ---------------- 입장 화면 ----------------
 function openLobby(){const r=myRank(),login=typeof canRec==='function'&&canRec();
  openPanel('comp','경쟁전',`<div class="cpme">${badge(r.t,true)}<div style="flex:1"><b style="font-size:16px">${esc(G.settings.nick||'모찌')}</b><p class="txt cpsm" style="margin:2px 0">경쟁전 ${r.games||0}판 · ${r.w||0}승</p>${bar(r)}</div></div>
- <p class="txt">술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 무궁화 꽃이 피었습니다 · 모찌 벽 통과 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>잘하면 포인트를 얻어 랭크가 올라가요. 랭크가 높을수록 봇이 강해져요!<br><small style="color:#ffb3b3">진 게임은 포인트가 깎이고, 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요.</small></p>
+ <p class="txt">술래잡기 · 점프 타워 · 모찌 카트 · 물풍선 전쟁 · 모찌 벽 통과 · 리듬 모찌 중에서 <b>랜덤으로 2개</b>를 연달아 해요.<br>잘하면 포인트를 얻어 랭크가 올라가요. 랭크가 높을수록 봇이 강해져요!<br><small style="color:#ffb3b3">진 게임은 포인트가 깎이고, 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요.</small></p>
  <div class="btns" style="margin:8px 0"><button class="pb main big" id="cpGo"${login?'':' disabled'}>경쟁전 시작</button></div>${login?'':'<p class="txt cpsm" style="color:#ffb3c4">경쟁전은 로그인해야 할 수 있어요 (랭크가 계정에 저장돼요)</p>'}
  <div class="sec">지금 내 랭크(${TN[r.t]})의 규칙</div><div class="rcres">${Object.keys(GN).filter(g=>g!=='duel').map(g=>`<div class="q"><b>${GN[g]}</b><br><small>${ruleOf(g,r.t)}</small></div>`).join('')}</div>
  <div class="sec">랭크 올리기</div><div class="rcres">${TN.slice(0,7).map((n,i)=>`<div class="q">${badge(i)} → ${badge(i+1)}<span style="float:right">${NEED[i]} 포인트</span></div>`).join('')}</div>
@@ -4361,7 +4216,7 @@ function intro(){const t=C.T;openPanel('compgo',(C.promo?'승급전! · ':'경�
  <p class="txt cpsm">중간에 나가면 그 게임은 진 걸로 쳐요.</p><div class="btns"><button class="pb main" id="cpS">1번째 게임 시작 · ${GN[C.games[0]]}</button><button class="pb" id="cpQ">그만두기 (진 걸로 쳐요)</button></div>`,
  p=>{p.querySelector('#cpS').onclick=()=>launch(C.games[0]);p.querySelector('#cpQ').onclick=()=>{C.res=[{quit:1},{quit:1}];C.i=2;pendSave();finish()}})}
 function launch(g){C.bf=buffOf(g,C.T,C.promo);if(g==='rhythm'){rhythmOpt();return}closePanel();C.cur=g;C.done=false;C.lt=Date.now();
- try{if(g==='tag')G.Tag.start(4);else if(g==='jump')G.Jump.start(null);else if(g==='kart'){const n=(G.Kart.TRACKS||[0,1,2]).length||3;G.Kart.start(Math.floor(Math.random()*n),null)}else if(g==='balloon')G.Balloon.start(null);else if(g==='mugung')G.Mugung.start(null);else if(g==='wall')G.Wall.start(null);else if(g==='duel')G.Duel.start(null)}
+ try{if(g==='tag')G.Tag.start(4);else if(g==='jump')G.Jump.start(null);else if(g==='kart'){const n=(G.Kart.TRACKS||[0,1,2]).length||3;G.Kart.start(Math.floor(Math.random()*n),null)}else if(g==='balloon')G.Balloon.start(null);else if(g==='wall')G.Wall.start(null);else if(g==='duel')G.Duel.start(null)}
  catch(e){console.error(e);report(g,{quit:1});return}
  setTimeout(()=>{if(C.is(g))toast(`경쟁전 ${C.i+1}/2 · ${GN[g]} · ${ruleOf(g,C.T)}`)},700);watch()}
 function rhythmOpt(){let sp=1,full=false;const R=G.Rhythm;
@@ -6698,14 +6553,13 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-17f',title:'친구 · 음성 채팅이 생겼어요!',items:[
+const UPD={v:'2026-12-17g',title:'친구 · 음성 채팅이 생겼어요!',items:[
+ ['벽 통과가 광장에!','서바이벌 옆 포탈이 모찌 벽 통과로 바뀌었어요. 수정 동굴에서도 그대로 할 수 있어요. 무궁화 꽃이 피었습니다는 빠졌어요 (경쟁전에서도).'],
  ['친구','위쪽 「친구」 버튼에서 닉네임으로 친구 신청을 하고, 받은 신청은 수락하거나 거절해요. 친구는 30명까지예요.'],
  ['음성 채팅','친구 창에서 음성 채팅을 켜면 왼쪽에 🎤 버튼이 생겨요. 누르는 동안만 친구에게 목소리가 들려요 (PC: V 키). 와이파이가 달라도 돼요! 친구끼리만 들리고, 친구마다 음소거할 수 있어요.'],
  ['벽 통과','구멍이 움직이는 벽이 없어졌어요. 벽 속도는 30% 빨라졌어요. 처음 6개 벽은 가운데로만 오고, 줄은 한 칸씩만 바뀌어요. 경쟁전에서도 하트가 항상 3개예요.'],
  ['빛기둥 크기','등장할 때 빛기둥이 캐릭터 크기에 맞춰 나와요. 모찌가 크면 빛기둥도 크고 굵게!'],
- ['무궁화 꽃이 피었습니다','서바이벌 옆 분홍 포탈! 술래가 외치는 동안만 달리기 버튼을 꾹, 돌아보면 손을 떼요. 움직이다 들키면 출발선으로! 술래는 빨리 외치기도, 멈칫하기도, 움찔 속이기도 해요.'],
  ['모찌 벽 통과','수정 동굴 오른쪽 포탈! 다가오는 벽 구멍 모양대로 모찌를 동글 · 납작 · 길쭉 · 꼬마로 찌그러뜨려 통과해요. 최고 기록에 도전!'],
- ['경쟁전에 두 게임 추가','경쟁전에 무궁화 꽃이 피었습니다와 모찌 벽 통과가 들어갔어요. 이제 7개 게임 중 2개가 나와요.'],
  ['자동 새로고침','이제 새 버전이 나오면 "업데이트가 되었어요!" 하고 저절로 새로고침돼요. 게임 중이면 게임이 끝난 뒤에 해요.'],
  ['에픽 · 전설 3단계','에픽과 전설 스킨은 3단계 모습이 스킨마다 달라졌어요! 불사조 날개, 행성 고리, 무지개 후광, 황제의 망토… 도감에서 미리 볼 수 있어요.'],
  ['경쟁전 저장 고침','경쟁전 결과가 가끔 저장되지 않던 문제를 고쳤어요. 인터넷이 느려도 다시 저장하고, 앱이 꺼져도 이어서 하거나 결과를 다시 보낼 수 있어요.'],

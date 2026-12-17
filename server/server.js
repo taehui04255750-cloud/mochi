@@ -50,7 +50,7 @@ const FURN_REFUND = { fu_bed: 200, fu_table: 120, fu_chair: 60, fu_sofa: 250, fu
 const KART_IDS = ['basic', 'tteok', 'cotton', 'thunder', 'crystal', 'gold'];
 // 없앤 게임 (컬링·타임 스톱·성벽 방어): 기록은 남겨두고, 새 보상·퀘스트·통계에서는 빼요
 const GONE_GAMES = new Set(['curl', 'timestop', 'castle']);
-const EARN_GAMES = ['bg', 'tag', 'jump', 'rhythm', 'balloon', 'mugung', 'wall', 'draw', 'kart', 'duel', 'hide', 'liar'];
+const EARN_GAMES = ['bg', 'tag', 'jump', 'rhythm', 'balloon', 'wall', 'draw', 'kart', 'duel', 'hide', 'liar'];
 function reward(g, place, n, v) {
   if (g === 'castle') return Math.min(60, Math.max(0, (v | 0) * 3));
   if (g === 'rhythm') return v ? 30 : 20;
@@ -166,7 +166,7 @@ const lvBonusOf = L => 200 + (L / 5) * 100;
 function lvBonus(u, out) { const L = lvOf(u.xp || 0).lv; let r = u.lvR | 0, got = 0;
   for (let m = r + 5 - (r % 5); m <= L; m += 5) { const c = lvBonusOf(m); u.coins = Math.min(1e7, (u.coins || 0) + c); r = m; got++; inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `레벨 ${m} 달성 보상` }); if (out) out.push({ k: 'lvb', lv: m, c }); }
   if (got) { u.lvR = r; markDirty(); } }
-const PLAY_GAMES = ['comp', 'bg', 'race', 'tag', 'jump', 'balloon', 'mugung', 'wall', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock'], PLAY_RL = new Map();
+const PLAY_GAMES = ['comp', 'bg', 'race', 'tag', 'jump', 'balloon', 'wall', 'duel', 'hide', 'liar', 'draw', 'rhythm', 'oneblock'], PLAY_RL = new Map();
 const PNAME = { comp: '경쟁전', bg: '모찌 서바이벌', race: '모찌 카트', tag: '술래잡기', jump: '점프 타워', curl: '모찌 컬링', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', timestop: '타임 스톱', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어', draw: '그림 맞히기', rhythm: '리듬 게임', oneblock: '원블록', castle: '성벽 방어' };
 const GNAME = { kart: '모찌 카트', jump: '점프 타워', timestop: '타임 스톱', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', curl: '모찌 컬링', rhythm: '리듬 게임', castle: '성벽 방어', tag: '술래잡기', draw: '그림 맞히기', duel: '모찌 결투', hide: '모찌 숨바꼭질', liar: '모찌 라이어' };
 const QPOOL = [
@@ -216,7 +216,7 @@ const ACH = [
 // need: 다음 랭크까지 포인트 · G: 한 게임을 잘 해냈을 때 기본 포인트 · L: 졌을 때 깎이는 비율
 const TIERS = [{ n: '브론즈', need: 100, G: 17, L: .5 }, { n: '실버', need: 300, G: 30, L: .7 }, { n: '골드', need: 500, G: 36, L: 1 }, { n: '다이아몬드', need: 2000, G: 67, L: 1 },
   { n: '신화', need: 3000, G: 84, L: 1 }, { n: '전설', need: 4000, G: 80, L: 1 }, { n: '마스터', need: 5000, G: 84, L: 1 }, { n: '프로', need: 0, G: 90, L: 1 }];
-const COMP_GAMES = ['tag', 'jump', 'kart', 'balloon', 'mugung', 'wall', 'rhythm'], COMP_NAME = { tag: '술래잡기', jump: '점프 타워', kart: '모찌 카트', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', duel: '모찌 결투', rhythm: '리듬 모찌' };
+const COMP_GAMES = ['tag', 'jump', 'kart', 'balloon', 'wall', 'rhythm'], COMP_NAME = { tag: '술래잡기', jump: '점프 타워', kart: '모찌 카트', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', duel: '모찌 결투', rhythm: '리듬 모찌' };
 const JUMP_LIM = [60, 50, 50, 40, 35, 30, 27, 25];
 const rankOf = u => { const r = u.rank || (u.rank = { t: 0, p: 0, w: 0, n: 0, best: 0 }); return r; };
 // 한 게임 결과 → 포인트 ([포인트, 설명])
