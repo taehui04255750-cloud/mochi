@@ -19,7 +19,7 @@ const MAX_ROOM = 40;            // 방 하나 최대 인원
 // 환경 변수 GH_TOKEN(+GH_REPO)을 넣으면 GitHub 저장소의 data 브랜치에 암호화해서 함께 보관해요.
 const DATA_FILE = path.join(__dirname, 'data.json');
 let DB = { users: {}, rec: {}, worlds: {} };
-try { const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (d && d.users) DB = { users: d.users, rec: d.rec || {}, worlds: d.worlds || {}, stats: d.stats || {} }; } catch (e) {}
+try { const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (d && d.users) DB = { users: d.users, rec: d.rec || {}, worlds: d.worlds || {}, stats: d.stats || {}, sys: d.sys || {} }; } catch (e) {}
 DB.stats = DB.stats || {};
 let dbDirty = false, ghDirty = false;
 const markDirty = () => { dbDirty = true; ghDirty = true; };
@@ -216,10 +216,22 @@ const ACH = [
 // ---------------- 경쟁전 · 랭크 ----------------
 // need: 다음 랭크까지 포인트 · G: 한 게임을 잘 해냈을 때 기본 포인트 · L: 졌을 때 깎이는 비율
 const TIERS = [{ n: '브론즈', need: 100, G: 17, L: .5 }, { n: '실버', need: 300, G: 30, L: .7 }, { n: '골드', need: 500, G: 36, L: 1 }, { n: '다이아몬드', need: 2000, G: 67, L: 1 },
-  { n: '신화', need: 3000, G: 84, L: 1 }, { n: '전설', need: 4000, G: 80, L: 2 }, { n: '마스터', need: 5000, G: 84, L: 2.4 }, { n: '프로', need: 0, G: 90, L: 2.8 }]; // 전설부터 지면 많이 깎여요
+  { n: '신화', need: 3000, G: 84, L: 1 }, { n: '전설', need: 4000, G: 80, L: 2.5 }, { n: '마스터', need: 5000, G: 84, L: 3 }, { n: '프로', need: 0, G: 90, L: 3.5 }]; // 전설부터 지면 많이 깎여요 (깎이는 게 받는 것보다 커요)
 const COMP_GAMES = ['tag', 'jump', 'kart', 'balloon', 'wall', 'rhythm'], COMP_NAME = { tag: '술래잡기', jump: '점프 타워', kart: '모찌 카트', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', duel: '모찌 결투', rhythm: '리듬 모찌' };
 const JUMP_LIM = [60, 50, 50, 40, 35, 30, 27, 25];
-const rankOf = u => { const r = u.rank || (u.rank = { t: 0, p: 0, w: 0, n: 0, best: 0 }); return r; };
+// 경쟁전 시즌 = 시즌 패스와 같아요. 시즌이 바뀌면 랭크가 처음(브론즈 0)부터 시작해요
+const rankOf = u => { const s = seasonNo(); let r = u.rank || (u.rank = { t: 0, p: 0, w: 0, n: 0, best: 0, s });
+  if (r.s == null) r.s = s; if (r.s !== s) { compSeasonTick(); r = u.rank = { t: 0, p: 0, w: 0, n: 0, best: r.best || 0, s, last: { s: r.s, t: r.t, p: r.p, pt7: r.pt7 || 0 } }; markDirty(); } return r; };
+// ---- 히든 퀘스트: 왕좌를 지켜라 / 왕좌를 탈환해라 (프로에서 포인트가 제일 높은 사람이 왕좌) ----
+function throneOf(id, u) { const r = rankOf(u); if (r.t !== 7) return null; const top = seasonTop(r.s), tu = top && DB.users[top]; return { role: top === id ? 'keep' : 'take', top: tu ? tu.nick : '', topP: tu ? tu.rank.p : 0, my: r.p, end: SEASON_E + r.s * SEASON_LEN, s: r.s }; }
+// 시즌이 끝나면: 그 시즌 왕좌의 주인에게 「N번째 정점에 선 자」 칭호 (서버가 다시 켜져도 계정 기록으로 다시 계산해요)
+function seasonTop(s) { let best = null, bp = -1, bt = Infinity; for (const [id, u] of Object.entries(DB.users)) { const r = u.rank; if (!r) continue; const x = r.s === s ? r : r.last && r.last.s === s ? r.last : null; if (!x || x.t !== 7) continue; const at = x.pt7 || 0; if (x.p > bp || (x.p === bp && at < bt)) { best = id; bp = x.p; bt = at; } } return best; }
+function compSeasonTick() { if (GH.token && !GH.ready) return; const s = seasonNo(); DB.sys = DB.sys || {}; DB.sys.apexDone = DB.sys.apexDone || {};
+  for (let prev = Math.max(1, s - 2); prev < s; prev++) { if (DB.sys.apexDone[prev]) continue; const k = 'apex' + prev;
+    if (Object.values(DB.users).some(u => (u.ptt || []).includes(k))) { DB.sys.apexDone[prev] = 1; continue; }
+    const top = seasonTop(prev); DB.sys.apexDone[prev] = 1;
+    if (top) { const u = DB.users[top]; u.ptt = u.ptt || []; u.ptt.push(k); inbox(u, { f: '모찌 광장', k: 'msg', m: `왕좌를 끝까지 지켰어요! 칭호 「${ptName(k)}」을(를) 받았어요` }); }
+    markDirty(); } }
 // 한 게임 결과 → 포인트 ([포인트, 설명])
 function compScore(T, g, r) {
   const { G, L } = TIERS[T], hi = T >= 3, pl = r.place | 0, R = Math.round, lose = f => -R(G * f * L);
@@ -259,8 +271,9 @@ function compScore(T, g, r) {
   return [0, ''];
 }
 const compLoss = T => -Math.round(TIERS[T].G * .4 * TIERS[T].L);
+setInterval(() => { try { compSeasonTick(); } catch (e) {} }, 60000);
 // 포인트를 더하고 승급해요 (떨어지지는 않아요 · 0 아래로는 안 내려가요)
-function compApply(r, total) { r.p = Math.max(0, r.p + total); while (r.t < 7 && r.p >= TIERS[r.t].need) { r.p -= TIERS[r.t].need; r.t++; } }
+function compApply(r, total) { r.p = Math.max(0, r.p + total); while (r.t < 7 && r.p >= TIERS[r.t].need) { r.p -= TIERS[r.t].need; r.t++; if (r.t === 7) r.pt7 = Date.now(); } }
 const rankPub = u => { const r = rankOf(u); return { t: r.t, p: r.p, need: TIERS[r.t].need, n: TIERS[r.t].n, w: r.w, games: r.n, best: r.best }; };
 
 // ---------------- 스킨 등급 · 진화 · 도전 스킨 · 별가루 · 시즌 패스 ----------------
@@ -288,6 +301,8 @@ const SEASON_E = Date.UTC(2026, 11, 15, 15), SEASON_LEN = 21 * 864e5, PASS_XP = 
 const seasonNo = () => Math.max(1, Math.floor((Date.now() - SEASON_E) / SEASON_LEN) + 1);
 const SEASON_NAME = { 1: '눈꽃 시즌' };
 const PT = { ps1: '눈꽃 여행자', ps1p: '오로라의 주인' };
+const ordKo = n => ['', '첫번째', '두번째', '세번째', '네번째', '다섯번째', '여섯번째', '일곱번째', '여덟번째', '아홉번째', '열번째'][n] || `${n}번째`;
+const ptName = k => PT[k] || (/^apex\d+$/.test(k) ? `${ordKo(+k.slice(4))} 정점에 선 자` : '');
 // 도감 칭호: 등급별로 모두 모으면 자동으로 생겨요
 const COL = [{ id: 'col0', t: '과일 수집가', tier: 0 }, { id: 'col1', t: '레어 헌터', tier: 1 }, { id: 'col2', t: '에픽 컬렉터', tier: 2 }, { id: 'col3', t: '전설의 수집가', tier: 3 }, { id: 'colA', t: '모찌 도감 완성', tier: -1 }];
 const BOOK = () => Object.keys(SK_TIER).filter(k => k !== 'sk_king');
@@ -312,7 +327,7 @@ function giveRw(u, o, out) { u.own = u.own || ['basic'];
   if (o.sd) { sdAdd(u, o.sd, false); out.push({ k: 'sd', v: o.sd }); }
   if (o.ex) { const s = u.eq && u.eq.s; if (s && /^sk_/.test(s) && s !== 'sk_photo') { skxAdd(u, o.ex); out.push({ k: 'ex', v: o.ex, sk: s }); } else { sdAdd(u, Math.round(o.ex / 20), false); out.push({ k: 'sd', v: Math.round(o.ex / 20), why: '장착한 스킨이 없어서 별가루로 바꿨어요' }); } }
   for (const key of ['sk', 'tr']) if (o[key]) { const it = o[key]; if (u.own.includes(it)) { const v = key === 'sk' ? DUP_SD[SK_TIER[it] | 0] : 10; sdAdd(u, v, false); out.push({ k: 'sd', v, why: '이미 가지고 있어서 별가루로 바꿨어요' }); } else { u.own.push(it); out.push({ k: key, v: it }); } }
-  if (o.tt) { u.ptt = u.ptt || []; if (!u.ptt.includes(o.tt)) u.ptt.push(o.tt); out.push({ k: 'tt', v: o.tt, n: PT[o.tt] }); }
+  if (o.tt) { u.ptt = u.ptt || []; if (!u.ptt.includes(o.tt)) u.ptt.push(o.tt); out.push({ k: 'tt', v: o.tt, n: ptName(o.tt) }); }
   markDirty(); }
 // 스킨 환불 (한 번만): 상점에서 산 스킨을 모두 코인으로 돌려줘요. 사진 모찌는 그대로
 function skinRefund(id, u) { if (!u || u.skRef) return; u.skRef = 1; if (isAdmin(id)) { markDirty(); return; } let c = 0, n = 0; u.own = u.own || ['basic'];
@@ -321,21 +336,23 @@ function skinRefund(id, u) { if (!u || u.skRef) return; u.skRef = 1; if (isAdmin
   if (c > 0) { u.coins = Math.min(1e7, (u.coins || 0) + c); inbox(u, { f: '모찌 광장', k: 'coins', v: c, m: `스킨이 희귀 아이템으로 바뀌어서 산 스킨 ${n}개 값을 돌려드려요` }); }
   markDirty(); }
 // 경쟁전 결과 계산 · 저장 (end와, 끝내지 않은 경쟁전 정리에 같이 써요)
-function compSettle(x, cm, rs) { const quick = Date.now() - cm.t0 < 25000;
+function compSettle(x, cm, rs, id) { const quick = Date.now() - cm.t0 < 25000;
   const r = rankOf(x), T = cm.T, lines = cm.games.map((g, i) => { const o = rs[i] && typeof rs[i] === 'object' ? rs[i] : { quit: 1 }; let [pts, why] = compScore(T, g, o); if (quick && pts > 0) { pts = 0; why = '너무 빨리 끝났어요'; } return { g, n: COMP_NAME[g], pts, why }; });
   let total = lines.reduce((a, l) => a + l.pts, 0); const win = total > 0, t0 = r.t;
   // 경쟁전에서 지면(두 게임 합계가 0 이하) 패배 점수가 더 깎여요
   if (!win) { const lp = compLoss(T); lines.push({ g: 'lose', n: '경쟁전 패배', pts: lp, why: '두 게임 합계가 0 이하' }); total += lp; }
+  // 왕좌를 탈환해라: 프로인데 1등이 아니면 오르는 포인트가 50% 줄어요
+  const th = throneOf(id, x); if (th && th.role === 'take' && total > 0) { const cut = Math.floor(total / 2); lines.push({ g: 'throne', n: '👑 왕좌를 탈환해라', pts: -cut, why: '오르는 포인트 50% 감소' }); total -= cut; }
   r.n++; if (win) r.w++;
   compApply(r, total);
-  r.best = Math.max(r.best || 0, r.t); const coins = win ? 60 : 20; x.coins = Math.min(1e7, (x.coins || 0) + coins); const ev = []; addXp(x, win ? 40 : 15, ev); skxAdd(x, win ? 40 : 15); const sd = win ? sdAdd(x, 3, true) : 0; chalCheck(x, ev); checkAch(x, ev); markDirty();
+  r.best = Math.max(r.best || 0, r.t); const coins = win ? 60 : 20; x.coins = Math.min(1e7, (x.coins || 0) + coins); const ev = []; addXp(x, win ? 40 : 15, ev); skxAdd(x, win ? 40 : 15); const sd = 0; // 경쟁전 승리 별가루는 없어요 chalCheck(x, ev); checkAch(x, ev); markDirty();
   return { lines, total, win, up: r.t > t0, coins, sd, ev }; }
 function checkAch(u, out) { u.ach = u.ach || []; for (const a of ACH) if (!u.ach.includes(a.id) && a.f(u)) { u.ach.push(a.id); u.coins = Math.min(1e7, (u.coins || 0) + a.c); if (out) out.push({ k: 'ach', t: a.t, c: a.c }); } }
 function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }]).slice(-20); }
-function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })).concat((u.ptt || []).filter(k => PT[k]).map(k => ({ id: k, t: PT[k] }))).concat(COL.filter(c => colDone(u, c)).map(c => ({ id: c.id, t: c.t }))); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
-function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'admin') return isAdmin(id) ? '관리자' : ''; if (PT[t]) return (u.ptt || []).includes(t) ? PT[t] : ''; { const c = COL.find(x => x.id === t); if (c) return colDone(u, c) ? c.t : ''; } const a = ACH.find(x => x.id === t); return a && (u.ach || []).includes(t) ? a.t : ''; }
+function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })).concat((u.ptt || []).filter(k => ptName(k)).map(k => ({ id: k, t: ptName(k) }))).concat(COL.filter(c => colDone(u, c)).map(c => ({ id: c.id, t: c.t }))); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
+function titleText(id, u) { const t = u.title; if (!t) return ''; if (t === 'admin') return isAdmin(id) ? '관리자' : ''; if (ptName(t)) return (u.ptt || []).includes(t) ? ptName(t) : ''; { const c = COL.find(x => x.id === t); if (c) return colDone(u, c) ? c.t : ''; } const a = ACH.find(x => x.id === t); return a && (u.ach || []).includes(t) ? a.t : ''; }
 function profile(id, u, take) { if (isAdmin(id) && u.title === undefined) { u.title = 'admin'; markDirty(); } const L = lvOf(u.xp || 0), q = quests(id, u);
-  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, pwTemp: u.pwTemp ? 1 : 0, rank: rankPub(u), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
+  const out = { lv: L.lv, cur: L.cur, need: L.need, xp: u.xp || 0, admin: isAdmin(id), tut: u.tut ? 1 : 0, pwTemp: u.pwTemp ? 1 : 0, rank: rankPub(u), throne: throneOf(id, u), title: u.title || '', tt: titleText(id, u), titles: titles(id, u),
     quests: q.i.map((qi, k) => ({ t: QPOOL[qi].t, n: QPOOL[qi].n, p: q.p[k], c: QPOOL[qi].c, done: !!q.c[k] })), qall: !!q.all,
     ach: ACH.filter(a => !a.gone || (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t, d: a.d, c: a.c, done: (u.ach || []).includes(a.id) })), st: ST(u), wallet: wallet(u) };
   if (take) { out.inbox = u.inbox || []; if (u.inbox && u.inbox.length) { u.inbox = []; markDirty(); } }
@@ -416,7 +433,7 @@ function auth(d) { const id = normId(d.id), u = DB.users[id]; if (u && eqHex(Str
 function api(req, res, p, u) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (req.method === 'GET') {
-    if (p === '/api/comp/top') { const L = Object.values(DB.users).filter(v => v.rank && v.rank.n > 0).map(v => ({ nick: v.nick, t: v.rank.t, p: v.rank.p, n: TIERS[v.rank.t].n })).sort((a, b) => b.t - a.t || b.p - a.p).slice(0, 10); json(res, 200, L); return; }
+    if (p === '/api/comp/top') { const cs = seasonNo(), L = Object.values(DB.users).filter(v => v.rank && v.rank.n > 0 && (v.rank.s == null || v.rank.s === cs)).map(v => ({ nick: v.nick, t: v.rank.t, p: v.rank.p, n: TIERS[v.rank.t].n })).sort((a, b) => b.t - a.t || b.p - a.p).slice(0, 10); json(res, 200, L); return; }
     if (p === '/api/photo') { const k = String(u.searchParams.get('k') || ''); const v = /^[0-9a-f]{10}$/.test(k) && Object.values(DB.users).find(v => v.photo && v.photo.k === k); if (!v) { json(res, 404, { error: 'none' }); return; } json(res, 200, { img: v.photo.img }); return; }
     if (p === '/api/rank') {
       const g = u.searchParams.get('g');
@@ -494,7 +511,7 @@ function api(req, res, p, u) {
       qAdd(id, x, 'play', 1); qAdd(id, x, 'g:' + g, 1); qAdd(id, x, 'coin', add); if (multi && place === 1) qAdd(id, x, 'win', 1); if (multi && place <= 3) qAdd(id, x, 'top3', 1);
       const xp = 15 + (multi ? (place === 1 ? 20 : place <= 3 ? 10 : 3) : 5); addXp(x, xp, ev); skxAdd(x, xp);
       const cb = g === 'jump' ? Math.max(0, Math.min(300, d.cb | 0)) : 0; if (cb > (x.cbMax | 0)) x.cbMax = cb;
-      const wsd = g === 'wall' ? Math.floor(Math.max(0, Math.min(d.wp | 0, (d.v | 0) * 100 + 300)) / 20) : 0; // 벽 통과: 20점마다 별가루 1개
+      const wsd = g === 'wall' ? Math.floor(Math.max(0, Math.min(d.wp | 0, (d.v | 0) * 100 + 300)) / 1000) : 0; // 벽 통과: 1000점마다 별가루 1개
       const sd = sdAdd(x, (multi ? (place === 1 ? 2 : place <= 3 ? 1 : 0) : 0) + Math.min(4, Math.floor(cb / 10)) + wsd, true); chalCheck(x, ev); checkAch(x, ev); markDirty();
       json(res, 200, { add, xp, dbl, sd, ev, wallet: wallet(x) }); return;
     }
@@ -533,7 +550,7 @@ function api(req, res, p, u) {
       // 버튼을 두 번 눌러도 경쟁전이 두 개 생기지 않게: 5초 안에 다시 오면 같은 경쟁전을 돌려줘요
       if (x.cm && Date.now() - x.cm.t0 < 5000) { json(res, 200, { mid: x.cm.mid, games: x.cm.games, T: x.cm.T, promo: x.cm.promo, rank: rankPub(x), lim: JUMP_LIM[x.cm.T] }); return; }
       // 끝내지 않은 경쟁전이 남아 있으면, 가지고 있던 결과로 마무리해요 (못 한 게임은 진 걸로)
-      let prev = null; if (x.cm) { const pr = d.prev && d.prev.mid === x.cm.mid && Array.isArray(d.prev.res) ? d.prev.res : []; prev = compSettle(x, x.cm, pr); x.cmLast = { mid: x.cm.mid, out: prev }; x.cm = null; }
+      let prev = null; if (x.cm) { const pr = d.prev && d.prev.mid === x.cm.mid && Array.isArray(d.prev.res) ? d.prev.res : []; prev = compSettle(x, x.cm, pr, id); x.cmLast = { mid: x.cm.mid, out: prev }; x.cm = null; }
       const r2 = rankOf(x), pool = [...COMP_GAMES], games = [];
       for (let i = 0; i < 2; i++) games.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
       // 승급전: 이번 판 두 게임을 다 잘하면 바로 다음 랭크로 올라가는 판 (봇이 매우 강해져요)
@@ -544,7 +561,7 @@ function api(req, res, p, u) {
       // 같은 결과를 다시 보내도 (응답이 끊겼을 때) 한 번만 저장하고 같은 결과를 돌려줘요
       if (x.cmLast && x.cmLast.mid === mid) { json(res, 200, { ...x.cmLast.out, again: 1, rank: rankPub(x), wallet: wallet(x) }); return; }
       const cm = x.cm; if (!cm || cm.mid !== mid) { json(res, 400, { error: 'match' }); return; }
-      const out = compSettle(x, cm, Array.isArray(d.res) ? d.res : []); x.cmLast = { mid, out }; x.cm = null; markDirty();
+      const out = compSettle(x, cm, Array.isArray(d.res) ? d.res : [], id); x.cmLast = { mid, out }; x.cm = null; markDirty();
       json(res, 200, { ...out, rank: rankPub(x), wallet: wallet(x) }); return; }
     if (p === '/api/photo/set') { const img = String(d.img || ''); if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 60000) { json(res, 400, { error: 'img' }); return; }
       const free = !x.photo; // 처음 만드는 사진은 무료
