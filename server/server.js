@@ -216,7 +216,7 @@ const ACH = [
 // ---------------- 경쟁전 · 랭크 ----------------
 // need: 다음 랭크까지 포인트 · G: 한 게임을 잘 해냈을 때 기본 포인트 · L: 졌을 때 깎이는 비율
 const TIERS = [{ n: '브론즈', need: 100, G: 17, L: .5 }, { n: '실버', need: 300, G: 30, L: .7 }, { n: '골드', need: 500, G: 36, L: 1 }, { n: '다이아몬드', need: 2000, G: 67, L: 1 },
-  { n: '신화', need: 3000, G: 84, L: 1 }, { n: '전설', need: 4000, G: 80, L: 1 }, { n: '마스터', need: 5000, G: 84, L: 1 }, { n: '프로', need: 0, G: 90, L: 1 }];
+  { n: '신화', need: 3000, G: 84, L: 1 }, { n: '전설', need: 4000, G: 80, L: 2 }, { n: '마스터', need: 5000, G: 84, L: 2.4 }, { n: '프로', need: 0, G: 90, L: 2.8 }]; // 전설부터 지면 많이 깎여요
 const COMP_GAMES = ['tag', 'jump', 'kart', 'balloon', 'wall', 'rhythm'], COMP_NAME = { tag: '술래잡기', jump: '점프 타워', kart: '모찌 카트', balloon: '물풍선 전쟁', mugung: '무궁화 꽃이 피었습니다', wall: '모찌 벽 통과', duel: '모찌 결투', rhythm: '리듬 모찌' };
 const JUMP_LIM = [60, 50, 50, 40, 35, 30, 27, 25];
 const rankOf = u => { const r = u.rank || (u.rank = { t: 0, p: 0, w: 0, n: 0, best: 0 }); return r; };
