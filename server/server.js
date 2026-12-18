@@ -104,7 +104,10 @@ async function ghLoad() {
     }
     if (!r.ok) { console.log('GitHub 보관 읽기 실패', r.status); setTimeout(ghLoad, 60000); return; }
     GH.sha = r.d.sha;
-    const d = ghDec(Buffer.from(r.d.content, 'base64').toString('utf8'));
+    // 1MB가 넘는 파일은 contents API가 내용을 안 줘요 → blob API로 받아요 (100MB까지)
+    let content = r.d.content;
+    if (!content || r.d.encoding !== 'base64') { const bl = await gh('GET', '/git/blobs/' + r.d.sha); if (!bl.ok || !bl.d || !bl.d.content) { console.log('GitHub 보관 blob 읽기 실패', bl.status); setTimeout(ghLoad, 60000); return; } content = bl.d.content; }
+    const d = ghDec(Buffer.from(content, 'base64').toString('utf8'));
     for (const [id, u] of Object.entries(d.users || {})) if (!DB.users[id]) DB.users[id] = u;
     for (const [g, R] of Object.entries(d.rec || {})) for (const [id, x] of Object.entries(R)) { const cur = (DB.rec[g] || {})[id]; if (!cur) { (DB.rec[g] || (DB.rec[g] = {}))[id] = x; } else setRec(id, g, x.v, x.x); }
     for (const [c, w] of Object.entries(d.worlds || {})) if (!DB.worlds[c]) DB.worlds[c] = w;
