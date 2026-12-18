@@ -309,7 +309,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 #obJump{right:0;bottom:0;width:88px;height:88px;--fill:linear-gradient(#5fd16a 0 50%,#3a9a44 50%)}
 #obRun{right:12px;bottom:100px;width:64px;height:64px;--fill:linear-gradient(#ffb03a 0 50%,#d9822b 50%)}#obRun.on,#obSneak.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #2a2838}
 #obEB{right:100px;bottom:100px;width:64px;height:64px;--fill:linear-gradient(#b48aff 0 50%,#8a5ad8 50%)}#obEB.on{--fill:linear-gradient(#ffe08a 0 50%,#ffb03a 50%)}#obEB.arm{--fill:linear-gradient(#ff9ab0 0 50%,#ff5d7a 50%)}#obEB b{font-size:10.5px;color:#fff;text-shadow:1px 1px 0 #000;line-height:1}
-#obDash{display:none;right:12px;bottom:176px;width:72px;height:72px;--fill:linear-gradient(#8fe4ff 0 50%,#3fa8e8 50%)}#ob.boss #obDash{display:block}#obBowC{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);width:120px;height:10px;background:rgba(0,0,0,.55);border:2px solid #fff;z-index:6;pointer-events:none;display:none}#obBowC i{display:block;height:100%;width:0;background:#9fe7ff}#obBowC.full i{background:#ffe14a}#obBowC b{position:absolute;left:50%;top:13px;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#fff;text-shadow:1px 1px 0 #000}#obDash.cd{filter:grayscale(.7) brightness(.8)}#obDash span{font-size:14px}
+#obDash{display:none;right:12px;bottom:176px;width:72px;height:72px;--fill:linear-gradient(#8fe4ff 0 50%,#3fa8e8 50%)}#ob.boss #obDash{display:block}#obTalk{display:none;position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;font-size:15px;padding:10px 18px;border:2px solid #ffe08a;color:#fff6d8;animation:obTalkB 1s ease-in-out infinite alternate}@keyframes obTalkB{to{transform:translateX(-50%) translateY(-4px)}}#obBowC{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);width:120px;height:10px;background:rgba(0,0,0,.55);border:2px solid #fff;z-index:6;pointer-events:none;display:none}#obBowC i{display:block;height:100%;width:0;background:#9fe7ff}#obBowC.full i{background:#ffe14a}#obBowC b{position:absolute;left:50%;top:13px;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#fff;text-shadow:1px 1px 0 #000}#obDash.cd{filter:grayscale(.7) brightness(.8)}#obDash span{font-size:14px}
 #obSneak{right:100px;bottom:12px;width:64px;height:64px;--fill:linear-gradient(#8a8ab8 0 50%,#5a5a88 50%)}#obSneak span{font-size:12px}
 #obStat{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(66px + var(--sb));width:440px;max-width:96vw;z-index:2;pointer-events:none;display:flex;flex-direction:column;gap:2px}
 .port #obStat{bottom:calc(240px + var(--sb));width:362px}
@@ -956,7 +956,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="0b988968ccf8";</script>
+<script>window.__build="42c696d68719";</script>
 <script>
 {
 'use strict';
@@ -6677,7 +6677,9 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-18n',title:'새 소식이 있어요!',items:[
+const UPD={v:'2026-12-19a',title:'새 소식이 있어요!',items:[
+ ['원블록: 모찌 촌장','식량의 마을 촌장 집 앞에 모찌 촌장님이 생겼어요 (하얀 수염 · 밀짚모자 · 지팡이). 가까이 가면 「💬 촌장과 대화」 버튼이 나와요.'],
+ ['친구 서버: 던진 물건 주고받기','친구 서버에서 던진 물건(Q 키 · 던지기 칸)이 모두에게 보이고, 먼저 주운 사람이 가져가요.'],
  ['원블록 친구 서버: 내 서버처럼','친구 서버에서도 쉬운 건축(바닥 · 벽 · 선)으로 한 번에 수백 칸을 놓을 수 있어요. 친구도 촌장의 퀘스트를 받고 마을 버튼을 밟을 수 있어요.'],
  ['원블록: 식량의 마을 🌾','시작하면 앞쪽에 커다란 섬이 생겼어요! 촌장 집 · 대장간 · 집 두 채가 있는 식량의 마을이에요. 촌장에게 말을 걸어 보세요.'],
  ['역병의 모찌 · 역병의 왕','마을 가운데 버튼을 밟으면 포탈에서 역병의 모찌 10마리가 나와요 (맞으면 독). 다 잡으면 역병의 왕이 나타나요: 독가스 · 멀미 가스 · 부하 소환! 물리치면 황금 당근 64개.'],
@@ -7518,7 +7520,15 @@ function eat(k){const it=ITEM[k];if(creative()){toast('크리에이티브에서�
 const iconImgs={};function iconImg(k){let i=iconImgs[k];if(!i){i=new Image();i.src=icon(k);iconImgs[k]=i}return i}
 function spawnDrop(k,n,x,y,z,vx,vy,vz,d,wait,e){if(!ITEM[k]||n<=0)return;S.drops.push({k,n,d,e,x,y,z,vx:vx||0,vy:vy==null?2:vy,vz:vz||0,t:0,wait:wait==null?.3:wait});if(S.drops.length>150)S.drops.shift()}
 function dropAt(k,n,x,y,z){spawnDrop(k,n,x+.5,y+.4,z+.5,(Math.random()-.5)*2,2.5,(Math.random()-.5)*2)}
-function throwOut(q,n){if(!q)return;const f=camVec(),c=Math.hypot(f[0],f[2])||1;spawnDrop(q.k,n||q.n,PL.x+f[0]/c*.4,PL.y+.9,PL.z+f[2]/c*.4,f[0]/c*4.5,2.8,f[2]/c*4.5,q.d,2,q.e)}
+function throwOut(q,n){if(!q)return;const f=camVec(),c=Math.hypot(f[0],f[2])||1;spawnDrop(q.k,n||q.n,PL.x+f[0]/c*.4,PL.y+.9,PL.z+f[2]/c*.4,f[0]/c*4.5,2.8,f[2]/c*4.5,q.d,2,q.e);if(q.c)S.drops[S.drops.length-1].c=q.c;if(MP.on)twShare(S.drops[S.drops.length-1])}
+// 친구 서버: 던진 물건은 모두에게 보이고, 먼저 주운 사람이 가져가요
+function twShare(D){if(!D)return;D.sid=MP.me+':'+(++MP.tws);D.sh=1;twEv(['a',D.sid,D.k,D.n,D.d??null,D.e||null,+D.x.toFixed(2),+D.y.toFixed(2),+D.z.toFixed(2),+D.vx.toFixed(2),+D.vy.toFixed(2),+D.vz.toFixed(2),DIMS.indexOf(S.dim),D.c||null])}
+function twEv(e){e.push(Date.now());MP.tw.push(e);MP.twSeen.add(e[0]+e[1]+(e[0]==='u'?':'+e[2]:''));while(MP.tw.length>30)MP.tw.shift();MP.sendT=0}
+function twRecv(L){const now=Date.now();for(const e of L){if(!Array.isArray(e)||typeof e[1]!=='string')continue;const key=e[0]+e[1]+(e[0]==='u'?':'+e[2]:'');if(MP.twSeen.has(key))continue;MP.twSeen.add(key);if(MP.twSeen.size>600)MP.twSeen=new Set([...MP.twSeen].slice(-300));
+  if(e[0]==='a'){if(MP.twGone.has(e[1])||!ITEM[e[2]]||(DIMS[e[12]|0]||'o')!==S.dim)continue;const n=Math.max(1,Math.min(64,e[3]|0));spawnDrop(e[2],n,+e[6],+e[7],+e[8],+e[9]||0,+e[10]||0,+e[11]||0,e[4]==null?undefined:+e[4],.6,e[5]&&typeof e[5]==='object'?e[5]:undefined);const D=S.drops[S.drops.length-1];if(D){D.sid=e[1];D.sh=1;if(e[13])D.c=e[13];D.t=Math.min(1.5,(now-(+e[14]||now))/1000)}}
+  else if(e[0]==='r'){MP.twGone.add(e[1]);for(const D of S.drops)if(D.sid===e[1])D.gone=true}
+  else if(e[0]==='u'){for(const D of S.drops)if(D.sid===e[1])D.n=Math.max(1,e[2]|0)}}
+ if(MP.twGone.size>300)MP.twGone=new Set([...MP.twGone].slice(-150))}
 function roomFor(k){if(!stackable(k))return S.slots.some(s=>!s||(s.k===k&&freshT(s)&&s.n<TSTACK));return S.slots.some(s=>!s||(s.k===k&&s.n<STACK))}
 
 // ===== 경험치 구슬: 초록 구슬이 튀어나와서 가까이 가면 빨려 들어와요 =====
@@ -7606,8 +7616,8 @@ function dropStep(dt){const mag=hasMagnet();const sol=(x,y,z)=>solidB(getB(Math.
   if(sol(q.x,q.y+.05,q.z))q.y=Math.floor(q.y)+1;
   if(S.dead||q.t<q.wait||!roomFor(q.k))continue;const dx=PL.x-q.x,dy=PL.y+.4-q.y,dz=PL.z-q.z,d=Math.hypot(dx,dy,dz);
   if(mag&&d>=.9&&d<10){const sp=Math.min(14,4+d*1.5);q.x+=dx/d*dt*sp;q.y+=dy/d*dt*sp;q.z+=dz/d*dt*sp;q.vx=q.vz=0;q.vy=Math.max(q.vy,0);continue}
-  if(d<.9){q.gone=true;if(!stackable(q.k)&&freshT({k:q.k,n:q.n,...(q.d!=null?{d:q.d}:{}),...(q.e?{e:q.e}:{}),...(q.c?{c:q.c}:{})})){const left=addInv(q.k,q.n||1,true);if(left>0){q.n=left;q.gone=false;continue}}else if(!stackable(q.k)){const i=S.slots.findIndex(s=>!s);S.slots[i]={k:q.k,n:q.n||1,...(q.d!=null?{d:q.d}:{}),...(q.e?{e:q.e}:{}),...(q.c?{c:q.c}:{})};S.invV++}else{const left=addInv(q.k,q.n,true);if(left>0){q.n=left;q.gone=false;continue}}
-   floatT(PL.x,PL.y+1.3,PL.z,`+${q.n} ${ITEM[q.k].n}`,'#ffffff');snd('pop')}
+  if(d<.9){q.gone=true;if(!stackable(q.k)&&freshT({k:q.k,n:q.n,...(q.d!=null?{d:q.d}:{}),...(q.e?{e:q.e}:{}),...(q.c?{c:q.c}:{})})){const left=addInv(q.k,q.n||1,true);if(left>0){q.n=left;q.gone=false;if(q.sid&&MP.on)twEv(['u',q.sid,left]);continue}}else if(!stackable(q.k)){const i=S.slots.findIndex(s=>!s);S.slots[i]={k:q.k,n:q.n||1,...(q.d!=null?{d:q.d}:{}),...(q.e?{e:q.e}:{}),...(q.c?{c:q.c}:{})};S.invV++}else{const left=addInv(q.k,q.n,true);if(left>0){q.n=left;q.gone=false;if(q.sid&&MP.on)twEv(['u',q.sid,left]);continue}}
+   if(q.sid&&MP.on){MP.twGone.add(q.sid);twEv(['r',q.sid])}floatT(PL.x,PL.y+1.3,PL.z,`+${q.n} ${ITEM[q.k].n}`,'#ffffff');snd('pop')}
   else if(d<2.3){q.x+=dx/d*dt*7;q.y+=dy/d*dt*7;q.z+=dz/d*dt*7;q.vy=Math.max(q.vy,0)}}
  S.drops=S.drops.filter(q=>!q.gone&&q.y>-10&&q.t<300)}
 // ---------- 동물 · 몬스터 ----------
@@ -8726,6 +8736,15 @@ MOB.chief={n:'촌장',hp:999,sp:0,pass:1,stay:1,vil:1,npc:1};
 MOB.plague={n:'역병의 모찌',hp:40,sp:1.8,dmg:[0,2,3],xp:8,vil:1,stay:1,psn:2};
 MOB.plague_king={n:'역병의 왕',hp:180,sp:1.3,xp:150,vil:1,stay:1,boss:1,sc:2.3};
 MESH.chief=v=>MESH.villager(v);
+// 모찌 촌장: 하얀 찹쌀떡 몸 · 하얀 수염 · 밀짚모자 · 나무 지팡이 (어느 화면에서나 늘 집 앞에 있어요)
+const CHIEF_MESH=v=>{const bx=G.Vox.box,c='#fff4e2',sh='#f0dcc0';
+ bx(v,-.38,.04,-.32,.38,.6,.32,c);bx(v,-.32,.6,-.27,.32,.72,.27,c);bx(v,-.4,0,-.34,.4,.1,.34,sh);
+ bx(v,-.2,.42,.32,-.1,.52,.33,'#22243a');bx(v,.1,.42,.32,.2,.52,.33,'#22243a');bx(v,-.17,.49,.33,-.13,.52,.335,'#ffffff');bx(v,.13,.49,.33,.17,.52,.335,'#ffffff');
+ bx(v,-.24,.54,.32,-.06,.57,.335,'#e8e8f0');bx(v,.06,.54,.32,.24,.57,.335,'#e8e8f0');
+ bx(v,-.32,.36,.32,-.22,.42,.335,'#ffb0c0');bx(v,.22,.36,.32,.32,.42,.335,'#ffb0c0');
+ bx(v,-.2,.1,.32,.2,.38,.37,'#ffffff');bx(v,-.14,.02,.33,.14,.1,.38,'#f4f4fa');bx(v,-.06,.3,.36,.06,.36,.39,'#ffd0b0');
+ bx(v,-.48,.7,-.42,.48,.76,.42,'#d8a84a');bx(v,-.3,.76,-.26,.3,.98,.26,'#e8c060');bx(v,-.31,.78,-.27,.31,.83,.27,'#b83a2a');
+ bx(v,.44,0,.06,.5,.9,.12,'#8a5a2b');bx(v,.4,.88,.02,.54,.98,.16,'#6b4423');bx(v,.38,.4,.02,.46,.48,.2,c)};
 // 역병의 모찌: 축 처진 보라·초록 찹쌀떡 · 곰팡이 점 · 뚝뚝 떨어지는 점액 · 멍한 눈
 MESH.plague=v=>{const bx=G.Vox.box,c='#9a7ab8',dk='#6a4a88',g='#8ad84a',gd='#4a8a2a';
  bx(v,-.38,.04,-.32,.38,.58,.32,c);bx(v,-.32,.58,-.27,.32,.7,.27,c);bx(v,-.4,0,-.34,.4,.12,.34,dk);
@@ -8751,7 +8770,7 @@ function spawnPlague(t,x,z){const m=newMob(t,x,VT+1,z);m.keep=1;m.yaw=0;S.mobs.p
 const hostLike=()=>!MP.on||MP.host;
 // 촌장과 이야기
 const CHIEF_TALK=['이 마을은 한때는 곡식이 풍부한 마을이었지.','그런데 갑자기 역병의 모찌들이 쳐들어와서…','우리 마을의 곡식들이 다 죽었네.','역병의 모찌들을 처리해 줄 수 있겠나?\n\n보상: 황금 당근 64개\n(마을 가운데 버튼을 밟으면 시작된다네)'];
-function talkChief(m){const V=vilState();if(m)m.yaw=Math.atan2(PL.x-m.x,PL.z-m.z);
+function talkChief(m){const V=vilState();chiefHide();
  if(V.q===4){showDialog('촌장','고맙네, 용사여!\n자네 덕분에 마을에 다시 곡식이 자라기 시작했어.',[{label:'다행이에요',main:true}]);return}
  if(V.q===2||V.q===3){showDialog('촌장','어서! 역병의 모찌들을 물리쳐 주게!',[{label:'알겠어요',main:true}]);return}
  if(V.q===1){showDialog('촌장','마을 가운데에 있는 버튼을 밟으면 포탈이 열린다네.\n역병의 모찌는 독이 있으니 조심하게!',[{label:'알겠어요',main:true}]);return}
@@ -8762,7 +8781,7 @@ function vilGuestReq(k,who){const V=vilState();if(k==='a'&&V.q===0){acceptQuest(
 function acceptQuest(){const V=vilState();if(MP.on&&!MP.host){if(V.q===0){vilAsk('a');banner('퀘스트: 역병의 모찌','마을 가운데 버튼을 밟으면 포탈이 열려요 · 보상: 황금 당근 64개')}return}if(V.q>0)return;V.q=1;S.vilSeen=1;banner('퀘스트: 역병의 모찌','마을 가운데 버튼을 밟으면 포탈이 열려요 · 보상: 황금 당근 64개');if(MP.on)MP.sendT=0}
 function startWave(){const V=vilState();V.q=2;V.sp=0;S.vilST=.6;S.vilBT=0;setPortal(true);S.shake=.4;snd('boom',null,VX,VT+3,VZ);poof(VX+.5,VT+2,VZ+.5,40);if(MP.on)MP.sendT=0}
 // 매 프레임 (방장 · 혼자일 때 몬스터를 만들어요. 화면 효과는 모두)
-function vilTick(dt){if(!S||S.dim!=='o'||S.ice<2)return;const V=vilState(),host=hostLike();
+function vilTick(dt){if(!S||S.dim!=='o'||S.ice<2){chiefHide();return}const V=vilState(),host=hostLike();
  // 상태가 바뀌면 모두에게 알려요
  if(S.vilSeen!==V.q){const p=S.vilSeen;S.vilSeen=V.q;const near=Math.hypot(PL.x-VX,PL.z-VZ)<90;
   if(V.q===2)banner('역병 포탈이 열렸어요!','역병의 모찌 10마리가 몰려와요 · 독을 조심해요');
@@ -8772,15 +8791,20 @@ function vilTick(dt){if(!S||S.dim!=='o'||S.ice<2)return;const V=vilState(),host=
  {const ub=getB(Math.floor(PL.x),Math.floor(PL.y-.1),Math.floor(PL.z));
   if(ub===B.VIL_BUTTON&&PL.ground&&!S.dead){if(!S.vilBtn){S.vilBtn=1;snd('click');if(V.q===0)toast('촌장님께 먼저 말을 걸어 보세요 (북쪽 큰 집 앞)');else if(V.q===1){if(host)startWave();else{vilAsk('s');toast('포탈을 여는 중…')}}else if(V.q===4)toast('마을은 이제 평화로워요')}}else S.vilBtn=0}
  if(host){
-  // 촌장은 늘 집 앞에 있어요
-  if(!S.mobs.some(m=>m.t==='chief')&&Math.hypot(PL.x-VX,PL.z-VZ)<160){const m=newMob('chief',...CHIEF_AT);m.keep=1;m.yaw=0;S.mobs.push(m)}
+  if(S.mobs.some(m=>m.t==='chief'))S.mobs=S.mobs.filter(m=>m.t!=='chief');
   if(V.q===2){S.vilST=(S.vilST||0)-dt;if((V.sp|0)<VNUM&&S.vilST<=0){S.vilST=.8;V.sp=(V.sp|0)+1;spawnPlague('plague',VX+.5+(Math.random()-.5)*2.4,VZ+1.6)}
    if((V.sp|0)>=VNUM&&!S.mobs.some(m=>m.t==='plague')){V.q=3;S.vilBT=2.5;if(MP.on)MP.sendT=0}}
   else if(V.q===3){if(S.vilBT>0){S.vilBT-=dt;if(S.vilBT<=0){const k=spawnPlague('plague_king',VX+.5,VZ+2.5);k.spT=3;snd('boom',null,VX,VT+3,VZ)}}
    else if(!S.mobs.some(m=>m.t==='plague_king')){V.q=1;setPortal(false)}}
   if((V.q===2||V.q===3)&&getB(VX,VT+3,VZ)===B.PLAGUE_PORTAL_OFF)setPortal(true);
   if((V.q<2||V.q===4)&&getB(VX,VT+3,VZ)===B.PLAGUE_PORTAL)setPortal(false)}
- vfxStep(dt);gasStep(dt);nauseaCss()}
+ chiefTick(dt);vfxStep(dt);gasStep(dt);nauseaCss()}
+function chiefTick(dt){const d=Math.hypot(PL.x-CHIEF_AT[0],PL.z-CHIEF_AT[2]),near=d<3.6&&Math.abs(PL.y-CHIEF_AT[1])<3&&!S.dead;
+ const want=d<10?Math.atan2(PL.x-CHIEF_AT[0],PL.z-CHIEF_AT[2]):0;let dy=want-(S.chiefYaw||0);while(dy>Math.PI)dy-=6.283;while(dy<-Math.PI)dy+=6.283;S.chiefYaw=(S.chiefYaw||0)+dy*Math.min(1,dt*5);
+ let b=$('obTalk');if(!b){b=document.createElement('button');b.id='obTalk';b.className='nb glass';b.textContent='💬 촌장과 대화';b.onclick=e=>{e.stopPropagation();talkChief()};b.addEventListener('pointerdown',e=>e.stopPropagation());$('ob').appendChild(b)}
+ const show=near&&panelKind!=='dlg';if(b.style.display!==(show?'block':'none'))b.style.display=show?'block':'none';
+ if(near&&!S.chiefHi){S.chiefHi=1;floatT(CHIEF_AT[0],CHIEF_AT[1]+1.6,CHIEF_AT[2],'촌장: 어서 오게, 젊은이!','#ffe08a')}else if(d>6)S.chiefHi=0}
+function chiefHide(){const b=$('obTalk');if(b)b.style.display='none'}
 // 몬스터 움직임 (bossStep에서 불러요)
 function vilStep(m,dt,tg,near,nd){const M=MOB[m.t];
  if(m.t==='chief'){m.x=CHIEF_AT[0];m.z=CHIEF_AT[2];m.kx=m.kz=0;m.vy=Math.max(-26,m.vy-22*dt);moveBody(m,0,m.vy*dt,0);if(m.y<VT){m.y=CHIEF_AT[1];m.vy=0}
@@ -8823,12 +8847,13 @@ function vfxStep(dt){if(!S.vfx)return;for(const f of S.vfx){f.t-=dt;if(f.t>0||f.
    else{S.fx.nausea={t:5,lv:1};floatT(PL.x,PL.y+1.7,PL.z,'@ 멀미 가스!','#ff8ad8')}}}
  S.vfx=S.vfx.filter(f=>!f.done||f.t>-.3)}
 function gasStep(dt){if(!S.gas)S.gas=[];for(const g of S.gas){g.t+=dt;g.y+=dt*.35}S.gas=S.gas.filter(g=>g.t<g.life)}
-function vilDraw(x,m){if(!S.gas||!S.gas.length||S.dim!=='o')return;for(const g of S.gas){const s=project(m,[g.x,g.y,g.z]);if(!s||s[2]>60)continue;const k=g.t/g.life,rr=Math.max(3,g.r*(1+k)*VH/(2*Math.tan(FOV/2))/s[2]);x.globalAlpha=.42*(1-k);x.fillStyle=g.c;x.beginPath();x.arc(s[0],s[1],rr,0,7);x.fill()}x.globalAlpha=1}
+function vilDraw(x,m){if(S.dim!=='o')return;if(S.ice>=2&&Math.hypot(PL.x-CHIEF_AT[0],PL.z-CHIEF_AT[2])<30){const s=project(m,[CHIEF_AT[0],CHIEF_AT[1]+1.45,CHIEF_AT[2]]);if(s){x.font='700 13px Galmuri11,sans-serif';x.textAlign='center';const t='촌장',w=x.measureText(t).width+12;x.fillStyle='rgba(16,14,34,.7)';x.fillRect(s[0]-w/2,s[1]-16,w,19);x.fillStyle='#ffe08a';x.fillText(t,s[0],s[1]-2)}}if(!S.gas||!S.gas.length)return;for(const g of S.gas){const s=project(m,[g.x,g.y,g.z]);if(!s||s[2]>60)continue;const k=g.t/g.life,rr=Math.max(3,g.r*(1+k)*VH/(2*Math.tan(FOV/2))/s[2]);x.globalAlpha=.42*(1-k);x.fillStyle=g.c;x.beginPath();x.arc(s[0],s[1],rr,0,7);x.fill()}x.globalAlpha=1}
 // 범위 표시 그림 (원 · 가운데 기둥)
 const VCOL={pg:['#3aff2a','#8aff4a','#e8ff9a'],ng:['#ff3ad8','#ff8ad8','#ffe14a']};
 const vRing=(R,k)=>v=>{const bx=G.Vox.box,[C,,H]=VCOL[k],n=Math.round(R*9);for(let i=0;i<n;i++){const a=i/n*6.283,x=Math.cos(a)*R,z=Math.sin(a)*R;bx(v,x-.22,0,z-.22,x+.22,.22,z+.22,C)}bx(v,-.1,0,-.1,.1,6,.1,H);bx(v,-.3,6,-.3,.3,6.6,.3,H)};
 const vDisc=k=>v=>{const bx=G.Vox.box,F=VCOL[k][1];for(let i=-10;i<10;i++){const z0=i/10,z1=(i+1)/10,zm=(z0+z1)/2,hw=Math.sqrt(Math.max(0,1-zm*zm));bx(v,-hw,0,z0,hw,.02,z1,F)}};
-function vilMeshes(ml){if(S.dim!=='o'||!S.vfx)return;const now=performance.now()/1000;
+function vilMeshes(ml){if(S.dim!=='o'||S.ice<2)return;const now=performance.now()/1000;
+ ml.push({key:'mochi_chief',make:CHIEF_MESH,x:CHIEF_AT[0],y:CHIEF_AT[1]+Math.abs(Math.sin(now*2))*.03,z:CHIEF_AT[2],yaw:S.chiefYaw||0,s:1.15});if(!S.vfx)return;
  for(const f of S.vfx){if(f.done)continue;const p=1-Math.max(0,f.t)/f.t0,blink=f.t<.8?Math.floor(now*(f.t<.4?16:9))%2:Math.floor(now*3)%2,tint=blink?[1,1,.7,.55]:null;
   ml.push({key:'vring'+f.k+f.r,make:vRing(f.r,f.k),x:f.x,y:VT+1.02,z:f.z,tint,lit:1,glow:1});ml.push({key:'vdisc'+f.k,make:vDisc(f.k),x:f.x,y:VT+1.01,z:f.z,s:Math.max(.05,p)*f.r,tint,lit:1,glow:1})}}
 // 친구 서버: 상태 · 범위 표시 나누기
@@ -8842,7 +8867,7 @@ function nauseaUp(cam){const k=nauseaK();if(!k)return null;const t=performance.n
  return[U[0]*Math.cos(a)+c[0]/cl*Math.sin(a),U[1]*Math.cos(a)+c[1]/cl*Math.sin(a),U[2]*Math.cos(a)+c[2]/cl*Math.sin(a)]}
 function nauseaCss(){if(!cv)return;const k=nauseaK();if(!k){if(S.nCss){S.nCss=0;cv.style.transform='';cv.style.filter=''}return}S.nCss=1;const t=performance.now()/1000;
  cv.style.transform=`scale(${1.06+.04*k}) skewX(${(Math.sin(t*2.2)*5*k).toFixed(2)}deg) skewY(${(Math.sin(t*1.7)*3*k).toFixed(2)}deg)`;cv.style.filter=`hue-rotate(${Math.round(Math.sin(t*1.1)*35*k)}deg) saturate(${(1+.5*k).toFixed(2)})`}
-function clearNausea(){if(cv){cv.style.transform='';cv.style.filter=''}if(S)S.nCss=0}
+function clearNausea(){chiefHide();if(cv){cv.style.transform='';cv.style.filter=''}if(S)S.nCss=0}
 
 // ---------------- 그리기 ----------------
 
@@ -9308,7 +9333,7 @@ function ghostAt(i){const r=S.ui&&S.ui.ghost;if(!r)return null;for(const [j,w] o
 let furnRT=0;
 
 // ---------------- 친구와 같이 (서버) ----------------
-const MP={on:false,host:false,room:null,hostPeer:'',seq:0,log:[],rq:[],rseq:0,peers:new Map(),unsub:null,sendT:0,ap:{},code:'',me:'me',mobs:new Map(),ev:[],evs:0,evSeen:null,hq:[],hseq:0,cw:null,cwseq:0,cdirty:false,fq:[],fseq:0,flog:[],fseen:0,vr:null,vrs:0};
+const MP={on:false,host:false,room:null,hostPeer:'',seq:0,log:[],rq:[],rseq:0,peers:new Map(),unsub:null,sendT:0,ap:{},code:'',me:'me',mobs:new Map(),ev:[],evs:0,evSeen:null,hq:[],hseq:0,cw:null,cwseq:0,cdirty:false,fq:[],fseq:0,flog:[],fseen:0,vr:null,vrs:0,tw:[],tws:0,twSeen:new Set(),twGone:new Set()};
 const clean=v=>String(v==null?'':v).replace(/[\u0000-\u001f<>&"']/g,'').slice(0,12);
 const BODIES=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7'];
 // 쉬운 건축 한꺼번에: [번호, x0,y0,z0,x1,y1,z1, 블록, 차원, (모자랄 때만) 놓은 칸들]
@@ -9321,7 +9346,7 @@ function fillApply(F){const [,x0,y0,z0,x1,y1,z1,pid,di,cells]=F;if(!BD[pid]||pid
 function req(x,y,z,b){MP.rq.push([++MP.rseq,x,y,z,b,DIMS.indexOf(S.dim)]);if(MP.rq.length>30)MP.rq.shift();MP.sendT=0}
 function mpPeer(p){const s=p.presence||{},o=s.ob;if(!o)return;let r=MP.peers.get(p.peer);if(!r){r={x:null,nick:'모찌',body:BODIES[MP.peers.size%BODIES.length]};MP.peers.set(p.peer,r);if(MP.host){toast(`${clean(s.n)||'모찌'}님이 들어왔어요`);save(true)}}
  r.nick=clean(s.n)||'모찌';r.skin=okSkin(s.sk)||'';r.acc=okAcc(s.ac)||'';r.ev=Math.max(0,Math.min(3,s.ev|0));const wasDead=r.dead;r.dead=!!o.dd;r.id=clean(o.id);if(r.dead&&!wasDead&&r.hitByMe&&performance.now()-r.hitByMe<4000&&o.dd===2)toast(`${r.nick}님을 쓰러뜨렸어요!`);if(Array.isArray(o.p)){r.dim=DIMS[o.p[4]|0]||'o';r.tx=o.p[0]/20;r.ty=o.p[1]/20;r.tz=o.p[2]/20;r.face=o.p[3]/100;r.wk=!!o.w;if(r.x==null){r.x=r.tx;r.y=r.ty;r.z=r.tz}}
- const ap=MP.ap[p.peer]||(MP.ap[p.peer]={r:0});
+ const ap=MP.ap[p.peer]||(MP.ap[p.peer]={r:0});if(Array.isArray(o.tw)&&S)twRecv(o.tw);
  if(MP.host&&Array.isArray(o.r)&&S.set.perm==='build')for(const e of o.r){if(!Array.isArray(e)||e[0]<=ap.r)continue;ap.r=e[0];const [,x,y,z,b,di]=e;if(!inW(x,y,z)||!(b===0||BD[b]))continue;if(b===B.CHEST)continue;const dd=DIMS[di|0]||'o';if(dd!==S.dim){const W=getWorld(dd);W[idx(x,y,z)]=b;MP.log.push([++MP.seq,x,y,z,b,di|0]);if(MP.log.length>120)MP.log.shift();continue}if(getB(x,y,z)===B.STORE&&b!==B.STORE)delete S.chests[x+','+y+','+z];edit(x,y,z,b)}
  if(MP.host&&Array.isArray(o.f)&&S.set.perm==='build')for(const F of o.f){if(!Array.isArray(F)||F[0]<=(ap.f||0))continue;ap.f=F[0];fillApply(F);fillLog(F)}
  if(MP.host&&Array.isArray(o.vr)&&o.vr[0]>(ap.vr||0)){ap.vr=o.vr[0];vilGuestReq(o.vr[1],clean(s.n)||'친구')}
@@ -9344,8 +9369,8 @@ function mpTick(dt){if(!MP.on)return;if(!MP.host)for(const q of MP.mobs.values()
  MP.sendT-=dt;if(MP.sendT>0)return;MP.sendT=.12;const o={p:[Math.round(PL.x*20),Math.round(PL.y*20),Math.round(PL.z*20),Math.round(PL.face*100),DIMS.indexOf(S.dim)],w:PL.walkT?1:0,id:MP.me,dd:S.dead?2:creative()?1:0};if(MP.pv&&MP.pv.length)o.pv=MP.pv;if(MP.host)o.pvp=S.set.pvp===0?0:1;
  if(MP.host){o.e=MP.log;o.t=Math.round(S.t);o.md=DIMS.indexOf(S.dim);o.m=S.mobs.slice(0,16).map(m=>[m.id,MOBT.indexOf(m.t),Math.round(m.x*20),Math.round(m.y*20),Math.round(m.z*20),Math.round(m.yaw*100),(m.hurt>0?1:0)|(m.shorn?4:0)|(m.ground?8:0)|(m.walk?16:0)|(m.owner||m.tame?32:0)|(m.saddle?64:0),Math.round(m.fuse*10)]);if(MP.ev.length>20)MP.ev=MP.ev.slice(-20);o.v=MP.ev;o.ar=S.arrows.filter(a=>a.own==='m'&&!a.stuck).slice(0,12).map(a=>[a.id,Math.round(a.x*20),Math.round(a.y*20),Math.round(a.z*20),Math.round(a.vx*10),Math.round(a.vy*10),Math.round(a.vz*10),a.dmg,a.fb|0,(a.ice?1:0)|(a.ng?2:0)|(a.big?4:0)]);
   const cx={};let nC=0;for(const [k,a] of Object.entries(S.chests)){if(nC>=10)break;if(a.some(Boolean)||Object.values(MP.ap).some(q=>q.co===k)){cx[k]=a.map(packQ);nC++}}o.cx=cx;o.ca={};for(const q of Object.values(MP.ap))if(q.id)o.ca[q.id]=q.cw||0}
- syncOut(o);if(MP.host&&MP.flog.length)o.fl=MP.flog;if(!MP.host){o.r=MP.rq;o.h=MP.hq;if(MP.fq.length)o.f=MP.fq;if(MP.vr)o.vr=MP.vr;const open=panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'?S.ui.fk:null;o.co=open;if(MP.cdirty&&open){MP.cw=[++MP.cwseq,open,chestOf().map(packQ)];MP.cdirty=false}if(MP.cw)o.cw=MP.cw}MP.room.presence({n:G.settings.nick||'모찌',sk:P.skin||'',ac:P.acc||'',ev:P.ev|0,ob:o}).catch(()=>{})}
-function mpOpen(room,host,hostPeer,code){Object.assign(MP,{on:true,host,room,hostPeer,code,pv:[],pvs:0,pvSeen:{},hpvp:1,log:[],rq:[],rseq:0,peers:new Map(),ap:{},sendT:0,me:Math.random().toString(36).slice(2,10),mobs:new Map(),ev:[],evs:0,evSeen:null,hq:[],hseq:0,cw:null,cwseq:0,cdirty:false});
+ syncOut(o);if(MP.host&&MP.flog.length)o.fl=MP.flog;if(MP.tw.length){const t0=Date.now()-15000;MP.tw=MP.tw.filter(e=>e[e.length-1]>t0);if(MP.tw.length)o.tw=MP.tw.map(e=>e)}if(!MP.host){o.r=MP.rq;o.h=MP.hq;if(MP.fq.length)o.f=MP.fq;if(MP.vr)o.vr=MP.vr;const open=panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'?S.ui.fk:null;o.co=open;if(MP.cdirty&&open){MP.cw=[++MP.cwseq,open,chestOf().map(packQ)];MP.cdirty=false}if(MP.cw)o.cw=MP.cw}MP.room.presence({n:G.settings.nick||'모찌',sk:P.skin||'',ac:P.acc||'',ev:P.ev|0,ob:o}).catch(()=>{})}
+function mpOpen(room,host,hostPeer,code){Object.assign(MP,{on:true,host,room,hostPeer,code,pv:[],pvs:0,pvSeen:{},hpvp:1,log:[],rq:[],rseq:0,peers:new Map(),ap:{},sendT:0,me:Math.random().toString(36).slice(2,10),mobs:new Map(),ev:[],evs:0,evSeen:null,hq:[],hseq:0,cw:null,cwseq:0,cdirty:false,tw:[],tws:0,twSeen:new Set(),twGone:new Set(),fq:[],fseq:0,flog:[],fseen:0,vr:null,vrs:0});
  MP.unsub=room.onPeers(ch=>{for(const p of ch.left){const r=MP.peers.get(p.peer);if(r){toast(`${r.nick}님이 나갔어요`);MP.peers.delete(p.peer)}if(!MP.host&&p.peer===MP.hostPeer&&running)showDialog('서버가 닫혔어요','방장이 나가서 서버가 닫혔어요.',[{label:'광장으로',main:true,fn:()=>stop()}])}
   for(const p of [...ch.joined,...ch.updated]){if(p.isMe&&p.sameTab||p.kind!=='viewer')continue;mpPeer(p)}},()=>{})}
 function mpClose(){if(MP.unsub)try{MP.unsub()}catch(e){}if(MP.room)MP.room.leave().catch(()=>{});Object.assign(MP,{on:false,host:false,room:null,peers:new Map(),me:'me',mobs:new Map()});if(NET.room)NET.room.presence({obi:null}).catch(()=>{})}
