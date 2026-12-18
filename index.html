@@ -956,7 +956,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="b967274df912";</script>
+<script>window.__build="0b988968ccf8";</script>
 <script>
 {
 'use strict';
@@ -6677,7 +6677,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-18m',title:'새 소식이 있어요!',items:[
+const UPD={v:'2026-12-18n',title:'새 소식이 있어요!',items:[
+ ['원블록 친구 서버: 내 서버처럼','친구 서버에서도 쉬운 건축(바닥 · 벽 · 선)으로 한 번에 수백 칸을 놓을 수 있어요. 친구도 촌장의 퀘스트를 받고 마을 버튼을 밟을 수 있어요.'],
  ['원블록: 식량의 마을 🌾','시작하면 앞쪽에 커다란 섬이 생겼어요! 촌장 집 · 대장간 · 집 두 채가 있는 식량의 마을이에요. 촌장에게 말을 걸어 보세요.'],
  ['역병의 모찌 · 역병의 왕','마을 가운데 버튼을 밟으면 포탈에서 역병의 모찌 10마리가 나와요 (맞으면 독). 다 잡으면 역병의 왕이 나타나요: 독가스 · 멀미 가스 · 부하 소환! 물리치면 황금 당근 64개.'],
  ['물약을 제작대에서도','물병 + 재료로 제작대에서 물약을 만들 수 있어요 (설탕 → 신속, 반짝이는 수박 → 치유 …). 물병 + 레드스톤 = 길게, + 발광석 가루 = II, + 화약 = 던지는 물약.'],
@@ -7426,11 +7427,12 @@ function ebFinish(){const E=S.eb,P=S.ebP;if(!P){toast('끝 칸이 너무 멀거�
  const [x0,y0,z0,x1,y1,z1]=ebRegion(E.a,P,E.m),k=E.k,pid=E.pid;E.a=null;ebHud();
  if(!canEdit()){toast('이 서버는 구경만 할 수 있어요');return}
  const cells=(x1-x0+1)*(y1-y0+1)*(z1-z0+1);if(cells>EB_MAX){toast(`한 번에 ${EB_MAX}칸까지만 채울 수 있어요 (지금 ${cells}칸)`);return}
- const pass=!!(BD[pid]&&BD[pid].pass),mobs=mobList();let n=0,lack=0;
+ const pass=!!(BD[pid]&&BD[pid].pass),mobs=mobList(),placed=[];let n=0,lack=0;
  for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(!inW(x,y,z))continue;const cur=getB(x,y,z);if(cur&&!soft(cur)&&!FLUID.has(cur))continue;
   if(!pass&&(x+1>PL.x-HW&&x<PL.x+HW&&z+1>PL.z-HW&&z<PL.z+HW&&y+1>PL.y&&y<PL.y+PH))continue;
   if(!pass&&mobs.some(m=>x+1>m.x-HW&&x<m.x+HW&&z+1>m.z-HW&&z<m.z+HW&&y+1>m.y&&y<m.y+PH))continue;
-  if(!takeInv(k,1)){lack++;continue}ed(x,y,z,pid);if(FLUID.has(cur))flowQ(x,y,z);n++}
+  if(!takeInv(k,1)){lack++;continue}if(MP.on){setB(x,y,z,pid);worldHooks(x,y,z,pid);placed.push(x,y,z)}else ed(x,y,z,pid);if(FLUID.has(cur))flowQ(x,y,z);n++}
+ if(MP.on&&n)fillSend(x0,y0,z0,x1,y1,z1,pid,lack?placed:null);
  if(n){burst(P[0]+.5,P[1]+.5,P[2]+.5,pid);snd('place',pid)}
  toast(n?`${ITEM[k].n} ${n}칸을 놓았어요${lack?` (블록이 모자라 ${lack}칸은 비웠어요)`:''}`:lack?`${ITEM[k].n}이(가) 없어요`:'채울 빈칸이 없어요')}
 function playerStep(dt,cam){if(G.paused||S.dead){PL.walkT=0;return}const f=[Math.sin(PL.yaw),0,Math.cos(PL.yaw)],R=[-Math.cos(PL.yaw),0,Math.sin(PL.yaw)];
@@ -8754,7 +8756,10 @@ function talkChief(m){const V=vilState();if(m)m.yaw=Math.atan2(PL.x-m.x,PL.z-m.z
  if(V.q===2||V.q===3){showDialog('촌장','어서! 역병의 모찌들을 물리쳐 주게!',[{label:'알겠어요',main:true}]);return}
  if(V.q===1){showDialog('촌장','마을 가운데에 있는 버튼을 밟으면 포탈이 열린다네.\n역병의 모찌는 독이 있으니 조심하게!',[{label:'알겠어요',main:true}]);return}
  let i=0;const next=()=>{const last=i===CHIEF_TALK.length-1;showDialog('촌장',CHIEF_TALK[i],last?[{label:'맡겨 주세요!',main:true,fn:acceptQuest},{label:'다음에 할게요'}]:[{label:'다음',main:true,fn:()=>{i++;setTimeout(next,0)}}])};next()}
-function acceptQuest(){const V=vilState();if(MP.on&&!MP.host){toast('친구 서버에서는 방장이 퀘스트를 받아야 시작할 수 있어요');return}if(V.q>0)return;V.q=1;S.vilSeen=1;banner('퀘스트: 역병의 모찌','마을 가운데 버튼을 밟으면 포탈이 열려요 · 보상: 황금 당근 64개');if(MP.on)MP.sendT=0}
+// 친구도 방장처럼 퀘스트를 받고 버튼을 밟을 수 있어요 (방장에게 부탁해요)
+function vilAsk(k){MP.vr=[++MP.vrs,k];MP.sendT=0}
+function vilGuestReq(k,who){const V=vilState();if(k==='a'&&V.q===0){acceptQuest();toast(`${who}님이 촌장의 퀘스트를 받았어요`)}else if(k==='s'&&V.q===1){startWave();toast(`${who}님이 마을 버튼을 밟았어요`)}}
+function acceptQuest(){const V=vilState();if(MP.on&&!MP.host){if(V.q===0){vilAsk('a');banner('퀘스트: 역병의 모찌','마을 가운데 버튼을 밟으면 포탈이 열려요 · 보상: 황금 당근 64개')}return}if(V.q>0)return;V.q=1;S.vilSeen=1;banner('퀘스트: 역병의 모찌','마을 가운데 버튼을 밟으면 포탈이 열려요 · 보상: 황금 당근 64개');if(MP.on)MP.sendT=0}
 function startWave(){const V=vilState();V.q=2;V.sp=0;S.vilST=.6;S.vilBT=0;setPortal(true);S.shake=.4;snd('boom',null,VX,VT+3,VZ);poof(VX+.5,VT+2,VZ+.5,40);if(MP.on)MP.sendT=0}
 // 매 프레임 (방장 · 혼자일 때 몬스터를 만들어요. 화면 효과는 모두)
 function vilTick(dt){if(!S||S.dim!=='o'||S.ice<2)return;const V=vilState(),host=hostLike();
@@ -8763,12 +8768,12 @@ function vilTick(dt){if(!S||S.dim!=='o'||S.ice<2)return;const V=vilState(),host=
   if(V.q===2)banner('역병 포탈이 열렸어요!','역병의 모찌 10마리가 몰려와요 · 독을 조심해요');
   else if(V.q===3){banner('누가 나의 아이들을 해쳤는가!','역병의 왕이 포탈에서 나타나요!');S.shake=.6}
   else if(V.q===4&&p!=null&&p>=2){reviveFarms();banner('역병의 왕을 물리쳤어요!','마을에 다시 곡식이 자라요 · 보상: 황금 당근 64개');if(near){const left=addInv('golden_carrot',64,true);if(left>0)spawnDrop('golden_carrot',left,PL.x,PL.y+.5,PL.z,0,2,0)}}}
+ // 버튼 밟기 (친구도 돼요)
+ {const ub=getB(Math.floor(PL.x),Math.floor(PL.y-.1),Math.floor(PL.z));
+  if(ub===B.VIL_BUTTON&&PL.ground&&!S.dead){if(!S.vilBtn){S.vilBtn=1;snd('click');if(V.q===0)toast('촌장님께 먼저 말을 걸어 보세요 (북쪽 큰 집 앞)');else if(V.q===1){if(host)startWave();else{vilAsk('s');toast('포탈을 여는 중…')}}else if(V.q===4)toast('마을은 이제 평화로워요')}}else S.vilBtn=0}
  if(host){
   // 촌장은 늘 집 앞에 있어요
   if(!S.mobs.some(m=>m.t==='chief')&&Math.hypot(PL.x-VX,PL.z-VZ)<160){const m=newMob('chief',...CHIEF_AT);m.keep=1;m.yaw=0;S.mobs.push(m)}
-  // 버튼 밟기
-  const ub=getB(Math.floor(PL.x),Math.floor(PL.y-.1),Math.floor(PL.z));
-  if(ub===B.VIL_BUTTON&&PL.ground&&!S.dead){if(!S.vilBtn){S.vilBtn=1;snd('click');if(V.q===0)toast('촌장님께 먼저 말을 걸어 보세요 (북쪽 큰 집 앞)');else if(V.q===1)startWave();else if(V.q===4)toast('마을은 이제 평화로워요')}}else S.vilBtn=0;
   if(V.q===2){S.vilST=(S.vilST||0)-dt;if((V.sp|0)<VNUM&&S.vilST<=0){S.vilST=.8;V.sp=(V.sp|0)+1;spawnPlague('plague',VX+.5+(Math.random()-.5)*2.4,VZ+1.6)}
    if((V.sp|0)>=VNUM&&!S.mobs.some(m=>m.t==='plague')){V.q=3;S.vilBT=2.5;if(MP.on)MP.sendT=0}}
   else if(V.q===3){if(S.vilBT>0){S.vilBT-=dt;if(S.vilBT<=0){const k=spawnPlague('plague_king',VX+.5,VZ+2.5);k.spT=3;snd('boom',null,VX,VT+3,VZ)}}
@@ -9303,19 +9308,28 @@ function ghostAt(i){const r=S.ui&&S.ui.ghost;if(!r)return null;for(const [j,w] o
 let furnRT=0;
 
 // ---------------- 친구와 같이 (서버) ----------------
-const MP={on:false,host:false,room:null,hostPeer:'',seq:0,log:[],rq:[],rseq:0,peers:new Map(),unsub:null,sendT:0,ap:{},code:'',me:'me',mobs:new Map(),ev:[],evs:0,evSeen:null,hq:[],hseq:0,cw:null,cwseq:0,cdirty:false};
+const MP={on:false,host:false,room:null,hostPeer:'',seq:0,log:[],rq:[],rseq:0,peers:new Map(),unsub:null,sendT:0,ap:{},code:'',me:'me',mobs:new Map(),ev:[],evs:0,evSeen:null,hq:[],hseq:0,cw:null,cwseq:0,cdirty:false,fq:[],fseq:0,flog:[],fseen:0,vr:null,vrs:0};
 const clean=v=>String(v==null?'':v).replace(/[\u0000-\u001f<>&"']/g,'').slice(0,12);
 const BODIES=['#ffe0e6','#e3f0ff','#e8ffe0','#fff1cc','#efe3ff','#dff7f7'];
+// 쉬운 건축 한꺼번에: [번호, x0,y0,z0,x1,y1,z1, 블록, 차원, (모자랄 때만) 놓은 칸들]
+function fillSend(x0,y0,z0,x1,y1,z1,pid,cells){const F=[0,x0,y0,z0,x1,y1,z1,pid,DIMS.indexOf(S.dim),...(cells?[cells]:[])];if(MP.host){fillLog(F)}else{F[0]=++MP.fseq;MP.fq.push(F);if(MP.fq.length>6)MP.fq.shift()}MP.sendT=0}
+function fillLog(F){const G2=F.slice();G2[0]=++MP.fseq;MP.flog.push(G2);if(MP.flog.length>10)MP.flog.shift();MP.sendT=0}
+function fillApply(F){const [,x0,y0,z0,x1,y1,z1,pid,di,cells]=F;if(!BD[pid]||pid===B.CHEST)return;const dd=DIMS[di|0]||'o',here=dd===S.dim,W=here?world:getWorld(dd);if(!W)return;
+ const one=(x,y,z)=>{if(!inW(x,y,z))return;const cur=here?getB(x,y,z):W[idx(x,y,z)];if(cur&&!soft(cur)&&!FLUID.has(cur))return;if(here){setB(x,y,z,pid);worldHooks(x,y,z,pid)}else W[idx(x,y,z)]=pid};
+ if(Array.isArray(cells)){for(let i=0;i+2<cells.length&&i<1600;i+=3)one(+cells[i],+cells[i+1],+cells[i+2]);return}
+ if((x1-x0+1)*(y1-y0+1)*(z1-z0+1)>EB_MAX)return;for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)one(x,y,z)}
 function req(x,y,z,b){MP.rq.push([++MP.rseq,x,y,z,b,DIMS.indexOf(S.dim)]);if(MP.rq.length>30)MP.rq.shift();MP.sendT=0}
 function mpPeer(p){const s=p.presence||{},o=s.ob;if(!o)return;let r=MP.peers.get(p.peer);if(!r){r={x:null,nick:'모찌',body:BODIES[MP.peers.size%BODIES.length]};MP.peers.set(p.peer,r);if(MP.host){toast(`${clean(s.n)||'모찌'}님이 들어왔어요`);save(true)}}
  r.nick=clean(s.n)||'모찌';r.skin=okSkin(s.sk)||'';r.acc=okAcc(s.ac)||'';r.ev=Math.max(0,Math.min(3,s.ev|0));const wasDead=r.dead;r.dead=!!o.dd;r.id=clean(o.id);if(r.dead&&!wasDead&&r.hitByMe&&performance.now()-r.hitByMe<4000&&o.dd===2)toast(`${r.nick}님을 쓰러뜨렸어요!`);if(Array.isArray(o.p)){r.dim=DIMS[o.p[4]|0]||'o';r.tx=o.p[0]/20;r.ty=o.p[1]/20;r.tz=o.p[2]/20;r.face=o.p[3]/100;r.wk=!!o.w;if(r.x==null){r.x=r.tx;r.y=r.ty;r.z=r.tz}}
  const ap=MP.ap[p.peer]||(MP.ap[p.peer]={r:0});
  if(MP.host&&Array.isArray(o.r)&&S.set.perm==='build')for(const e of o.r){if(!Array.isArray(e)||e[0]<=ap.r)continue;ap.r=e[0];const [,x,y,z,b,di]=e;if(!inW(x,y,z)||!(b===0||BD[b]))continue;if(b===B.CHEST)continue;const dd=DIMS[di|0]||'o';if(dd!==S.dim){const W=getWorld(dd);W[idx(x,y,z)]=b;MP.log.push([++MP.seq,x,y,z,b,di|0]);if(MP.log.length>120)MP.log.shift();continue}if(getB(x,y,z)===B.STORE&&b!==B.STORE)delete S.chests[x+','+y+','+z];edit(x,y,z,b)}
+ if(MP.host&&Array.isArray(o.f)&&S.set.perm==='build')for(const F of o.f){if(!Array.isArray(F)||F[0]<=(ap.f||0))continue;ap.f=F[0];fillApply(F);fillLog(F)}
+ if(MP.host&&Array.isArray(o.vr)&&o.vr[0]>(ap.vr||0)){ap.vr=o.vr[0];vilGuestReq(o.vr[1],clean(s.n)||'친구')}
  if(MP.host){ap.id=clean(o.id);ap.co=typeof o.co==='string'?o.co.slice(0,20):null;if(Array.isArray(o.cw)&&o.cw[0]>(ap.cw||0)&&typeof o.cw[1]==='string'&&Array.isArray(o.cw[2])){ap.cw=o.cw[0];const [x,y,z]=o.cw[1].split(',').map(Number);if(getB(x,y,z)===B.STORE){S.chests[o.cw[1]]=[...Array(27).keys()].map(i=>unpackQ(o.cw[2][i]));if(panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'&&S.ui.fk===o.cw[1]&&!DR)renderInv()}}}
  pvpRecv(p.peer,r,o);if(!MP.host&&p.peer===MP.hostPeer)MP.hpvp=o.pvp===0?0:1;
  if(MP.host)syncInHost(o,ap);
  if(MP.host&&Array.isArray(o.h)){if(ap.h==null)ap.h=0;for(const e of o.h){if(!Array.isArray(e)||e[0]<=ap.h)continue;ap.h=e[0];const m=S.mobs.find(q=>q.id===e[1]);if(!m)continue;if(e[2]<0){if(m.t==='sheep')m.shorn=60}else hitMob(m,clamp(+e[2]||1,0,25),clamp(+e[3]||0,-3,3),clamp(+e[4]||0,-3,3),clean(o.id))}}
- if(!MP.host&&p.peer===MP.hostPeer){mobSync(o);syncInJoin(o);if(typeof o.t==='number'&&Math.abs(o.t-S.t)>3)S.t=o.t;if(Array.isArray(o.e)){const first=o.e.length?o.e[0][0]:0;if(first>MP.seq+1&&!S.reloading){S.reloading=true;reloadFromServer()}
+ if(!MP.host&&p.peer===MP.hostPeer){mobSync(o);syncInJoin(o);if(Array.isArray(o.fl))for(const F of o.fl){if(!Array.isArray(F)||F[0]<=MP.fseen)continue;MP.fseen=F[0];fillApply(F)}if(typeof o.t==='number'&&Math.abs(o.t-S.t)>3)S.t=o.t;if(Array.isArray(o.e)){const first=o.e.length?o.e[0][0]:0;if(first>MP.seq+1&&!S.reloading){S.reloading=true;reloadFromServer()}
   for(const e of o.e){if(!Array.isArray(e)||e[0]<=MP.seq)continue;MP.seq=e[0];const [,x,y,z,b,di]=e;if(!inW(x,y,z))continue;const dd=DIMS[di|0]||'o';if(dd===S.dim)setB(x,y,z,b);else getWorld(dd)[idx(x,y,z)]=b}}}}
 function mobSync(o){MP.mdim=DIMS[o.md|0]||'o';if(Array.isArray(o.ar)){MP.arSeen=MP.arSeen||new Set();for(const a of o.ar){if(!Array.isArray(a)||MP.arSeen.has(a[0]))continue;MP.arSeen.add(a[0]);S.arrows.push({id:'r'+a[0],own:'m',t:0,stuck:0,x:a[1]/20,y:a[2]/20,z:a[3]/20,vx:a[4]/10,vy:a[5]/10,vz:a[6]/10,dmg:clamp(+a[7]||2,0,8),kb:1,fb:a[8]|0,ice:a[9]&1,ng:a[9]&2?1:0,big:a[9]&4?1:0})}if(MP.arSeen.size>300)MP.arSeen=new Set([...MP.arSeen].slice(-100))}
  if(o.cx&&typeof o.cx==='object'){const ack=(o.ca&&o.ca[MP.me])|0,open=panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'?S.ui.fk:null;
@@ -9330,7 +9344,7 @@ function mpTick(dt){if(!MP.on)return;if(!MP.host)for(const q of MP.mobs.values()
  MP.sendT-=dt;if(MP.sendT>0)return;MP.sendT=.12;const o={p:[Math.round(PL.x*20),Math.round(PL.y*20),Math.round(PL.z*20),Math.round(PL.face*100),DIMS.indexOf(S.dim)],w:PL.walkT?1:0,id:MP.me,dd:S.dead?2:creative()?1:0};if(MP.pv&&MP.pv.length)o.pv=MP.pv;if(MP.host)o.pvp=S.set.pvp===0?0:1;
  if(MP.host){o.e=MP.log;o.t=Math.round(S.t);o.md=DIMS.indexOf(S.dim);o.m=S.mobs.slice(0,16).map(m=>[m.id,MOBT.indexOf(m.t),Math.round(m.x*20),Math.round(m.y*20),Math.round(m.z*20),Math.round(m.yaw*100),(m.hurt>0?1:0)|(m.shorn?4:0)|(m.ground?8:0)|(m.walk?16:0)|(m.owner||m.tame?32:0)|(m.saddle?64:0),Math.round(m.fuse*10)]);if(MP.ev.length>20)MP.ev=MP.ev.slice(-20);o.v=MP.ev;o.ar=S.arrows.filter(a=>a.own==='m'&&!a.stuck).slice(0,12).map(a=>[a.id,Math.round(a.x*20),Math.round(a.y*20),Math.round(a.z*20),Math.round(a.vx*10),Math.round(a.vy*10),Math.round(a.vz*10),a.dmg,a.fb|0,(a.ice?1:0)|(a.ng?2:0)|(a.big?4:0)]);
   const cx={};let nC=0;for(const [k,a] of Object.entries(S.chests)){if(nC>=10)break;if(a.some(Boolean)||Object.values(MP.ap).some(q=>q.co===k)){cx[k]=a.map(packQ);nC++}}o.cx=cx;o.ca={};for(const q of Object.values(MP.ap))if(q.id)o.ca[q.id]=q.cw||0}
- syncOut(o);if(!MP.host){o.r=MP.rq;o.h=MP.hq;const open=panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'?S.ui.fk:null;o.co=open;if(MP.cdirty&&open){MP.cw=[++MP.cwseq,open,chestOf().map(packQ)];MP.cdirty=false}if(MP.cw)o.cw=MP.cw}MP.room.presence({n:G.settings.nick||'모찌',sk:P.skin||'',ac:P.acc||'',ev:P.ev|0,ob:o}).catch(()=>{})}
+ syncOut(o);if(MP.host&&MP.flog.length)o.fl=MP.flog;if(!MP.host){o.r=MP.rq;o.h=MP.hq;if(MP.fq.length)o.f=MP.fq;if(MP.vr)o.vr=MP.vr;const open=panelKind==='obinv'&&S.ui&&S.ui.kind==='chest'?S.ui.fk:null;o.co=open;if(MP.cdirty&&open){MP.cw=[++MP.cwseq,open,chestOf().map(packQ)];MP.cdirty=false}if(MP.cw)o.cw=MP.cw}MP.room.presence({n:G.settings.nick||'모찌',sk:P.skin||'',ac:P.acc||'',ev:P.ev|0,ob:o}).catch(()=>{})}
 function mpOpen(room,host,hostPeer,code){Object.assign(MP,{on:true,host,room,hostPeer,code,pv:[],pvs:0,pvSeen:{},hpvp:1,log:[],rq:[],rseq:0,peers:new Map(),ap:{},sendT:0,me:Math.random().toString(36).slice(2,10),mobs:new Map(),ev:[],evs:0,evSeen:null,hq:[],hseq:0,cw:null,cwseq:0,cdirty:false});
  MP.unsub=room.onPeers(ch=>{for(const p of ch.left){const r=MP.peers.get(p.peer);if(r){toast(`${r.nick}님이 나갔어요`);MP.peers.delete(p.peer)}if(!MP.host&&p.peer===MP.hostPeer&&running)showDialog('서버가 닫혔어요','방장이 나가서 서버가 닫혔어요.',[{label:'광장으로',main:true,fn:()=>stop()}])}
   for(const p of [...ch.joined,...ch.updated]){if(p.isMe&&p.sameTab||p.kind!=='viewer')continue;mpPeer(p)}},()=>{})}
@@ -9430,7 +9444,7 @@ function wire(){if(wired)return;wired=true;
  addEventListener('keydown',e=>{if(!running||G.paused)return;const k=e.key.toLowerCase();if(k>='1'&&k<='9')S.sel=+k-1;if(k==='v')$('obView').click();if(k==='x')doDash();if(k==='e')openBag();if(k==='b')ebCycle();if(k==='q'&&!S.dead){const q=S.slots[S.sel];if(q){throwOut(q,1);q.n--;if(q.n<=0)S.slots[S.sel]=null;S.invV++}}if(k==='r')S.run=!S.run;if(k==='escape'){e.stopImmediatePropagation();$('obExit').click()}},true);
  addEventListener('resize',()=>{if(running)resize()})}
 G.on('enterGame',id=>{if(id==='oneblock')openLobby()});
-return{vil:{get ltMs(){return LT.ms},VX,VZ,VT,BTN,CHIEF_AT,talkChief,acceptQuest,startWave,vilState,vfxAdd,spawnPlague,get S(){return S},PORTAL_IN,VPLOTS,regrow,get PL(){return PL},packWorld,genVil,OWX,OWZ},ice:{luckyLoot,wearTool,hitMob,snapshot,enterBoss,leaveBoss,doDash,bfxAdd,genIce,ensureIce,iceDebuff,spawnElves,useTicket,KING,BR,ICX,ICZ,ITOP,inIsle,get WX(){return WX},get WZ(){return WZ},camUp,mineTime},get slots(){return S&&S.slots},get grid(){return S&&S.grid},moveTo,openInv,result:()=>S&&result(),fillRecipe:i=>fillRecipe(RCP[i]),RCP,takeResultToBag,moveSlot,cnt,mineTime,heldTier,nearTable,proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,save,openServer,get running(){return running},mineDone,renderInv:()=>renderInv(),dbg:{get BD(){return BD},pvpOn,atkCalc,tryAttack,camera,newMob,wxNow,snowy,LT,relight,lightAt,matOf,snd,spawnOrbs,icon,CROSS,wearing,luckyLoot,LUCKY_LOOT,ebCycle,ebStart,ebFinish,ebRegion,ebPoint,hasMagnet,tameUse,openTrade,switchDim,tryLightPortal,useEyeOnFrame,checkWither,glideStep,cmpLevel,beaconLevel,dispFire,invOf,rsCompute,useJukebox,playNote,applyFx,splashAt,B,BD,WOOD,TAG,ITEM,ed,growTreeT,primeTNT,useShape,flowQ,shapeBoxes,unpackWorld,packWorld,cntT,get world(){return world},hurt:(n,w)=>{S.hurtT=0;hurt(n,w)},newMob,hitMob,edit,die,reborn,growTree,xpLevel,armorDef,snapshot,spawnDrop,useBed,trySpawn,get mobs(){return mobList()}}}})();
+return{vil:{get ltMs(){return LT.ms},ebFinish,get MP(){return MP},VX,VZ,VT,BTN,CHIEF_AT,talkChief,acceptQuest,startWave,vilState,vfxAdd,spawnPlague,get S(){return S},PORTAL_IN,VPLOTS,regrow,get PL(){return PL},packWorld,genVil,OWX,OWZ},ice:{luckyLoot,wearTool,hitMob,snapshot,enterBoss,leaveBoss,doDash,bfxAdd,genIce,ensureIce,iceDebuff,spawnElves,useTicket,KING,BR,ICX,ICZ,ITOP,inIsle,get WX(){return WX},get WZ(){return WZ},camUp,mineTime},get slots(){return S&&S.slots},get grid(){return S&&S.grid},moveTo,openInv,result:()=>S&&result(),fillRecipe:i=>fillRecipe(RCP[i]),RCP,takeResultToBag,moveSlot,cnt,mineTime,heldTier,nearTable,proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,save,openServer,get running(){return running},mineDone,renderInv:()=>renderInv(),dbg:{get BD(){return BD},pvpOn,atkCalc,tryAttack,camera,newMob,wxNow,snowy,LT,relight,lightAt,matOf,snd,spawnOrbs,icon,CROSS,wearing,luckyLoot,LUCKY_LOOT,ebCycle,ebStart,ebFinish,ebRegion,ebPoint,hasMagnet,tameUse,openTrade,switchDim,tryLightPortal,useEyeOnFrame,checkWither,glideStep,cmpLevel,beaconLevel,dispFire,invOf,rsCompute,useJukebox,playNote,applyFx,splashAt,B,BD,WOOD,TAG,ITEM,ed,growTreeT,primeTNT,useShape,flowQ,shapeBoxes,unpackWorld,packWorld,cntT,get world(){return world},hurt:(n,w)=>{S.hurtT=0;hurt(n,w)},newMob,hitMob,edit,die,reborn,growTree,xpLevel,armorDef,snapshot,spawnDrop,useBed,trySpawn,get mobs(){return mobList()}}}})();
 G.OneBlock=OneBlock;
 
 document.querySelectorAll('#topb svg,#bDash svg,#netBar svg').forEach(e=>{e.outerHTML=pxIcon(e.outerHTML,e.closest('#bDash')?18:16)});
