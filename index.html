@@ -956,7 +956,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="75d53795e13d";</script>
+<script>window.__build="37bc9bc47e0e";</script>
 <script>
 {
 'use strict';
@@ -3483,10 +3483,9 @@ const DIFF={easy:['쉬움',10],mid:['보통',7],hard:['어려움',3]};let diff='
 const TTS=window.speechSynthesis||null;let koV=null;function koVoice(){if(!TTS)return null;if(koV)return koV;const vs=TTS.getVoices()||[];koV=vs.find(v=>/^ko/i.test(v.lang))||null;return koV}
 try{if(TTS)TTS.onvoiceschanged=()=>{koV=null;koVoice()}}catch(e){}
 function lineText(li){const ids=S.lines[li]||[];return ids.map(i=>S.notes[i].sy+(S.notes[i].spc?' ':'')).join('').trim()}
-function readTick(t){if(!readLy||!TTS||!S.lines||!S.lines.length)return;S.rd=S.rd||{};
- for(let li=0;li<S.lines.length;li++){if(S.rd[li])continue;const ids=S.lines[li];if(!ids||!ids.length)continue;const f=S.notes[ids[0]],l=S.notes[ids[ids.length-1]];if(f.t>t+.12)break;S.rd[li]=1;if(t>f.t+.6)continue;
-  const tx=lineText(li);if(!tx)continue;const dur=Math.max(.6,l.t+l.len-f.t),u=new SpeechSynthesisUtterance(tx);u.lang='ko-KR';const v=koVoice();if(v)u.voice=v;
-  u.rate=Math.max(.8,Math.min(2,tx.replace(/\s/g,'').length/(dur*5.5)));u.pitch=1.15;u.volume=1;try{TTS.cancel();TTS.speak(u)}catch(e){}if(window.__ttsLog)window.__ttsLog.push(tx)}}
+// 가사 읽기: 내가 맞힌 음표의 가사 한 글자를 그 순간에 읽어요 (음 높이 · 길이에 맞춰서). 못 맞히면 안 읽어요
+function sayNote(n){if(!readLy||!TTS||!n||!n.sy)return;const u=new SpeechSynthesisUtterance(n.sy);u.lang='ko-KR';const v=koVoice();if(v)u.voice=v;
+ u.rate=Math.max(1,Math.min(2.6,.32/Math.max(.08,n.len||.3)));u.pitch=Math.max(.5,Math.min(2,Math.pow(n.f/392,.9)));u.volume=1;try{TTS.cancel();TTS.speak(u)}catch(e){}if(window.__ttsLog)window.__ttsLog.push([n.sy,+songT().toFixed(2),+n.t.toFixed(2)])}
 function ttsStop(){try{TTS&&TTS.cancel()}catch(e){}}
 let cv,cx,VWr=0,VHr=0,dpr=1,running=false,raf=0,S=null,ac=null,master=null,speed='mid';
 const now=()=>performance.now()/1000;
@@ -3539,7 +3538,7 @@ function judge(n,k){n.j=k;S.judged++;if(k<3){const J=JUDGE[k];S.combo++;S.maxCom
 function hit(l){if(!running||!S||S.done)return;audio();S.press[l]=.12;{const m=S.my;m.f=m.f+(m.l-m.f)*Math.min(1,m.k);m.l=l;m.k=0}const t=songT();let best=null;
  for(const n of S.notes){if(n.j!=null||n.l!==l)continue;const d=Math.abs(t-n.t);if(d<=JUDGE[2][1]&&(!best||d<Math.abs(t-best.t)))best=n;if(n.t>t+.2)break}
  if(!best){if(t>-.2){S.wrong++;S.combo=0;S.flash={s:'오답!',c:'#ff4a4a',t:0,l};S.shake=.25;buzz();if(S.wrong>=S.wmax){S.over=true;S.done=true;setTimeout(results,700)}}return}
- const d=Math.abs(t-best.t),k=d<=JUDGE[0][1]?0:d<=JUDGE[1][1]?1:2;judge(best,k);if(voice&&best.sy){if(!noiseBuf)hat(0,0);sing(best.sy,best.f,best.len);tone(best.f*2,best.len*.5,0,.25)}else tone(best.f,best.len);S.jump[l]=.3;
+ const d=Math.abs(t-best.t),k=d<=JUDGE[0][1]?0:d<=JUDGE[1][1]?1:2;judge(best,k);sayNote(best);if(voice&&best.sy){if(!noiseBuf)hat(0,0);sing(best.sy,best.f,best.len);tone(best.f*2,best.len*.5,0,.25)}else tone(best.f,best.len);S.jump[l]=.3;
  S.fx.push({k:'burst',l,t:0,c:LANE_COL[l]});if(best.sy)S.fx.push({k:'sy',l,t:0,s:best.sy})}
 function drums(beat,at){const g=S.song.g,on=beat%1===0,b4=((beat%4)+4)%4;
  if(beat<0){if(on)kick(at,.22);return}
@@ -3548,7 +3547,7 @@ function drums(beat,at){const g=S.song.g,on=beat%1===0,b4=((beat%4)+4)%4;
  if(g==='punk'){hat(at,.03);if(b4===0||b4===2||b4===2.5)kick(at,.2);if(b4===1||b4===3)snare(at,.16);bass(bf,at,S.sp*.45);return}
  if(g==='pop'){hat(at,.025);if(b4===0||b4===2.5)kick(at,.2);if(b4===1||b4===3)snare(at,.13);if(on||b4===1.5)bass(bf,at,S.sp*.8);return}
  if(g==='kpop'){if(on)kick(at,.22);else hat(at,.05);if(b4===1||b4===3)snare(at,.15);bass(on?bf:bf*2,at,S.sp*.4)}}
-function step(dt){const t=songT();if(S.shake)S.shake=Math.max(0,S.shake-dt);if(S.over){ttsStop();return}readTick(t);
+function step(dt){const t=songT();if(S.shake)S.shake=Math.max(0,S.shake-dt);if(S.over){ttsStop();return}
  for(let i=0;i<4;i++){S.press[i]=Math.max(0,S.press[i]-dt);S.jump[i]=Math.max(0,S.jump[i]-dt)}{const m=S.my;if(m.k<1){m.k=Math.min(1,m.k+dt/MYJ);if(m.k>=1){m.sq=.18;S.fx.push({k:'st',l:m.l,t:0})}}m.sq=Math.max(0,m.sq-dt)}
  for(const f of S.fx)f.t+=dt;S.fx=S.fx.filter(f=>f.t<(f.k==='sy'?.7:.4));if(S.flash){S.flash.t+=dt;if(S.flash.t>.6)S.flash=null}
  for(const n of S.notes){if(n.j==null&&t>n.t+JUDGE[2][1])judge(n,3);if(n.t>t)break}
@@ -3669,7 +3668,7 @@ document.querySelectorAll('#rmPads button').forEach(b=>{const l=+b.dataset.l;b.a
 const KEYS={d:0,f:1,j:2,k:3,arrowleft:0,arrowdown:1,arrowup:2,arrowright:3};
 addEventListener('keydown',e=>{if(!running||e.repeat)return;const l=KEYS[e.key.toLowerCase()];if(l==null)return;e.preventDefault();const b=document.querySelector(`#rmPads [data-l="${l}"]`);b&&b.classList.add('on');hit(l)});
 addEventListener('keyup',e=>{const l=KEYS[e.key.toLowerCase()];if(l==null)return;const b=document.querySelector(`#rmPads [data-l="${l}"]`);b&&b.classList.remove('on')});
-return{get readLy(){return readLy},setRead(v){readLy=!!v},sing:(c,f,d)=>{audio();if(!noiseBuf)hat(0,0);sing(c,f,d||.4)},get voice(){return voice},start,stop,openLobby,hit,SONGS,setFull(v){full=v},setSpd(v){spd=v||1},get full(){return full},setDiff(d){diff=d},parse,get state(){return S},get running(){return running},get t(){return S?songT():0}}})();
+return{get readLy(){return readLy},get state(){return S},songT,setRead(v){readLy=!!v},sing:(c,f,d)=>{audio();if(!noiseBuf)hat(0,0);sing(c,f,d||.4)},get voice(){return voice},start,stop,openLobby,hit,SONGS,setFull(v){full=v},setSpd(v){spd=v||1},get full(){return full},setDiff(d){diff=d},parse,get state(){return S},get running(){return running},get t(){return S?songT():0}}})();
 G.Rhythm=Rhythm;
 G.on('enterGame',id=>{if(id==='rhythm')Rhythm.openLobby()});
 
@@ -6678,7 +6677,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-18i',title:'새 소식이 있어요!',items:[
+const UPD={v:'2026-12-18j',title:'새 소식이 있어요!',items:[
+ ['리듬 모찌: 가사 읽기 고침','이제 내가 음표를 칠 때, 그 음표의 글자를 그 순간에 읽어요. 음이 높으면 목소리도 높고, 음이 길면 길게 읽어요. 못 치면 읽지 않아요.'],
  ['👀 관전 게임 추가','이제 술래잡기 · 물풍선 전쟁 · 모찌 결투도 관전할 수 있어요! (메뉴 → 관전하기) 관전 중에는 「다른 사람 ▶」으로 보고 싶은 친구를 바꿀 수 있어요.'],
  ['원블록: 활 당기기 🏹','활과 아이스 보우를 꾹 누르면 당기고(최대 1초), 손을 떼면 쏴요. 많이 당길수록 멀리 · 세게 날아가요. 톡 누르면 약하게 바로 쏴요.'],
  ['원블록: 보스방','보스방은 하나예요! 같이 하기에서는 방장이 먼저 들어가면 포탈을 탄 친구들도 같은 방에서 같이 싸워요. 보스를 잡으면 귀환권이 사람 수만큼 나와요. 보스의 공격 표시도 더 잘 보이게 바꿨어요.'],
@@ -6691,7 +6691,7 @@ const UPD={v:'2026-12-18i',title:'새 소식이 있어요!',items:[
  ['💰 코인 교환소','상점(카트 차고)에 「💰 코인 교환소」가 생겼어요! 남는 코인으로 별가루(하루 5번) · 스킨 진화 +150(하루 5번) · 시즌 패스 1단계(하루 3번)로 바꾸거나, 코인 칭호(황금 손 모찌 · 모찌 재벌 · 백만 코인 클럽)를 살 수 있어요.'],
  ['게임 팁','설정 → 조작법 → 「🎮 게임 팁」에서 모든 게임의 방법과 꿀팁을 볼 수 있어요.'],
  ['경쟁전 실수 막기','경쟁전 시작 화면의 「그만두기」가 「나중에 하기」로 바뀌었어요. 누르면 포인트가 안 깎이고 다음에 같은 게임으로 이어서 해요. 그만두기는 한 번 더 물어봐요.'],
- ['리듬 모찌: 가사 읽기 · 어려운 곡','이제 가사가 나오면 목소리로 읽어 줘요 (곡 고르는 화면의 「가사 읽기」). 어려운 곡 3개 추가: 터키 행진곡 · 산속 마왕의 궁전에서 · 왕벌의 비행 (클래식 탭).'],
+ ['리듬 모찌: 가사 읽기 · 어려운 곡','음표를 칠 때 그 글자를 읽어 줘요 (곡 고르는 화면의 「가사 읽기」). 어려운 곡 3개 추가: 터키 행진곡 · 산속 마왕의 궁전에서 · 왕벌의 비행 (클래식 탭).'],
  ['경쟁전 술래잡기 봇','경쟁전 술래잡기 봇 속도: 전설 +10% · 마스터 · 프로 +15%. 조작법 → 경쟁전에서 최근 바뀐 점도 볼 수 있어요.'],
  ['물풍선 아이템!','물풍선 전쟁에 30초마다 아이템이 하늘에서 떨어져요 (자리는 랜덤). ❤️ 하트 · 👟 헤르메스의 신발 · 🎈 거대 물풍선 · 🫧 물방울 방패 · 🎯 쌍둥이 물풍선! 그리고 이제 모든 물풍선 게임은 하트 3개로 시작해요.'],
  ['업데이트 5분 뒤에','업데이트 알림에서 「5분 뒤에 하기」를 누르면 5분 뒤에 다시 물어봐요.'],
