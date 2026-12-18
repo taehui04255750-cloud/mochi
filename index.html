@@ -956,7 +956,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="42c696d68719";</script>
+<script>window.__build="76a61b67571e";</script>
 <script>
 {
 'use strict';
@@ -6677,7 +6677,8 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-19a',title:'새 소식이 있어요!',items:[
+const UPD={v:'2026-12-19b',title:'새 소식이 있어요!',items:[
+ ['원블록: 마을이 더 가까워졌어요','식량의 마을이 시작 자리에서 50칸 거리로 가까워졌어요. 예전 마을 자리는 치워지고 새 자리에 마을이 다시 생겨요 (끝낸 퀘스트는 그대로예요).'],
  ['원블록: 모찌 촌장','식량의 마을 촌장 집 앞에 모찌 촌장님이 생겼어요 (하얀 수염 · 밀짚모자 · 지팡이). 가까이 가면 「💬 촌장과 대화」 버튼이 나와요.'],
  ['친구 서버: 던진 물건 주고받기','친구 서버에서 던진 물건(Q 키 · 던지기 칸)이 모두에게 보이고, 먼저 주운 사람이 가져가요.'],
  ['원블록 친구 서버: 내 서버처럼','친구 서버에서도 쉬운 건축(바닥 · 벽 · 선)으로 한 번에 수백 칸을 놓을 수 있어요. 친구도 촌장의 퀘스트를 받고 마을 버튼을 밟을 수 있어요.'],
@@ -8463,7 +8464,7 @@ function eatSpecial(k){if(k==='ench_gapple'){S.fx.regen={t:30,lv:2};S.fx.strengt
 function gearSetCount(mat){let n=0;for(const a of S.armor||[])if(a&&ITEM[a.k]&&ITEM[a.k].mat===mat)n++;return n}
 
 // ================= 아이스 섬 =================
-const ICX=480,ICZ=100,IR=70,ITOP=32,IDEP=30,IGEN=2;
+const ICX=480,ICZ=100,IR=70,ITOP=32,IDEP=30,IGEN=3;
 const inIsle=(x,z)=>Math.hypot(x-ICX,z-ICZ)<=IR;
 function genIce(w,seed){const r=rng(seed^0x1ce),I=(x,y,z)=>(y*OWZ+z)*OWX+x,put=(x,y,z,b,force)=>{if(x<0||y<0||z<0||x>=OWX||y>=64||z>=OWZ)return;const i=I(x,y,z);if(force||!w[i])w[i]=b};
  const chests=[];
@@ -8495,8 +8496,9 @@ function iceChestLoot(r){const P=[['crystal',4],['ice_shard',3],['golden_apple',
   if(k==='ebook'){const E=['prot','sharp','eff','unb','fort','power'][Math.floor(r()*6)];out.push({k:'ebook',n:1,e:{[E]:2+Math.floor(r()*2)}});continue}if(!ITEM[k])continue;const it=ITEM[k];out.push({k,n:1+Math.floor(r()*m),...(it.dur?{d:it.dur}:{})})}
  const a=new Array(27).fill(null);out.forEach((q,i)=>{if(q.k&&ITEM[q.k]&&ITEM[q.k].dur&&q.n>1)q.n=1;if(q.k&&ITEM[q.k]&&ITEM[q.k].dur&&q.d==null)q.d=ITEM[q.k].dur;a[i*3%27]=q});return a}
 // 섬이 없는 월드(예전 월드 · 새 월드)에 섬을 놓아요
-function ensureIce(){if(S.ice>=IGEN)return;const ow=S.worlds.o;if(!ow||ow.length!==OWX*64*OWZ)return;if(S.ice===1)clearOldIce(ow);const sd=seedOf((S.code||'w')+'ice');
- for(const [x,y,z,kind] of genVil(ow,sd)){const k=x+','+y+','+z;S.chests[k]=vilChestLoot(kind)}S.vil={q:0};S.vilSeen=0;
+function ensureIce(){if(S.ice>=IGEN)return;const ow=S.worlds.o;if(!ow||ow.length!==OWX*64*OWZ)return;const was=S.ice|0;if(was===1)clearOldIce(ow);if(was===2)clearOldVil(ow);const sd=seedOf((S.code||'w')+'ice');
+ for(const [x,y,z,kind] of genVil(ow,sd)){const k=x+','+y+','+z;S.chests[k]=vilChestLoot(kind)}const q0=was===2&&S.vil?S.vil.q|0:0;S.vil={q:q0===4?4:Math.min(q0,1)};S.vilSeen=S.vil.q;if(S.vil.q===4)S.vilRevive=1;
+ if(was===2){S.ice=IGEN;for(const c of chunks)c.dirty=true;LT.dirty=true;return}
  const ch=genIce(ow,sd),r=rng(sd^77);for(const [x,y,z] of ch){const k=x+','+y+','+z;if(!S.chests[k])S.chests[k]=iceChestLoot(r)}S.ice=IGEN;S.elf=S.elf||{sp:0,left:5,bow:0};for(const c of chunks)c.dirty=true;LT.dirty=true}
 
 // ================= 아이스 엘프 · 아이스 엘프들의 왕 =================
@@ -8636,7 +8638,7 @@ function iceSyncIn(o){vilSyncIn(o);if(!Array.isArray(o.bx)||S.dim!=='b')return;S
 // =====================================================================
 //  원블록 업데이트: 식량의 마을 · 촌장 · 역병의 모찌 · 역병의 왕 · 멀미 · 물약 제작대 제작
 // =====================================================================
-const VX=214,VZ=214,VR=150,VT=32,VDEP=26;
+const VX=173,VZ=173,VR=150,VT=32,VDEP=26;// 시작 자리에서 섬 끝까지 50칸
 const inVil=(x,z)=>Math.hypot(x-VX,z-VZ)<=VR;
 // ---------- 새 블록 ----------
 const tVil={
@@ -8728,6 +8730,10 @@ function vilChestLoot(kind){const a=new Array(27).fill(null),L={chief:[['bread',
 function clearOldIce(w){const I=(x,y,z)=>(y*OWZ+z)*OWX+x,R=73;for(let x=152-R;x<=152+R;x++)for(let z=152-R;z<=152+R;z++){if(x<0||z<0||x>=OWX||z>=OWZ||Math.hypot(x-152,z-152)>R)continue;for(let y=0;y<64;y++)w[I(x,y,z)]=0}
  const inOld=k=>{const [x,,z]=k.split(',').map(Number);return Math.hypot(x-152,z-152)<=R};for(const o of [S.chests,S.furn,S.signs,S.notes,S.jukes,S.frames,S.stands,S.brew])if(o)for(const k of Object.keys(o))if(inOld(k))delete o[k];
  if(S.spawn&&Math.hypot(S.spawn[0]-152,S.spawn[2]-152)<=R)S.spawn=null;S.oldIceCleared=1}
+// 예전 마을 자리 (214,214 · 섬 끝까지 107칸)를 치우고 50칸 거리로 옮겨요
+function clearOldVil(w){const I=(x,y,z)=>(y*OWZ+z)*OWX+x,C=214,R=152;for(let x=C-R;x<=C+R;x++)for(let z=C-R;z<=C+R;z++){if(x<0||z<0||x>=OWX||z>=OWZ||Math.hypot(x-C,z-C)>R)continue;for(let y=0;y<64;y++)w[I(x,y,z)]=0}
+ const inOld=k=>{const [x,,z]=k.split(',').map(Number);return Math.hypot(x-C,z-C)<=R};for(const o of [S.chests,S.furn,S.signs,S.notes,S.jukes,S.frames,S.stands,S.brew])if(o)for(const k of Object.keys(o))if(inOld(k))delete o[k];
+ if(S.spawn&&Math.hypot(S.spawn[0]-C,S.spawn[2]-C)<=R)S.spawn=null;S.oldVilCleared=1}
 function regrow(w0,ox,oz){const w=new Uint16Array(OWX*64*OWZ),nx=Math.min(ox,OWX);for(let y=0;y<64;y++)for(let z=0;z<Math.min(oz,OWZ);z++){const a=(y*oz+z)*ox,b=(y*OWZ+z)*OWX;w.set(w0.subarray(a,a+nx),b)}return w}
 
 // ================= 촌장 · 역병의 모찌 · 역병의 왕 =================
@@ -8798,7 +8804,7 @@ function vilTick(dt){if(!S||S.dim!=='o'||S.ice<2){chiefHide();return}const V=vil
    else if(!S.mobs.some(m=>m.t==='plague_king')){V.q=1;setPortal(false)}}
   if((V.q===2||V.q===3)&&getB(VX,VT+3,VZ)===B.PLAGUE_PORTAL_OFF)setPortal(true);
   if((V.q<2||V.q===4)&&getB(VX,VT+3,VZ)===B.PLAGUE_PORTAL)setPortal(false)}
- chiefTick(dt);vfxStep(dt);gasStep(dt);nauseaCss()}
+ if(S.vilRevive){S.vilRevive=0;reviveFarms()}chiefTick(dt);vfxStep(dt);gasStep(dt);nauseaCss()}
 function chiefTick(dt){const d=Math.hypot(PL.x-CHIEF_AT[0],PL.z-CHIEF_AT[2]),near=d<3.6&&Math.abs(PL.y-CHIEF_AT[1])<3&&!S.dead;
  const want=d<10?Math.atan2(PL.x-CHIEF_AT[0],PL.z-CHIEF_AT[2]):0;let dy=want-(S.chiefYaw||0);while(dy>Math.PI)dy-=6.283;while(dy<-Math.PI)dy+=6.283;S.chiefYaw=(S.chiefYaw||0)+dy*Math.min(1,dt*5);
  let b=$('obTalk');if(!b){b=document.createElement('button');b.id='obTalk';b.className='nb glass';b.textContent='💬 촌장과 대화';b.onclick=e=>{e.stopPropagation();talkChief()};b.addEventListener('pointerdown',e=>e.stopPropagation());$('ob').appendChild(b)}
@@ -9429,8 +9435,8 @@ function begin(data,opt){input.sneak=false;S={set:{...DEF_SET,...(data.set||{})}
  if(data.brew)for(const [k,v] of Object.entries(data.brew))S.brew[k]={b:(v.b||[]).map(unpackQ).concat([null,null,null]).slice(0,3),i:unpackQ(v.i),f:unpackQ(v.f),fuel:v.fuel|0,prog:0};
  if(data.frames)for(const [k,v] of Object.entries(data.frames))S.frames[k]=unpackQ(v);if(data.stands)for(const [k,v] of Object.entries(data.stands))S.stands[k]=(v||[]).map(unpackQ);if(data.jukes)for(const [k,v] of Object.entries(data.jukes))if(ITEM[v])S.jukes[k]=v;
  $('obDead').style.display='none';statSig='';S.furn=data.furn&&typeof data.furn==='object'?data.furn:{};S.grid=new Array(9).fill(null);S.ui=null;S.ph=phaseOf(S.mined);
- setDimSize('o');world=data.w?unpackO(data):(()=>{const w=new Uint16Array(WX*WY*WZ);w[idx(CX,CY,CZ)]=B.GRASS;return w})();S.worlds={o:world};if(data.wn)S.worlds.n=unpackWorld(data.wn,W64);if(data.we)S.worlds.e=unpackWorld(data.we,W64);S.dim='o';S.ice=data.ice|0;S.elf=data.elf&&typeof data.elf==='object'?{sp:data.elf.sp|0,left:Math.max(0,Math.min(5,data.elf.left??5)),bow:data.elf.bow|0}:null;S.elfLoaded=0;vilLoad(data.vil);S.oldIceCleared=0;ensureIce();$('ob').classList.remove('boss');S.dragonDead=data.dragonDead|0;S.dimStore={};MP.seq=data.seq|0;
- if(!getB(CX,CY,CZ))world[idx(CX,CY,CZ)]=nextBlock();for(let i=0;i<world.length;i++){const b=world[i];if(b&&BD[b]&&BD[b].rsc){const x=i%WX,z=Math.floor(i/WX)%WZ,y=Math.floor(i/(WX*WZ));S.rsSet[x+','+y+','+z]=1}}S.rsT=.2;if(data.dim&&data.dim!=='o'&&DIMS.includes(data.dim)&&opt.owner){const p2=data.pos||[CX+.5,CY+1,CZ+.5];setTimeout(()=>{if(S&&S.dim==='o')switchDim(data.dim,p2)},60)}let p=data.dim&&data.dim!=='o'?[CX+.5,CY+1,CZ+.5]:data.pos||[CX+.5,CY+1,CZ+.5];if(S.oldIceCleared&&Math.hypot(p[0]-152,p[2]-152)<76)p=[CX+.5,CY+1,CZ+.5];Object.assign(PL,{x:p[0],y:p[1],z:p[2],vy:0,yaw:data.pos?0:Math.PI/4,pitch:-.2,face:0,kx:0,kz:0,peak:p[1]});if(PL.y<0||boxHit(PL.x,PL.y,PL.z))respawnQuiet();
+ setDimSize('o');world=data.w?unpackO(data):(()=>{const w=new Uint16Array(WX*WY*WZ);w[idx(CX,CY,CZ)]=B.GRASS;return w})();S.worlds={o:world};if(data.wn)S.worlds.n=unpackWorld(data.wn,W64);if(data.we)S.worlds.e=unpackWorld(data.we,W64);S.dim='o';S.ice=data.ice|0;S.elf=data.elf&&typeof data.elf==='object'?{sp:data.elf.sp|0,left:Math.max(0,Math.min(5,data.elf.left??5)),bow:data.elf.bow|0}:null;S.elfLoaded=0;vilLoad(data.vil);S.oldIceCleared=0;S.oldVilCleared=0;ensureIce();$('ob').classList.remove('boss');S.dragonDead=data.dragonDead|0;S.dimStore={};MP.seq=data.seq|0;
+ if(!getB(CX,CY,CZ))world[idx(CX,CY,CZ)]=nextBlock();for(let i=0;i<world.length;i++){const b=world[i];if(b&&BD[b]&&BD[b].rsc){const x=i%WX,z=Math.floor(i/WX)%WZ,y=Math.floor(i/(WX*WZ));S.rsSet[x+','+y+','+z]=1}}S.rsT=.2;if(data.dim&&data.dim!=='o'&&DIMS.includes(data.dim)&&opt.owner){const p2=data.pos||[CX+.5,CY+1,CZ+.5];setTimeout(()=>{if(S&&S.dim==='o')switchDim(data.dim,p2)},60)}let p=data.dim&&data.dim!=='o'?[CX+.5,CY+1,CZ+.5]:data.pos||[CX+.5,CY+1,CZ+.5];if((S.oldIceCleared&&Math.hypot(p[0]-152,p[2]-152)<76)||(S.oldVilCleared&&Math.hypot(p[0]-214,p[2]-214)<155))p=[CX+.5,CY+1,CZ+.5];Object.assign(PL,{x:p[0],y:p[1],z:p[2],vy:0,yaw:data.pos?0:Math.PI/4,pitch:-.2,face:0,kx:0,kz:0,peak:p[1]});if(PL.y<0||boxHit(PL.x,PL.y,PL.z))respawnQuiet();
  ov=$('obOv');o2=ov.getContext('2d');$('app').classList.add('inob');$('ob').style.display='block';try{initGL()}catch(e){toast('이 기기에서는 3D 화면을 열 수 없어요');$('ob').style.display='none';$('app').classList.remove('inob');return}
  for(const c of chunks)c.dirty=true;resize();wire();ebHud();running=true;G.scene='oneblock';gmBtn();$('obSrv').textContent=S.owner?'서버 열기':'서버';last=performance.now();hotSig='';
  banner(S.set.name,`${dayNo()}일째 · ${PHASES[S.ph].n} 단계`);
