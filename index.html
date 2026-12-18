@@ -952,7 +952,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="a32f3cda233c";</script>
+<script>window.__build="2c5f29c39711";</script>
 <script>
 {
 'use strict';
@@ -1709,7 +1709,7 @@ function openMenu(){const d=$('menuDrop');if(d.classList.contains('on')){closeMe
 function closeMenu(){$('menuDrop').classList.remove('on');$('bMenu').classList.remove('on')}
 G.showHelp=()=>showHelp();G.openSens=o=>openSens(o);G.toggleFull=()=>toggleFull();
 function showHelp(){showDialog('조작법','[휴대폰]\n왼쪽 조이스틱: 이동 · 대시 버튼: 빠르게 이동\n포탈·상점·게시판 앞에서 나타나는 버튼: 들어가기\n\n[키보드]\n이동 WASD/방향키 · 대시 Shift\n들어가기 Space 또는 E · 채팅 Enter · 메뉴 Esc',[{label:'🎮 게임 팁',fn:()=>{try{G.showTips()}catch(e){}}},{label:'⚔️ 경쟁전',fn:()=>{try{G.Comp.guide()}catch(e){}}},{label:'✨ 별가루 수급처',fn:showSdSrc},{label:'확인',main:true}])}
-function showSdSrc(){openPanel('sdsrc','✨ 별가루 수급처',`<div class="txt" style="line-height:1.5;white-space:normal"><b>게임으로 받기</b> <small>(하루 최대 40개까지)</small><br>• 🧱 모찌 벽 통과: <b>1000점마다 1개</b><br>• 🏆 여럿이 하는 게임: <b>1등 2개 · 2~3등 1개</b><br>• 🗼 점프 타워: <b>10콤보마다 1개</b> (한 판 최대 4개)<br><br><b>그 밖에</b> <small>(하루 한도 없음)</small><br>• 📋 오늘 퀘스트 3개 모두 끝내기: <b>5개</b><br>• 🎫 시즌 패스 단계 보상: <b>3 ~ 25개</b><br>• 👕 이미 가진 스킨을 또 받으면: <b>5 · 10 · 20 · 40개</b> (등급이 높을수록 많아요)<br>• 🏷️ 이미 가진 칭호를 또 받으면: <b>10개</b><br>• ⭐ 스킨 경험치 보상을 스킨 없이 받으면: 경험치 20마다 <b>1개</b><br><br><small>별가루 200개로 시즌 패스 프리미엄을 열고, 10개로 스킨 진화 경험치 150을 받을 수 있어요. 오늘 받은 양은 매일 0시(한국 시간)에 다시 시작해요.</small></div><div class="btns"><button class="pb" id="sdBack">조작법으로</button><button class="pb main" data-close>확인</button></div>`,p=>{p.querySelector('#sdBack').onclick=()=>{closePanel();showHelp()}})}
+function showSdSrc(){openPanel('sdsrc','✨ 별가루 수급처',`<div class="txt" style="line-height:1.5;white-space:normal"><b>코인으로 바꾸기</b> <small>(상점 → 💰 코인 교환소)</small><br>• 1500 코인 → 별가루 1개 (하루 5번)<br><br><b>게임으로 받기</b> <small>(하루 최대 40개까지)</small><br>• 🧱 모찌 벽 통과: <b>1000점마다 1개</b><br>• 🏆 여럿이 하는 게임: <b>1등 2개 · 2~3등 1개</b><br>• 🗼 점프 타워: <b>10콤보마다 1개</b> (한 판 최대 4개)<br><br><b>그 밖에</b> <small>(하루 한도 없음)</small><br>• 📋 오늘 퀘스트 3개 모두 끝내기: <b>5개</b><br>• 🎫 시즌 패스 단계 보상: <b>3 ~ 25개</b><br>• 👕 이미 가진 스킨을 또 받으면: <b>5 · 10 · 20 · 40개</b> (등급이 높을수록 많아요)<br>• 🏷️ 이미 가진 칭호를 또 받으면: <b>10개</b><br>• ⭐ 스킨 경험치 보상을 스킨 없이 받으면: 경험치 20마다 <b>1개</b><br><br><small>별가루 200개로 시즌 패스 프리미엄을 열고, 10개로 스킨 진화 경험치 150을 받을 수 있어요. 오늘 받은 양은 매일 0시(한국 시간)에 다시 시작해요.</small></div><div class="btns"><button class="pb" id="sdBack">조작법으로</button><button class="pb main" data-close>확인</button></div>`,p=>{p.querySelector('#sdBack').onclick=()=>{closePanel();showHelp()}})}
 $('c').addEventListener('pointerdown',()=>{if($('menuDrop').classList.contains('on'))closeMenu()});
 
 // =====================================================================
@@ -1916,7 +1916,7 @@ let rankTab='@comp';
 // ---- 코인 지갑 (로그인하면 서버에, 아니면 이 기기에) ----
 G.wallet={coins:0,own:['basic'],eq:{k:'basic',p:''},lucky:0};G.walletServer=false;
 const walKey=()=>canRec()?'mochi_wallet_'+G.account.id:'mochi_wallet_local';
-function walSet(w){w=w||{};G.wallet={coins:Math.max(0,+w.coins||0),own:Array.isArray(w.own)?[...w.own]:['basic'],eq:w.eq&&typeof w.eq==='object'?{k:w.eq.k||'basic',p:w.eq.p||'',s:w.eq.s||'',a:w.eq.a||'',kc:w.eq.kc||'',kw:w.eq.kw||'',kf:w.eq.kf||'',t:w.eq.t||''}:{k:'basic',p:'',s:'',a:'',kc:'',kw:'',kf:'',t:''},sd:Math.max(0,+w.sd||0),skx:w.skx&&typeof w.skx==='object'?{...w.skx}:{},skr:w.skr?1:0,lucky:Math.max(0,+w.lucky||0),furn:w.furn&&typeof w.furn==='object'?{...w.furn}:{},ph:typeof w.ph==='string'&&/^[0-9a-f]{10}$/.test(w.ph)?w.ph:''};if(!G.wallet.own.includes('basic'))G.wallet.own.unshift('basic');try{P.skin=G.wallet.eq.s||null;P.acc=G.wallet.eq.a||null;P.look.ph=G.wallet.ph||'';P.ev=P.skin&&G.SK_TIER[P.skin]!=null?G.skStage(G.wallet.skx[P.skin]||0):0}catch(e){}
+function walSet(w){w=w||{};G.wallet={coins:Math.max(0,+w.coins||0),own:Array.isArray(w.own)?[...w.own]:['basic'],eq:w.eq&&typeof w.eq==='object'?{k:w.eq.k||'basic',p:w.eq.p||'',s:w.eq.s||'',a:w.eq.a||'',kc:w.eq.kc||'',kw:w.eq.kw||'',kf:w.eq.kf||'',t:w.eq.t||''}:{k:'basic',p:'',s:'',a:'',kc:'',kw:'',kf:'',t:''},sd:Math.max(0,+w.sd||0),skx:w.skx&&typeof w.skx==='object'?{...w.skx}:{},skr:w.skr?1:0,lucky:Math.max(0,+w.lucky||0),furn:w.furn&&typeof w.furn==='object'?{...w.furn}:{},ph:typeof w.ph==='string'&&/^[0-9a-f]{10}$/.test(w.ph)?w.ph:'',cs:w.cs&&typeof w.cs==='object'?{sd:w.cs.sd|0,evo:w.cs.evo|0,pxp:w.cs.pxp|0}:{sd:0,evo:0,pxp:0},ptt:Array.isArray(w.ptt)?w.ptt.filter(x=>typeof x==='string'):[]};if(!G.wallet.own.includes('basic'))G.wallet.own.unshift('basic');try{P.skin=G.wallet.eq.s||null;P.acc=G.wallet.eq.a||null;P.look.ph=G.wallet.ph||'';P.ev=P.skin&&G.SK_TIER[P.skin]!=null?G.skStage(G.wallet.skx[P.skin]||0):0}catch(e){}
  try{localStorage.setItem(walKey(),JSON.stringify(G.wallet))}catch(e){}G.emit('walletChanged')}
 function walLocal(){try{return JSON.parse(localStorage.getItem(walKey())||'null')}catch(e){return null}}
 async function walSync(){G.walletServer=!!canRec();walSet(walLocal()||G.wallet);if(!canRec())return;try{walSet(await api('/api/wallet',{id:G.account.id,key:G.account.key}))}catch(e){}G.walletReady=1}
@@ -2756,6 +2756,14 @@ function luckyPrev(){const c=document.createElement('canvas');c.width=64;c.heigh
  const Q=['.xxxx.','xx..xx','....xx','...xx.','..xx..','..xx..','......','..xx..'];Q.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='x')R('#ffffff',23+i*3,10+j*3,3,3)}));return c.toDataURL()}
 function openShop(back){openPanel('shop','모찌 상점 · 차고','<div id="shb"></div>',()=>renderShop(back))}
 // 상점 분류: [이름, 목록, 장착 칸, 미리보기]
+const CSHOP_C=[['sd',1500,'별가루 1개','시즌 패스 · 스킨 진화에 쓰는 별가루로 바꿔요',['별가루 +1!'][0],5,'✦'],
+ ['evo',1000,'스킨 진화 +150','장착한 스킨의 진화 경험치가 150 올라요','진화 경험치 +150!',5,'🧬'],
+ ['pxp',800,'시즌 패스 1단계','시즌 패스 경험치 +80 (1단계)','시즌 패스 +1단계!',3,'🎫'],
+ ['gt1',5000,'황금 손 모찌','칭호','칭호 「황금 손 모찌」를 얻었어요!',0,'💰'],
+ ['gt2',30000,'모찌 재벌','칭호','칭호 「모찌 재벌」을 얻었어요!',0,'🏦'],
+ ['gt3',100000,'백만 코인 클럽','칭호 · 정말 부자만','칭호 「백만 코인 클럽」을 얻었어요!',0,'👑']];
+function cshopHtml(w){const cs=w.cs||{},pt=w.ptt||[];return `<p class="txt" style="font-size:12px;opacity:.9">남는 코인을 여기서 써요. 별가루 · 스킨 진화 · 시즌 패스는 하루에 바꿀 수 있는 횟수가 정해져 있어요 (매일 0시에 다시 채워져요).</p><div class="shlist">${CSHOP_C.map(([k,c,n,d,,day,ic])=>{const left=day?day-(cs[k]|0):0,has=!day&&pt.includes(k),can=(w.coins||0)>=c&&(day?left>0:!has);
+ return `<div class="shit${has?' eq':''}"><div style="width:64px;height:44px;display:flex;align-items:center;justify-content:center;font-size:30px">${ic}</div><div class="shtx"><b>${esc(n)}</b><small>${esc(d)}${day?` · 오늘 ${left}/${day}번 남음`:''}</small></div>${has?'<span class="sheq">가지고 있어요</span>':`<button class="pb${can?' main':''}" data-cs="${k}"${day&&left<=0?' disabled':''}>${c.toLocaleString()} 코인</button>`}</div>`}).join('')}</div>`}
 function shopCats(w){const own=w.own||[];return{
  kart:['카트',KARTS,'k',it=>itemPrev(it.id,false)],
  kdeco:['카트 꾸미기',KDECO,null,it=>decoPrev(it.id)],
@@ -2764,7 +2772,8 @@ function shopCats(w){const own=w.own||[];return{
  acc:['액세서리',[{id:'',n:'액세서리 없음',p:0,d:'아무것도 안 해요'},...ACCS],'a',it=>accPrev(it.id)],
  emo:['이모티콘·춤',[...EMOS,...DANCES],null,it=>emoPrev(it.id)],
  pet:['펫',PETS,'p',it=>itemPrev(it.id,true)],
- lucky:['원블록',[],null,null]}}
+ lucky:['원블록',[],null,null],
+ cshop:['💰 코인 교환소',[],null,null]}}
 function trailPrev(id){const c=document.createElement('canvas');c.width=64;c.height=44;const keep=ctx;ctx=c.getContext('2d');try{if(id){const save=TRP.splice(0);for(let i=0;i<7;i++)TRP.push({id,x:8+i*6,y:34-((i*7)%5),t:i*.1,h:i*50,vx:0,vy:0});trailDraw(0);TRP.length=0;TRP.push(...save)}drawMochi(52,36,{body:'#fff4e2',look:{hat:'sprout'},dx:1,dy:.2,t:1,walk:true})}finally{ctx=keep}return c.toDataURL()}
 const SK_HOW={sk_tangerine:'시즌 패스 Lv.2',sk_peach:'시즌 패스 Lv.4 (프리미엄)',sk_strawberry:'시즌 패스 Lv.5',sk_lemon:'시즌 패스 Lv.7',sk_pineapple:'시즌 패스 Lv.9 (프리미엄)',sk_blueberry:'시즌 패스 Lv.10',sk_melon:'시즌 패스 Lv.12 (프리미엄)',sk_grape:'시즌 패스 Lv.14',sk_watermelon:'시즌 패스 Lv.17 (프리미엄)',sk_cloud:'시즌 패스 Lv.20',sk_choco:'시즌 패스 Lv.22 (프리미엄)',sk_mint:'시즌 패스 Lv.25',sk_snow:'눈꽃 시즌 패스 Lv.30 · 시즌 한정',sk_aurora:'눈꽃 시즌 패스 Lv.30 (프리미엄) · 시즌 한정',
  sk_fire:'도전: 점프 타워 콤보 40',sk_rainbow:'도전: 경쟁전 다이아몬드',sk_galaxy:'도전: 1등 30번',sk_panda:'도전: 게임 150판',sk_sakura:'도전: 일일 퀘스트 30개'};
@@ -2820,8 +2829,9 @@ function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coi
  <div class="rktabs">${Object.entries(C).map(([k,v])=>`<button class="pb${shopTab===k?' main':''}" data-st="${k}">${v[0]}</button>`).join('')}</div>
  ${shopTab==='lucky'?`<div class="shlist"><div class="shit"><img src="${luckyPrev()}" alt=""><div class="shtx"><b>럭키 블록</b><small>원블록 섬에 놓고 캐면 보통은 얻을 수 없는 신기한 물건이 나와요 · 가진 개수 ${w.lucky||0}</small></div><button class="pb${w.coins>=20?' main':''}" data-lk="1">20 코인</button></div>
   <div class="shit"><img src="${luckyPrev()}" alt=""><div class="shtx"><b>럭키 블록 5개</b><small>한 번에 5개 사기</small></div><button class="pb${w.coins>=100?' main':''}" data-lk="5">100 코인</button></div></div>`:''}
+ ${shopTab==='cshop'?cshopHtml(w):''}
  ${shopTab==='emo'?'<p class="txt" style="font-size:12px;opacity:.85">광장의 이모티콘 버튼에서 써요. 춤은 움직이면 멈춰요.</p>':''}
- <div class="shlist"${shopTab==='lucky'?' style="display:none"':''}>${list0.map(it=>{const furn=shopTab==='furn',cnt=furn?((w.furn||{})[it.id]||0):0,own=!furn&&(it.p===0||w.own.includes(it.id)),eq=eqOf(it);
+ <div class="shlist"${shopTab==='lucky'||shopTab==='cshop'?' style="display:none"':''}>${list0.map(it=>{const furn=shopTab==='furn',cnt=furn?((w.furn||{})[it.id]||0):0,own=!furn&&(it.p===0||w.own.includes(it.id)),eq=eqOf(it);
   if(shopTab==='trail'&&it.id){const has=w.own.includes(it.id);return`<div class="shit${eq?' eq':''}${has?'':' lock'}"><img src="${prev(it)}" alt=""><div class="shtx"><b>${esc(it.n)}</b><small>${esc(it.d||'')}</small></div>${has?(eq?'<span class="sheq">장착 중</span>':`<button class="pb main" data-eq="${it.id}">장착</button>`):`<span class="shhow">${TR_HOW[it.id]||'시즌 패스'}</span>`}</div>`}
   if(shopTab==='skin'&&it.id&&!it.photo){const has=w.own.includes(it.id)||it.id==='sk_king',tr=SK_TIER[it.id]|0,xp=(w.skx||{})[it.id]||0,stg=skStage(xp),nx=[400,1200][stg-1],pv=[0,400][stg-1]||0;
    const evo=has?`<div class="skev">진화 <b>${stg}단계</b>${stg<3?` · 다음 단계까지 ${nx-xp}`:' · 최고 단계!'}<div class="skbar"><i style="width:${stg<3?Math.round((xp-pv)/(nx-pv)*100):100}%"></i></div></div>`:'';
@@ -2836,6 +2846,9 @@ function renderShop(back){const el=$('shb');if(!el)return;const w=G.wallet||{coi
  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.st;renderShop(back)});
  el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{const it=list0.find(x=>x.id===b.dataset.buy);if(!it)return;if((G.wallet.coins||0)<it.p){toast(`코인이 ${it.p-G.wallet.coins}개 모자라요`);return}
   b.disabled=true;const ok=await G.buy(it.id,it.p);if(ok){toast(`${it.n}을(를) 샀어요!`);const e=equipOf(it.id);if(e)await G.equip(e)}renderShop(back)});
+ el.querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{const k=b.dataset.cs,o=CSHOP_C.find(q=>q[0]===k);if(!canRec()){toast('로그인해야 쓸 수 있어요');return}if((G.wallet.coins||0)<o[1]&&!(G.soc&&G.soc.me&&G.soc.me.admin)){toast(`코인이 ${o[1]-(G.wallet.coins||0)}개 모자라요`);return}
+  if(/^gt/.test(k)&&!confirm(`${o[1].toLocaleString()} 코인으로 칭호 「${o[2]}」을(를) 살까요?`))return;b.disabled=true;
+  try{const r=await api('/api/coinshop',{id:G.account.id,key:G.account.key,k},15000);walSet(r.wallet);if(r.me&&G.soc)G.soc.me=r.me;toast(o[4]);G.Music&&G.Music.beep(988,.12)}catch(e){toast((e.data&&e.data.msg)||'못 바꿨어요')}renderShop(back)});
  el.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>photoPick(()=>renderShop(back)));
  {const ps=$('shPass');if(ps)ps.onclick=()=>{closePanel();G.Pass.open('chal')};const bk2=$('shBook');if(bk2)bk2.onclick=()=>{closePanel();G.Pass.open('book')}}
  el.querySelectorAll('[data-boost]').forEach(b=>b.onclick=async()=>{if(!canRec()){toast('로그인해야 해요');return}b.disabled=true;try{const r=await api('/api/skin/boost',{id:G.account.id,key:G.account.key},15000);walSet(r.wallet);toast('진화 경험치 +150!');G.Music&&G.Music.beep(880,.12)}catch(e){toast((e.data&&e.data.msg)||'못 했어요')}renderShop(back)});
@@ -6636,7 +6649,7 @@ const GTIPS=[
  ['duel','⚔️ 모찌 결투','무기를 골라 상대를 쓰러뜨리는 게임이에요.',['칼은 막기로 상대 공격을 막을 수 있어요. 막고 바로 반격!','총·활은 거리를 두고 싸우는 게 유리해요','공격 버튼은 가장 가까운 상대를 자동으로 노려요']],
  ['hide','🙈 숨바꼭질','도망자는 가구로 변신해서 숨고, 술래는 진짜 모찌를 찾아요.',['방에 원래 있을 법한 가구로 변신하면 잘 안 들켜요','술래는 진짜 가구를 치면 잠깐 멈추니 함부로 치지 마세요','움직이면 들키기 쉬워요. 숨었으면 가만히!']],
  ['bg','🪂 모찌 서바이벌','하늘에서 뛰어내려 무기를 줍고 마지막까지 살아남는 게임이에요.',['내리자마자 가까운 건물에서 총과 헬멧·조끼를 챙겨요','하얀 원 안으로 미리 이동하세요. 원 밖에 있으면 체력이 줄어요','높은 곳이나 엄폐물 뒤에서 싸우면 유리해요']],
- ['oneblock','🟩 원블록','하늘에 블록 하나! 캐면 계속 새 블록이 나와요. 블록을 모아 섬을 넓히고 살아남아요.',['처음엔 나무를 모아 제작대 → 나무 곡괭이를 만들어요','밤과 어두운 곳에는 몬스터가 나와요. 횃불을 많이 놓아요','금으로 황금 럭키 블록 · 마법 황금 사과 · 귀환권을 만들 수 있어요','무지개 블록 9개 → 응축된 무지개 → 무지개 장비!','멀리 보이는 아이스 섬까지 다리를 놓아 가 보세요. 섬 가운데 포탈에 보스가 있어요','보스방에서는 대시로 굴러서 피할 수 있어요']],
+ ['oneblock','🟩 원블록','하늘에 블록 하나! 캐면 계속 새 블록이 나와요. 블록을 모아 섬을 넓히고 살아남아요.',['처음엔 나무를 모아 제작대 → 나무 곡괭이를 만들어요','밤과 어두운 곳에는 몬스터가 나와요. 횃불을 많이 놓아요','보스를 잡으면 나오는 귀환권을 쓰면 원블록으로 바로 돌아와요','무지개 블록 9개 → 응축된 무지개 → 무지개 장비!','멀리 보이는 아이스 섬까지 다리를 놓아 가 보세요. 섬 가운데 포탈에 보스가 있어요','보스방에서는 대시로 굴러서 피할 수 있어요']],
  ['comp','🏆 경쟁전','랜덤 게임 2개를 연달아 해서 포인트를 모아 랭크를 올려요.',['시작 화면에서 「나중에 하기」를 누르면 포인트가 안 깎여요','게임 중간에 나가면 진 걸로 쳐요','자세한 규칙은 조작법 → 「⚔️ 경쟁전」에서 봐요']]];
 G.showTips=function(sel){const cur=sel||GTIPS[0][0],g=GTIPS.find(t=>t[0]===cur)||GTIPS[0],ctl=GHELP[g[0]];
  openPanel('gtips','🎮 게임 팁',`<div class="lrbtns" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:5px">${GTIPS.map(t=>`<button class="pb${t[0]===g[0]?' main':''}" data-gt="${t[0]}" style="padding:5px 8px;font-size:12px">${t[1]}</button>`).join('')}</div>
@@ -6651,11 +6664,11 @@ function helpCard(g){const h=GHELP[g];if(!h)return;let el=$('ghelp');if(!el){el=
  const off=()=>{el.classList.remove('on');clearTimeout(el._t)};el.querySelector('#ghOk').onclick=off;clearTimeout(el._t);el._t=setTimeout(off,14000)}
 {let prev=null;new MutationObserver(()=>{const g=curGameOf();if(g&&g!==prev&&g!=='castle'){let seen=false;try{seen=localStorage.getItem('mochi_gh_'+g)==='1';if(!seen)localStorage.setItem('mochi_gh_'+g,'1')}catch(e){}if(!seen)setTimeout(()=>{if(curGameOf()===g)helpCard(g)},700)}if(!g){const el=$('ghelp');if(el)el.classList.remove('on')}prev=g}).observe($('app'),{attributes:true,attributeFilter:['class']})}
 // ---------------- 업데이트 알림: 새 버전이면 광장에 들어왔을 때 한 번만 보여 줘요 ----------------
-const UPD={v:'2026-12-18d',title:'새 소식이 있어요!',items:[
+const UPD={v:'2026-12-18e',title:'새 소식이 있어요!',items:[
  ['원블록: 아이스 섬 ❄️','원블록 시작하면 저 멀리(약 100칸) 눈 덮인 아이스 섬이 보여요! 빙하 속 보물 상자(다이아몬드 곡괭이로 캐거나 TNT로 날려요), 아이스 엘프 5명, 가운데 포탈이 있어요. 엘프의 아이스 애로우에 맞으면 공격 속도 · 이동 속도 · 공격력 중 하나가 잠깐 떨어져요.'],
  ['원블록: 아이스 엘프들의 왕 👑','섬 가운데 포탈로 들어가면 보스방! 얼음 화살 · 얼음창(미끄러운 얼음) · 서리 폭풍을 피하세요. 보스방에서는 「대시」 버튼(키보드 X)으로 옆으로 굴러 피할 수 있어요. 잡으면 얼음 조각 5~10개 · 왕의 머리 · 귀환권!'],
  ['원블록: 새 장비','얼음 조각으로 얼음 장비와 아이스 보우(화살 필요 없음 · 안 닳음)를, 무지개 블록 9개로 만든 「응축된 무지개」로 무지개 장비를 만들어요. 무지개 장비를 다 입으면 조금 빨라져요.'],
- ['원블록: 금 쓸 곳이 생겼어요','금 8개 + 럭키 블록 = 황금 럭키 블록(좋은 것 2개), 금 블록 8개 + 사과 = 마법 황금 사과, 금 4개 + 종이 = 귀환권, 얼음 갑옷에도 금이 들어가요.'],
+ ['💰 코인 교환소','상점(카트 차고)에 「💰 코인 교환소」가 생겼어요! 남는 코인으로 별가루(하루 5번) · 스킨 진화 +150(하루 5번) · 시즌 패스 1단계(하루 3번)로 바꾸거나, 코인 칭호(황금 손 모찌 · 모찌 재벌 · 백만 코인 클럽)를 살 수 있어요.'],
  ['게임 팁','설정 → 조작법 → 「🎮 게임 팁」에서 모든 게임의 방법과 꿀팁을 볼 수 있어요.'],
  ['경쟁전 실수 막기','경쟁전 시작 화면의 「그만두기」가 「나중에 하기」로 바뀌었어요. 누르면 포인트가 안 깎이고 다음에 같은 게임으로 이어서 해요. 그만두기는 한 번 더 물어봐요.'],
  ['리듬 모찌: 가사 읽기 · 어려운 곡','이제 가사가 나오면 목소리로 읽어 줘요 (곡 고르는 화면의 「가사 읽기」). 어려운 곡 3개 추가: 터키 행진곡 · 산속 마왕의 궁전에서 · 왕벌의 비행 (클래식 탭).'],
@@ -7298,7 +7311,7 @@ function mineDone(x,y,z){const b=getB(x,y,z),d=BD[b];if(!d)return;snd('break',b)
  if(b===B.SHULKER_BOX){shulkerDrop(x,y,z)}else if(b===B.STORE||invSize(b)){const ck=x+','+y+','+z,a=S.chests[ck];if(a){for(const q of a)if(q)spawnDrop(q.k,q.n,x+.5,y+.5,z+.5,(Math.random()-.5)*2,2.5,(Math.random()-.5)*2,q.d,.3,q.e);delete S.chests[ck]}}
  if(b===B.FURNACE&&S.furn){const fk=x+','+y+','+z,F=S.furn[fk];if(F){for(const q of [F.i,F.f,F.o])if(q)dropAt(q.k,q.n,x,y,z);delete S.furn[fk]}}
  if(b===B.CHEST){const t=chestLoot();floatT(x+.5,y+1,z+.5,'상자: '+t,'#ffe08a');toast('상자에서 '+t+' 얻었어요')}
- else if(b===B.GOLD_LUCKY){const t=goldLuckyLoot();floatT(x+.5,y+1,z+.5,'황금 럭키! '+t,'#ffd23f');showDialog('황금 럭키 블록!',`${t}이(가) 나왔어요!`,[{label:'좋아요',main:true}])}
+
  else if(b===B.LUCKY){const t=luckyLoot();floatT(x+.5,y+1,z+.5,'럭키! '+t,'#ffd23f');showDialog('럭키 블록!',`${t}이(가) 나왔어요!\n(바람 망토 · 구름 신발 · 자석 돌 같은 신비한 물건도 나와요)`,[{label:'좋아요',main:true}])}
  else if(d.d&&!canDrop(b)){const need=PICK_NEED[b];floatT(x+.5,y+1,z+.5,need>1?`${['','나무','돌','철','다이아몬드'][need]} 곡괭이 이상이 필요해요`:'곡괭이를 들고 캐야 나와요','#ff9a9a')}
  else if(silkK&&!CROSS.has(b)&&S.set.mode!=='creative'&&![B.STORE,B.FURNACE,B.TABLE,B.BED].includes(b)){dropAt(silkK,1,x,y,z)}
@@ -8353,7 +8366,7 @@ defB('primal_ice','태초의 얼음',{all:tIce.primal,h:999999,drop:null,x:{unb:
 defB('primal_ice_lit','빛나는 태초의 얼음',{all:tIce.primalLit,h:999999,drop:null,light:1,x:{unb:1}});
 defB('slick_ice','미끄러운 얼음',{all:tIce.slick,h:999999,drop:null,x:{unb:1,slick:1}});
 defB('ice_portal','얼음 포탈',{all:tIce.portal,h:999999,drop:null,light:1,pass:1,x:{unb:1}});
-defB('gold_lucky','황금 럭키 블록',{all:tIce.glucky,h:.4,drop:null,light:1});
+defB('gold_lucky','황금 럭키 블록',{all:tIce.glucky,h:.4,drop:'lucky',light:1});
 defB('condensed_rainbow','응축된 무지개',{all:tIce.crainbow,h:2,tool:'pick',light:1});
 LIGHT_LV.primal_ice_lit=15;LIGHT_LV.ice_portal=13;LIGHT_LV.condensed_rainbow=10;LIGHT_LV.gold_lucky=8;
 for(const k of ['primal_ice','primal_ice_lit','slick_ice','ice_portal'])delete ITEM[k];
@@ -8370,17 +8383,14 @@ const gearSet=(mat,mn,col,tool,dmg,dur,def,dm,extra)=>{for(const [kind,nm,o] of 
 gearSet('rb','무지개',RBC,11,10,3000,[4,9,7,4],45,{rb:1});
 gearSet('ic','얼음',ICC,9,8,2200,[3,8,6,3],38,{ice:1});
 const MATKEY={rb:'condensed_rainbow',ic:'ice_shard'};
-for(const mat of ['rb','ic']){const M=MATKEY[mat],x=mat==='ic'?{G:'gold'}:{};
+for(const mat of ['rb','ic']){const M=MATKEY[mat];
  R('pick_'+mat,1,['MMM','.S.','.S.'],{M,S:'stick'});R('axe_'+mat,1,['MM','MS','.S'],{M,S:'stick'});R('shovel_'+mat,1,['M','S','S'],{M,S:'stick'});R('sword_'+mat,1,['M','M','S'],{M,S:'stick'});
- if(mat==='ic'){R('helm_ic',1,['MGM','M.M'],{M,...x});R('chest_ic',1,['M.M','MGM','MMM'],{M,...x});R('legs_ic',1,['MGM','M.M','M.M'],{M,...x});R('feet_ic',1,['M.M','MGM'],{M,...x})}
+ if(mat==='ic'){R('helm_ic',1,['MMM','M.M'],{M});R('chest_ic',1,['M.M','MMM','MMM'],{M});R('legs_ic',1,['MMM','M.M','M.M'],{M});R('feet_ic',1,['M.M','M.M'],{M})}
  else{R('helm_rb',1,['MMM','M.M'],{M});R('chest_rb',1,['M.M','MMM','MMM'],{M});R('legs_rb',1,['MMM','M.M','M.M'],{M});R('feet_rb',1,['M.M','M.M'],{M})}}
-// 금 쓰는 곳
 R('condensed_rainbow',1,['RRR','RRR','RRR'],{R:'rainbow'});SL('rainbow',9,['condensed_rainbow']);
-R('gold_lucky',1,['GGG','GLG','GGG'],{G:'gold',L:'lucky'});
-R('ench_gapple',1,['BBB','BAB','BBB'],{B:'gold_block',A:'apple'});
-SL('return_ticket',1,['gold','gold','gold','gold','paper']);
-R('ice_bow',1,['.IS','G.S','.IS'],{I:'ice_shard',G:'gold',S:'string'});
+R('ice_bow',1,['.IS','I.S','.IS'],{I:'ice_shard',S:'string'});
 for(const r of RCP)if(!r.h)prepR(r);
+if(ITEM.gold_lucky)ITEM.gold_lucky.alias=1;ITEM.ench_gapple.alias=1;
 // 아이콘
 {const STK={S:'#8a5a2b',T:'#5e3a1a',U:'#b07a45'};
  const rbPaint=x=>{x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,0,16,16);['#ff4a5a','#ff9a3a','#ffe03a','#5fd36a','#3ab0ff','#9a5aff'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));x.globalAlpha=.55;x.fillStyle=g;x.fillRect(0,0,16,16);x.globalAlpha=1;x.globalCompositeOperation='source-over'};
@@ -8394,8 +8404,6 @@ for(const r of RCP)if(!r.h)prepR(r);
  ITEM.king_head.spr=x=>{x.fillStyle='#d8ecff';x.fillRect(3,4,10,10);x.fillStyle='#ffd23f';for(const a of [3,6,9,12])x.fillRect(a,1,2,4);x.fillRect(3,4,10,1);x.fillStyle='#3a8ad8';x.fillRect(5,8,2,2);x.fillRect(9,8,2,2);x.fillStyle='#6a9ac8';x.fillRect(6,11,4,1);x.fillStyle='#ffffff';x.fillRect(1,6,2,3);x.fillRect(13,6,2,3);return true};
 }
 // 황금 럭키 블록에서 나오는 것 (두 가지씩!)
-const GOLD_LOOT=[['crystal',6,'다이아몬드 6개'],['condensed_rainbow',1,'응축된 무지개'],['ench_gapple',1,'마법이 깃든 황금 사과'],['return_ticket',2,'귀환권 2장'],['ice_shard',4,'얼음 조각 4개'],['emerald',8,'에메랄드 8개'],['dia_block',1,'다이아몬드 블록'],['rainbow',18,'무지개 블록 18개'],['xp_bottle',8,'경험치 병 8개'],['golden_apple',3,'황금 사과 3개'],['wings',1,'깃털 날개'],['cloud_boots',1,'구름 신발']];
-function goldLuckyLoot(){const a=[...GOLD_LOOT].sort(()=>Math.random()-.5).slice(0,2);for(const [k,n] of a)if(ITEM[k])addInv(k,n);return a.map(q=>q[2]).join(' + ')}
 // 귀환권: 원블록(처음 자리)으로 돌아가요
 function useTicket(){if(S.dead)return;if(!creative()&&!takeInv('return_ticket',1,S.sel))return;for(let i=0;i<30;i++)S.parts.push({x:PL.x,y:PL.y+.5+Math.random(),z:PL.z,vx:(Math.random()-.5)*3,vy:Math.random()*3,vz:(Math.random()-.5)*3,t:0,c:i%2?'#ffe08a':'#8fe4ff'});
  if(S.dim==='b')leaveBoss(true);respawnQuiet();snd('orb');banner('귀환권','원블록으로 돌아왔어요')}
@@ -8431,7 +8439,7 @@ function genIce(w,seed){const r=rng(seed^0x1ce),I=(x,y,z)=>(y*OWZ+z)*OWX+x,put=(
  for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)put(ICX+a,ITOP,ICZ+c,B.ICE_PORTAL,true);
  for(const [a,c] of [[-3,-3],[3,-3],[-3,3],[3,3]]){for(let y=1;y<=5;y++)put(ICX+a,ITOP+y,ICZ+c,B.PACKED_ICE,true);put(ICX+a,ITOP+6,ICZ+c,B.SEA_LANTERN||B.LAMP,true)}
  return chests}
-function iceChestLoot(r){const P=[['crystal',4],['gold',8],['ice_shard',3],['golden_apple',2],['return_ticket',1],['snowball',16],['packed_ice',12],['emerald',5],['xp_bottle',6],['iron',10],['diamond_gear',1],['ebook',1],['ench_gapple',1],['condensed_rainbow',1]],out=[];
+function iceChestLoot(r){const P=[['crystal',4],['ice_shard',3],['golden_apple',2],['return_ticket',1],['snowball',16],['packed_ice',12],['emerald',5],['xp_bottle',6],['iron',10],['diamond_gear',1],['ebook',1],['condensed_rainbow',1]],out=[];
  const n=4+Math.floor(r()*3);for(let i=0;i<n;i++){const [k,m]=P[Math.floor(r()*P.length)];if(k==='diamond_gear'){out.push({k:['helm_crystal','chest_crystal','legs_crystal','feet_crystal','sword4','pick4'][Math.floor(r()*6)],n:1});continue}
   if(k==='ebook'){const E=['prot','sharp','eff','unb','fort','power'][Math.floor(r()*6)];out.push({k:'ebook',n:1,e:{[E]:2+Math.floor(r()*2)}});continue}if(!ITEM[k])continue;const it=ITEM[k];out.push({k,n:1+Math.floor(r()*m),...(it.dur?{d:it.dur}:{})})}
  const a=new Array(27).fill(null);out.forEach((q,i)=>{if(q.k&&ITEM[q.k]&&ITEM[q.k].dur&&q.n>1)q.n=1;if(q.k&&ITEM[q.k]&&ITEM[q.k].dur&&q.d==null)q.d=ITEM[q.k].dur;a[i*3%27]=q});return a}
@@ -9157,7 +9165,7 @@ function wire(){if(wired)return;wired=true;
  addEventListener('keydown',e=>{if(!running||G.paused)return;const k=e.key.toLowerCase();if(k>='1'&&k<='9')S.sel=+k-1;if(k==='v')$('obView').click();if(k==='x')doDash();if(k==='e')openBag();if(k==='b')ebCycle();if(k==='q'&&!S.dead){const q=S.slots[S.sel];if(q){throwOut(q,1);q.n--;if(q.n<=0)S.slots[S.sel]=null;S.invV++}}if(k==='r')S.run=!S.run;if(k==='escape'){e.stopImmediatePropagation();$('obExit').click()}},true);
  addEventListener('resize',()=>{if(running)resize()})}
 G.on('enterGame',id=>{if(id==='oneblock')openLobby()});
-return{ice:{hitMob,snapshot,enterBoss,leaveBoss,doDash,bfxAdd,genIce,ensureIce,iceDebuff,spawnElves,useTicket,goldLuckyLoot,KING,BR,ICX,ICZ,ITOP,inIsle,get WX(){return WX},get WZ(){return WZ},camUp,mineTime},get slots(){return S&&S.slots},get grid(){return S&&S.grid},moveTo,openInv,result:()=>S&&result(),fillRecipe:i=>fillRecipe(RCP[i]),RCP,takeResultToBag,moveSlot,cnt,mineTime,heldTier,nearTable,proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,save,openServer,get running(){return running},mineDone,renderInv:()=>renderInv(),dbg:{get BD(){return BD},pvpOn,atkCalc,tryAttack,camera,newMob,wxNow,snowy,LT,relight,lightAt,matOf,snd,spawnOrbs,icon,CROSS,wearing,luckyLoot,LUCKY_LOOT,ebCycle,ebStart,ebFinish,ebRegion,ebPoint,hasMagnet,tameUse,openTrade,switchDim,tryLightPortal,useEyeOnFrame,checkWither,glideStep,cmpLevel,beaconLevel,dispFire,invOf,rsCompute,useJukebox,playNote,applyFx,splashAt,B,BD,WOOD,TAG,ITEM,ed,growTreeT,primeTNT,useShape,flowQ,shapeBoxes,unpackWorld,packWorld,cntT,get world(){return world},hurt:(n,w)=>{S.hurtT=0;hurt(n,w)},newMob,hitMob,edit,die,reborn,growTree,xpLevel,armorDef,snapshot,spawnDrop,useBed,trySpawn,get mobs(){return mobList()}}}})();
+return{ice:{hitMob,snapshot,enterBoss,leaveBoss,doDash,bfxAdd,genIce,ensureIce,iceDebuff,spawnElves,useTicket,KING,BR,ICX,ICZ,ITOP,inIsle,get WX(){return WX},get WZ(){return WZ},camUp,mineTime},get slots(){return S&&S.slots},get grid(){return S&&S.grid},moveTo,openInv,result:()=>S&&result(),fillRecipe:i=>fillRecipe(RCP[i]),RCP,takeResultToBag,moveSlot,cnt,mineTime,heldTier,nearTable,proj:p=>S&&S.mvp?project(S.mvp,p):null,openLobby,stop,enter,joinServer,get state(){return S},PL,input,get MP(){return MP},B,getB,ITEM,save,openServer,get running(){return running},mineDone,renderInv:()=>renderInv(),dbg:{get BD(){return BD},pvpOn,atkCalc,tryAttack,camera,newMob,wxNow,snowy,LT,relight,lightAt,matOf,snd,spawnOrbs,icon,CROSS,wearing,luckyLoot,LUCKY_LOOT,ebCycle,ebStart,ebFinish,ebRegion,ebPoint,hasMagnet,tameUse,openTrade,switchDim,tryLightPortal,useEyeOnFrame,checkWither,glideStep,cmpLevel,beaconLevel,dispFire,invOf,rsCompute,useJukebox,playNote,applyFx,splashAt,B,BD,WOOD,TAG,ITEM,ed,growTreeT,primeTNT,useShape,flowQ,shapeBoxes,unpackWorld,packWorld,cntT,get world(){return world},hurt:(n,w)=>{S.hurtT=0;hurt(n,w)},newMob,hitMob,edit,die,reborn,growTree,xpLevel,armorDef,snapshot,spawnDrop,useBed,trySpawn,get mobs(){return mobList()}}}})();
 G.OneBlock=OneBlock;
 
 document.querySelectorAll('#topb svg,#bDash svg,#netBar svg').forEach(e=>{e.outerHTML=pxIcon(e.outerHTML,e.closest('#bDash')?18:16)});

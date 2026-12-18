@@ -64,7 +64,7 @@ function reward(g, place, n, v) {
   if (place === 3) return 20;
   return 10;
 }
-const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '', a: '', kc: '', kw: '', kf: '', t: '' }, u.eq || {}), lucky: u.lucky || 0, ph: u.photo ? u.photo.k : '', sd: u.sd || 0, skx: u.skx || {}, skr: u.skRef ? 1 : 0 });
+const wallet = u => ({ coins: u.coins || 0, own: u.own || ['basic'], eq: Object.assign({ k: 'basic', p: '', s: '', a: '', kc: '', kw: '', kf: '', t: '' }, u.eq || {}), lucky: u.lucky || 0, ph: u.photo ? u.photo.k : '', sd: u.sd || 0, skx: u.skx || {}, skr: u.skRef ? 1 : 0, cs: (u.cs && u.cs.d === kstDay()) ? u.cs : { sd: 0, evo: 0, pxp: 0 }, ptt: u.ptt || [] });
 const LUCKY_PRICE = 20;
 function setRec(id, g, v, x) {
   const dir = GAMES[g]; v = Math.round(+v * 100) / 100;
@@ -305,7 +305,10 @@ function skxAdd(u, n) { const s = u.eq && u.eq.s; if (!s || !/^sk_/.test(s) || s
 const SEASON_E = Date.UTC(2026, 11, 15, 15), SEASON_LEN = 21 * 864e5, PASS_XP = 80, PASS_MAX = 30, PASS_PRICE = 200;
 const seasonNo = () => Math.max(1, Math.floor((Date.now() - SEASON_E) / SEASON_LEN) + 1);
 const SEASON_NAME = { 1: '눈꽃 시즌' };
-const PT = { ps1: '눈꽃 여행자', ps1p: '오로라의 주인' };
+const PT = { ps1: '눈꽃 여행자', ps1p: '오로라의 주인', gt1: '황금 손 모찌', gt2: '모찌 재벌', gt3: '백만 코인 클럽' };
+// 코인 교환소: 코인 쓰는 곳 (하루 한도는 한국 날짜 기준)
+const CSHOP = { sd: { c: 1500, day: 5 }, evo: { c: 1000, day: 5 }, pxp: { c: 800, day: 3 }, gt1: { c: 5000 }, gt2: { c: 30000 }, gt3: { c: 100000 } };
+function csDay(u) { const d = kstDay(); if (!u.cs || u.cs.d !== d) u.cs = { d, sd: 0, evo: 0, pxp: 0 }; return u.cs; }
 const ordKo = n => ['', '첫번째', '두번째', '세번째', '네번째', '다섯번째', '여섯번째', '일곱번째', '여덟번째', '아홉번째', '열번째'][n] || `${n}번째`;
 const ptName = k => PT[k] || (/^apex\d+$/.test(k) ? `${ordKo(+k.slice(4))} 정점에 선 자` : '');
 // 도감 칭호: 등급별로 모두 모으면 자동으로 생겨요
@@ -526,6 +529,15 @@ function api(req, res, p, u) {
       const sd = sdAdd(x, (multi ? (place === 1 ? 2 : place <= 3 ? 1 : 0) : 0) + Math.min(4, Math.floor(cb / 10)) + wsd, true); chalCheck(x, ev); checkAch(x, ev); markDirty();
       json(res, 200, { add, xp, dbl, sd, ev, wallet: wallet(x) }); return;
     }
+    if (p === '/api/coinshop') { const k = String(d.k || ''), o = CSHOP[k]; if (!o) { json(res, 400, { error: 'item' }); return; }
+      const adm = isAdmin(id), cs = csDay(x);
+      if (o.day && cs[k] >= o.day) { json(res, 400, { error: 'daily', msg: `오늘은 더 못 바꿔요 (하루 ${o.day}번)` }); return; }
+      if (/^gt/.test(k) && (x.ptt || []).includes(k)) { json(res, 400, { error: 'own', msg: '이미 가진 칭호예요' }); return; }
+      if (k === 'evo') { const sk = x.eq && x.eq.s; if (!sk || !/^sk_/.test(sk) || sk === 'sk_photo' || !(x.own || []).includes(sk)) { json(res, 400, { error: 'skin', msg: '진화시킬 스킨을 먼저 장착해요' }); return; } }
+      if (!adm && (x.coins || 0) < o.c) { json(res, 400, { error: 'coins', msg: `코인이 ${o.c - (x.coins || 0)}개 모자라요`, wallet: wallet(x) }); return; }
+      if (!adm) x.coins -= o.c; if (o.day) cs[k]++;
+      if (k === 'sd') sdAdd(x, 1); else if (k === 'evo') skxAdd(x, 150); else if (k === 'pxp') passAdd(x, PASS_XP); else { x.ptt = x.ptt || []; x.ptt.push(k); }
+      markDirty(); json(res, 200, { wallet: wallet(x), me: profile(id, x) }); return; }
     if (p === '/api/buy' && d.item === 'lucky') {
       const n = Math.max(1, Math.min(10, d.n | 0 || 1)), cost = LUCKY_PRICE * n;
       if ((x.coins || 0) < cost) { json(res, 400, { error: 'coins', wallet: wallet(x) }); return; }
