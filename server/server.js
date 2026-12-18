@@ -87,8 +87,10 @@ const addFail = ip => { const f = fails.get(ip); if (!f || Date.now() - f.t > 60
 // ---- GitHub 보관 (선택) ----
 const GH = { token: process.env.GH_TOKEN || '', repo: process.env.GH_REPO || 'taehui04255750-cloud/mochi', branch: process.env.GH_BRANCH || 'data', sha: null, ready: false };
 const ghKey = crypto.createHash('sha256').update('mochi-data:' + (process.env.DATA_KEY || GH.token)).digest();
-function ghEnc(obj) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', ghKey, iv); const b = Buffer.concat([c.update(JSON.stringify(obj)), c.final()]); return Buffer.concat([iv, c.getAuthTag(), b]).toString('base64'); }
-function ghDec(s) { const b = Buffer.from(s, 'base64'), d = crypto.createDecipheriv('aes-256-gcm', ghKey, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')); }
+// 원블록 월드가 커져서 압축해서 보관해요 (Z1: 압축 · 예전 것도 읽어요)
+function ghEnc(obj) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', ghKey, iv); const b = Buffer.concat([c.update(zlib.gzipSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 6 })), c.final()]); return 'Z1:' + Buffer.concat([iv, c.getAuthTag(), b]).toString('base64'); }
+function ghDec(s) { s = String(s).trim(); if (s.startsWith('Z1:')) { const b = Buffer.from(s.slice(3), 'base64'), d = crypto.createDecipheriv('aes-256-gcm', ghKey, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); return JSON.parse(zlib.gunzipSync(Buffer.concat([d.update(b.subarray(28)), d.final()])).toString('utf8')); }
+ const b = Buffer.from(s, 'base64'), d = crypto.createDecipheriv('aes-256-gcm', ghKey, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')); }
 async function gh(method, url, body) {
   const r = await fetch('https://api.github.com/repos/' + GH.repo + url, { method, headers: { Authorization: 'Bearer ' + GH.token, Accept: 'application/vnd.github+json', 'User-Agent': 'mochi-server', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   let d = null; try { d = await r.json(); } catch (e) {} return { ok: r.ok, status: r.status, d };
@@ -656,7 +658,7 @@ function api(req, res, p, u) {
     if (p === '/api/ghost/get') { const g = (x.gh || {})[String(d.k || '')]; json(res, 200, g ? { t: g.t, p: g.p, k: g.kt, d: g.dc } : null); return; }
     if (p === '/api/my') { const out = {}; for (const g in GAMES) if ((DB.rec[g] || {})[id]) out[g] = DB.rec[g][id]; if (x.recDel) { out._del = {}; for (const [g, z] of Object.entries(x.recDel)) out._del[g] = z.t; } json(res, 200, out); return; }
     json(res, 404, { error: 'no' });
-  }, p === '/api/world/save' ? 600000 : p === '/api/ghost/save' ? 900000 : p === '/api/photo/set' ? 64000 : 4000);
+  }, p === '/api/world/save' ? 2000000 : p === '/api/ghost/save' ? 900000 : p === '/api/photo/set' ? 64000 : 4000);
 }
 // 친구에게 알려 주기 쉬운 숫자 4자리 서버 코드
 function shortCode(code) { const w = DB.worlds[code]; if (!w) return ''; if (w.s) return w.s;
@@ -669,7 +671,7 @@ function worldApi(p, d, res) {
   const [id, x] = a; x.worlds = (x.worlds || []).filter(c => DB.worlds[c]);
   if (p === '/api/world/list') { json(res, 200, x.worlds.map(c => { const w = DB.worlds[c]; return { code: c, s: shortCode(c), name: w.name, t: w.t, day: w.day || 1 }; })); return; }
   if (p === '/api/world/save') {
-    const data = String(d.data || ''); if (data.length > 550000) { json(res, 413, { error: 'big' }); return; }
+    const data = String(d.data || ''); if (data.length > 1900000) { json(res, 413, { error: 'big' }); return; }
     let code = String(d.code || '');
     if (!code) { if (x.worlds.length >= 3) { json(res, 400, { error: 'max' }); return; } do { code = crypto.randomBytes(4).toString('hex'); } while (DB.worlds[code]); x.worlds.push(code); }
     const w = DB.worlds[code]; if (w && w.o !== id) { json(res, 403, { error: 'owner' }); return; } if (!w && !x.worlds.includes(code)) { json(res, 403, { error: 'owner' }); return; }
