@@ -277,8 +277,12 @@ const SEED_RECS = [{ nick: 'ㄱㅅㅇ', g: 'jump', v: 22.8, k: 'gso-jump-228' }]
 function seedRecs() { if (GH.token && !GH.ready) return; DB.sys = DB.sys || {}; DB.sys.seed = DB.sys.seed || {};
   for (const r of SEED_RECS) { if (DB.sys.seed[r.k]) continue; const id = idOfNick(r.nick); if (!id) continue; setRec(id, r.g, r.v, ''); DB.sys.seed[r.k] = 1; markDirty(); console.log('기록 넣음', r.nick, r.g, r.v); } }
 setInterval(() => { try { seedRecs(); } catch (e) {} }, 15000);
-// 포인트를 더하고 승급해요 (떨어지지는 않아요 · 0 아래로는 안 내려가요)
-function compApply(r, total) { r.p = Math.max(0, r.p + total); while (r.t < 7 && r.p >= TIERS[r.t].need) { r.p -= TIERS[r.t].need; r.t++; if (r.t === 7) r.pt7 = Date.now(); } }
+// 강등: 프로가 아닌 등급은 0 밑으로 내려가면 아래 등급으로 떨어져요 (골드 1 − 5 → 실버 296). 프로는 게임으로는 0에서 멈추고, 관리자 명령(force)으로만 마스터로 내려가요
+function compApply(r, total, force) { r.p += total;
+  if (r.t === 7 && r.p < 0 && !force) r.p = 0;
+  while (r.p < 0 && r.t > 0) { r.t--; r.p += TIERS[r.t].need; }
+  if (r.t < 7) delete r.pt7; if (r.p < 0) r.p = 0;
+  while (r.t < 7 && r.p >= TIERS[r.t].need) { r.p -= TIERS[r.t].need; r.t++; if (r.t === 7) r.pt7 = Date.now(); } }
 const rankPub = u => { const r = rankOf(u); return { t: r.t, p: r.p, need: TIERS[r.t].need, n: TIERS[r.t].n, w: r.w, games: r.n, best: r.best }; };
 
 // ---------------- 스킨 등급 · 진화 · 도전 스킨 · 별가루 · 시즌 패스 ----------------
@@ -356,7 +360,7 @@ function compSettle(x, cm, rs, id) { const quick = Date.now() - cm.t0 < 25000;
   r.n++; if (win) r.w++;
   compApply(r, total);
   r.best = Math.max(r.best || 0, r.t); const coins = win ? 60 : 20; x.coins = Math.min(1e7, (x.coins || 0) + coins); const ev = []; addXp(x, win ? 40 : 15, ev); skxAdd(x, win ? 40 : 15); const sd = 0; // 경쟁전 승리 별가루는 없어요 chalCheck(x, ev); checkAch(x, ev); markDirty();
-  return { lines, total, win, up: r.t > t0, coins, sd, ev }; }
+  return { lines, total, win, up: r.t > t0, down: r.t < t0, coins, sd, ev }; }
 function checkAch(u, out) { u.ach = u.ach || []; for (const a of ACH) if (!u.ach.includes(a.id) && a.f(u)) { u.ach.push(a.id); u.coins = Math.min(1e7, (u.coins || 0) + a.c); if (out) out.push({ k: 'ach', t: a.t, c: a.c }); } }
 function inbox(u, m) { u.inbox = (u.inbox || []).concat([{ ...m, t: Date.now() }]).slice(-20); }
 function titles(id, u) { const list = ACH.filter(a => (u.ach || []).includes(a.id)).map(a => ({ id: a.id, t: a.t })).concat((u.ptt || []).filter(k => ptName(k)).map(k => ({ id: k, t: ptName(k) }))).concat(COL.filter(c => colDone(u, c)).map(c => ({ id: c.id, t: c.t }))); if (isAdmin(id)) list.unshift({ id: 'admin', t: '관리자' }); return list; }
@@ -383,7 +387,7 @@ function adminCmd(id, u, d, res) {
   if (cmd === 'double') { const min = Math.max(1, Math.min(240, +d.min || 30)); DB.sys.dbl = now + min * 60000; markDirty(); sysAll({ k: 'dbl', dbl: DB.sys.dbl }); json(res, 200, { ok: true, msg: `${min}분 동안 게임 코인 두 배!` }); return; }
   if (cmd === 'end') { const had = !!EV.cur || (DB.sys.dbl || 0) > now; endEvent(false); if ((DB.sys.dbl || 0) > now) { DB.sys.dbl = 0; markDirty(); sysAll({ k: 'dbl', dbl: 0 }); } json(res, 200, { ok: true, msg: had ? '이벤트를 끝냈어요' : '진행 중인 이벤트가 없어요' }); return; }
   if (cmd === 'cpoint') { const tid = idOfNick(cleanStr(d.nick, 20).trim()); if (!tid) { json(res, 404, { error: '그런 닉네임이 없어요' }); return; } const v = Math.round(+d.v || 0); if (!v || Math.abs(v) > 100000) { json(res, 400, { error: '포인트를 숫자로 써 주세요' }); return; }
-    const tu = DB.users[tid], r = rankOf(tu), before = `${TIERS[r.t].n} ${r.p}`; compApply(r, v); markDirty();
+    const tu = DB.users[tid], r = rankOf(tu), before = `${TIERS[r.t].n} ${r.p}`; compApply(r, v, true); markDirty();
     inbox(tu, { f: '모찌 광장', k: 'msg', m: `관리자가 경쟁전 포인트 ${v > 0 ? '+' : ''}${v}을(를) 줬어요` });
     json(res, 200, { ok: true, msg: `${tu.nick}님 경쟁전 포인트 ${v > 0 ? '+' : ''}${v} (${before} → ${TIERS[r.t].n} ${r.p})` }); return; }
   // 가입한 사람들 정보 (비밀번호 · 키는 절대 보내지 않아요)
