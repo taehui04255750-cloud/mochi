@@ -364,7 +364,7 @@ i.xp{background:linear-gradient(#fff0a8 0 35%,#e7b348 35% 80%,#a8761e 80%)!impor
 .shtx{flex:1;min-width:0;display:flex;flex-direction:column}.shtx small{font-size:11px;opacity:.8}.shit .pb{flex:0 0 auto;min-height:34px;padding:4px 10px;font-size:12px}.sheq{font-size:12px;color:#ffe08a;padding:0 8px}
 #gTools{position:absolute;display:none;right:calc(10px + var(--sr));top:calc(58px + var(--st));z-index:26}
 .port.in3d #gTools{top:calc(156px + var(--st))}
-.rktabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}.rktabs .pb{flex:0 0 auto;min-height:30px;padding:4px 8px;font-size:11px}
+.rktabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px;align-items:center}.rktabs .pb{flex:0 0 auto;min-height:30px;padding:4px 8px;font-size:11px}
 .rkrow .rkn{width:34px;flex:0 0 34px;color:#ffe08a}.rkrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkrow span small{color:#a7b0ca}.rkrow .rkv{color:#ffe08a!important;font-weight:700}.rkrow.me{background:rgba(243,201,105,.14)}
 #bg{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
 #c{background:transparent}
@@ -956,7 +956,7 @@ body:not(.x) .land-only{}
   </div>
 </div>
 </div>
-<script>window.__build="a26752ff37b6";</script>
+<script>window.__build="993fe1dfc6a6";</script>
 <script>
 {
 'use strict';
@@ -1947,9 +1947,11 @@ function rankComp(el){api('/api/comp/top',null,15000).then(list=>{if(rankTab!=='
 function renderRank(){const el=$('rkList'),tb=$('rkTabs');if(!el||!tb)return;
  // 카트는 "모찌 카트" 버튼 하나로 묶고, 누르면 아래에 맵 고르기가 나와요
  const isK=k=>/^kart\d+$/.test(k),inK=isK(rankTab),main=[['@comp','경쟁전 랭크']];let kAdded=false;for(const [k,[n]] of Object.entries(RANK)){if(isK(k)){if(!kAdded){main.push(['@kart','모찌 카트']);kAdded=true}}else main.push([k,n])}
- tb.innerHTML=main.map(([k,n])=>`<button class="pb${(k==='@kart'?inK:k===rankTab)?' main':''}" data-rk="${k}">${n}${k==='@kart'?' ▾':''}</button>`).join('')+
-  (inK?`<div class="rksub">${Object.entries(RANK).filter(([k])=>isK(k)).map(([k,[n]])=>`<button class="pb${k===rankTab?' main':''}" data-rk="${k}">${n.replace(/^카트 · /,'')}</button>`).join('')}</div>`:'');
- tb.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;rankTab=k==='@kart'?(inK?rankTab:'kart1'):k;renderRank()});
+ tb.innerHTML=main.map(([k,n])=>`<button class="pb${(k==='@kart'?inK:k===rankTab)?' main':''}" data-rk="${k}">${n}${k==='@kart'?' ▾':''}</button>`).join('');
+ // 카트 맵 고르기는 탭 줄 밖(아래)에 따로 놓아요 (탭 줄은 옆으로 넘기는 한 줄이라 안에 넣으면 탭이 길쭉해져요)
+ let sb=$('rkSub');if(!sb){sb=document.createElement('div');sb.id='rkSub';tb.after(sb)}sb.innerHTML=(inK?`<div class="rksub">${Object.entries(RANK).filter(([k])=>isK(k)).map(([k,[n]])=>`<button class="pb${k===rankTab?' main':''}" data-rk="${k}">${n.replace(/^카트 · /,'')}</button>`).join('')}</div>`:'');
+ for(const b of [...tb.querySelectorAll('[data-rk]'),...sb.querySelectorAll('[data-rk]')])b.onclick=()=>{const k=b.dataset.rk;rankTab=k==='@kart'?(inK?rankTab:'kart1'):k;renderRank()};
+ if(0)tb.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;rankTab=k==='@kart'?(inK?rankTab:'kart1'):k;renderRank()});
  if(!wsBase()||NET.mode==='claude'){el.textContent='순위는 Render 게임 링크(mochi-vjh7.onrender.com)에서 볼 수 있어요.';return}
  el.textContent='불러오는 중…';const g=rankTab;
  if(g==='@comp'){rankComp(el);return}
